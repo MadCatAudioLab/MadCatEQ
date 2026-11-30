@@ -27,7 +27,7 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 | Walkplay CB1200au | Walkplay | 3302:12CA |
 | TRN Black Pearl | Walkplay | 3302:43E8 |
 | Tanchjim Bunny Gaming | Walkplay | 3302:C226 |
-| EPZ G20 Pro | Walkplay (CB1200) | 3302:C217 |
+| EPZ G20 Pro | Walkplay | 3302:C217 |
 
 ¹ Com firmware modificado MadCat (não distribuído aqui).
 
