@@ -1,0 +1,50 @@
+# MadCatEQ
+
+Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via **WebHID**. É um único arquivo HTML: não precisa instalar nada nem de servidor.
+
+**Usar agora:** https://madcataudiolab.github.io/MadCatEQ/
+
+*Parametric EQ for USB DACs that runs in the browser over WebHID. Single HTML file, no install.*
+
+## Recursos
+
+- Reconhece a DAC pelo VID/PID e usa os comandos próprios de cada uma.
+- Edição das bandas em tempo real no gráfico. Filtros PK, além de LS/HS/LP/HP nas DACs que os suportam.
+- Gravação permanente na DAC. Nas DACs com 4 slots, leitura e gravação por slot.
+- Carregamento da FR do seu fone (.txt/.csv) e **Auto EQ** no próprio navegador, com o motor do squiglink.
+- Presets por marca e presets gerados por Auto EQ a partir de curvas-alvo.
+- Importação e exportação de PEQ em .txt (formato squiglink/Equalizer APO).
+
+## DACs suportadas
+
+| DAC | Chip / protocolo | VID:PID |
+|---|---|---|
+| QKZ TC Max | KT02F20B | 31B2:0111 |
+| FiiO JadeAudio JA11 | KT02H20B | 2972:0102 |
+| JCALLY PJ3 | KT0231H | 31B2:1132 |
+| KZ "Acoustics C04" (AM02) ¹ | KT02F20B | 31B2:0313 |
+| JCALLY JM12 ¹ | KT02H20B | 31B2:2003 |
+| Walkplay CB1200au | Walkplay | 3302:12CA |
+| TRN Black Pearl | Walkplay | 3302:43E8 |
+| Tanchjim Bunny Gaming | Walkplay | 3302:C226 |
+| EPZ G20 Pro | Walkplay (CB1200) | 3302:C217 |
+
+¹ Com firmware modificado MadCat (não distribuído aqui).
+
+## Como usar
+
+1. Abra o link acima no **Chrome, Edge ou outro navegador baseado em Chromium**, no computador ou no Android. Firefox e Safari não têm WebHID.
+2. Conecte a DAC e clique em conectar no app.
+3. Ajuste o EQ e use **Salvar** para gravar na DAC.
+
+Também dá para baixar o `index.html` e abrir localmente.
+
+## Aviso
+
+Use por sua conta e risco. Gravar parâmetros na DAC altera a configuração do aparelho. Comece com volume baixo depois de mudar ganho ou filtros.
+
+## Licença
+
+Código original sob a licença [MIT](LICENSE). Código, dados e marcas de terceiros estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), com seus créditos e licenças. O MadCatEQ não é afiliado a nenhum fabricante ou autor citado.
+
+© 2026 MadCat Audio Lab

@@ -1,0 +1,98 @@
+# Avisos de terceiros / Third-party notices
+
+O código original do MadCatEQ está sob a licença MIT (ver `LICENSE`). Este arquivo lista o que vem de terceiros ou foi usado como referência, com a licença e os créditos de cada origem.
+
+*The original MadCatEQ code is MIT-licensed (see `LICENSE`). This file lists third-party code, data and references, with their licenses and credits.*
+
+---
+
+## 1. Código incluído / Included code
+
+### squiglink/lab: motor do Auto EQ (`equalizer.js`)
+
+- Origem: https://github.com/squiglink/lab (branch `pink-eq`, commit `766acc5`)
+- Uso: `equalizer.js` incluído na íntegra no bloco `<script id="eng">` do `index.html`, junto com a normalização por loudness (ISO 226) e a leitura de FR adaptadas do `graphtool.js`/`config.js`.
+- Licença: **BSD Zero Clause License (0BSD)**
+
+```
+BSD Zero Clause License
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+### Algoritmos de biquad / Biquad algorithms
+
+O motor do squiglink declara que seus algoritmos de biquad vêm das fontes abaixo. Os avisos são reproduzidos aqui por cautela.
+
+*The squiglink engine states that its biquad algorithms are taken from the sources below; their notices are reproduced here as a precaution.*
+
+**AutoEq**, de Jaakko Pasanen: https://github.com/jaakkopasanen/AutoEq (`biquad.py`). Licença **MIT**.
+
+```
+MIT License
+
+Copyright (c) 2018-2022 Jaakko Pasanen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+**biquad-coeffs-cookbook**, de Nao Yonamine (mohayonao): https://github.com/mohayonao/biquad-coeffs/tree/master/packages/biquad-coeffs-cookbook. Licença **MIT**, conforme o `package.json` do pacote. Ele implementa as fórmulas do *Audio EQ Cookbook* de Robert Bristow-Johnson (RBJ), que o MadCatEQ também usa para desenhar as curvas.
+
+---
+
+## 2. Dados de terceiros / Third-party data
+
+O `index.html` traz embutidos os dados abaixo. Eles são distribuídos só para permitir a interoperabilidade e a comparação, e os direitos sobre eles continuam com os respectivos titulares. Para remover algum dado de sua autoria, abra uma *issue* ou escreva para madcataudiolab@gmail.com, e ele será retirado.
+
+*The data below is embedded in `index.html` solely for interoperability and comparison; all rights remain with their respective owners. Owners who want their data removed can open an issue or write to madcataudiolab@gmail.com.*
+
+| Dado | Origem / crédito |
+|---|---|
+| Curvas-alvo dos presets **Crinacle** | Crinacle (crinacle.com), medições no padrão B&K 5128 |
+| Curvas-alvo dos presets **EPZ** (Music, Game) | EPZ Audio |
+| Curvas-alvo dos presets **Practiphile** | Practiphile, medições no padrão IEC 711 |
+| Curvas-alvo dos presets **Tanchjim** (Device, Game EQ) | Derivadas dos presets de EQ do aplicativo/firmware da Tanchjim, aplicados a medições no squiglink |
+| Presets fixos **Knowledge Zenith (KZ)**, **Tanchjim** e **FiiO** | Parâmetros de EQ publicados ou distribuídos pelos fabricantes |
+
+---
+
+## 3. Protocolos e interoperabilidade / Protocols and interoperability
+
+O MadCatEQ conversa com as DACs por WebHID. Os comandos foram levantados pela observação do tráfego das ferramentas oficiais (site da FiiO, site Walkplay e ferramentas da KT Micro) e por testes em aparelhos próprios, para fins de interoperabilidade. **Nenhum código, firmware ou binário dos fabricantes está incluído neste repositório.**
+
+Os firmwares modificados "MadCat" citados no app (TC Max v3, KZ C04 v2/v2.1, JM12) **não** são distribuídos aqui.
+
+*MadCatEQ talks to the DACs over WebHID. Commands were identified by observing traffic from the official tools and by testing on owned devices, for interoperability. No manufacturer code, firmware or binary is included in this repository. The modified "MadCat" firmwares mentioned in the app are not distributed here.*
+
+---
+
+## 4. Marcas / Trademarks
+
+Knowledge Zenith®, KZ, Tanchjim®, FiiO®, JadeAudio, Crinacle®, EPZ®, Practiphile®, TRN, QKZ, JCALLY, Walkplay, KT Micro, squig.link e demais nomes e marcas citados pertencem aos seus respectivos titulares. Eles aparecem só para identificar compatibilidade e origem. O MadCatEQ **não** é afiliado, patrocinado nem endossado por nenhum deles.
+
+*All product names, brands and trademarks mentioned belong to their respective owners and are used only to identify compatibility and origin. MadCatEQ is not affiliated with, sponsored by or endorsed by any of them.*
