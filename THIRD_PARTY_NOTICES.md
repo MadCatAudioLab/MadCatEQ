@@ -83,11 +83,22 @@ O `index.html` traz embutidos os dados abaixo. Eles são distribuídos só para 
 
 ## 3. Protocolos e interoperabilidade / Protocols and interoperability
 
-O MadCatEQ conversa com as DACs por WebHID. Os comandos foram levantados pela observação do tráfego das ferramentas oficiais (site da FiiO, site Walkplay e ferramentas da KT Micro) e por testes em aparelhos próprios, para fins de interoperabilidade. **Nenhum código, firmware ou binário dos fabricantes está incluído neste repositório.**
+O MadCatEQ conversa com as DACs por WebHID. Os comandos foram levantados pela observação do tráfego das ferramentas oficiais (site da FiiO, site Walkplay e ferramentas da KT Micro), pela análise de dumps de firmware lidos de aparelhos próprios, pela consulta às referências abaixo e por testes em aparelhos próprios, para fins de interoperabilidade. **Nenhum código, firmware ou binário dos fabricantes está incluído neste repositório.**
 
 Os firmwares modificados "MadCat" citados no app (TC Max v3, KZ C04 v2/v2.1, JM12) **não** são distribuídos aqui.
 
-*MadCatEQ talks to the DACs over WebHID. Commands were identified by observing traffic from the official tools and by testing on owned devices, for interoperability. No manufacturer code, firmware or binary is included in this repository. The modified "MadCat" firmwares mentioned in the app are not distributed here.*
+*MadCatEQ talks to the DACs over WebHID. Commands were identified by observing traffic from the official tools, analyzing firmware dumps read from owned devices, consulting the references below and testing on owned devices, for interoperability. No manufacturer code, firmware or binary is included in this repository. The modified "MadCat" firmwares mentioned in the app are not distributed here.*
+
+### Referências / References
+
+Usadas como referência; nenhum arquivo destes projetos está incluído neste repositório.
+
+*Used as references; no file from these projects is included in this repository.*
+
+| Projeto / Project | Autor / Author | Licença / License |
+|---|---|---|
+| [devicePEQ](https://github.com/jeromeof/devicePEQ): protocolo das DACs Walkplay / *Walkplay DAC protocol* | Jerome O'Flaherty (jeromeof) | Permissiva, ver `LICENSE.txt` no projeto / *Permissive, see the project's `LICENSE.txt`* |
+| [KTLAB, KTMicro DSP Console](https://github.com/eyad-elghareeb/kt0231h): leitura de registradores e logs das DACs KT / *KT DAC register reads and logs* | eyad-elghareeb; derivado de / *forked from* [kt02h20-control](https://github.com/gxcreator/kt02h20-control), de / *by* gxcreator | Nenhum arquivo de licença encontrado / *No license file found* |
 
 ---
 
