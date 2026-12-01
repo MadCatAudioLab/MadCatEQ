@@ -28,6 +28,8 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 | TRN Black Pearl | Walkplay | 3302:43E8 |
 | Tanchjim Bunny Gaming | Walkplay | 3302:C226 |
 | EPZ G20 Pro | Walkplay | 3302:C217 |
+| NiceHCK Tears | Walkplay | 3302:129E |
+| Moondrop Position | Walkplay | 35D8:0123 |
 
 ¹ Com firmware modificado MadCat (não distribuído aqui).
 

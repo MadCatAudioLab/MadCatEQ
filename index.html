@@ -166,7 +166,7 @@ tr.sel td{background:var(--gr)}
 </div></div>
 
 <div class="r" id="crow">
- <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: QKZ TC Max, KZ C04, JCALLY JM12, JCALLY PJ3, FiiO JA11, Walkplay CB1200au, TRN Black Pearl, Tanchjim Bunny Gaming e EPZ G20 Pro.&#10;Nas DACs de 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
+ <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: QKZ TC Max, KZ C04, JCALLY JM12, JCALLY PJ3, FiiO JA11, Walkplay CB1200au, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro e NiceHCK Tears.&#10;Nas DACs de 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
 </div>
 
 <div class="lay">
@@ -254,7 +254,7 @@ tr.sel td{background:var(--gr)}
   <span>Frequência (Hz)</span><input type="number" id="aqmF0" step="1"><input type="number" id="aqmF1" step="1">
   <span>Ganho (dB)</span><input type="number" id="aqmG0" step="0.5"><input type="number" id="aqmG1" step="0.5">
   <span>Q</span><input type="number" id="aqmQ0" step="0.1"><input type="number" id="aqmQ1" step="0.1">
-  <span>Bandas</span><input type="number" id="aqmN" step="1" min="1" data-tip="Quantidade de bandas dos presets.&#10;Não passa do que a DAC conectada suporta; sem DAC conectada, o máximo é 5 (cadeado)."><span class="aq-n"><button type="button" id="aqmL" hidden data-tip="Sem DAC conectada: até 5 bandas.&#10;Abra o cadeado para usar mais (por exemplo, para exportar o .txt do Equalizer APO)."></button><span class="m" id="aqmNx"></span></span>
+  <span>Bandas</span><input type="number" id="aqmN" step="1" min="1" data-tip="Quantidade de bandas dos presets.&#10;Com DAC conectada, já vem com todas as que ela suporta (e não passa disso); sem DAC conectada, o máximo é 5 (cadeado)."><span class="aq-n"><button type="button" id="aqmL" hidden data-tip="Sem DAC conectada: até 5 bandas.&#10;Abra o cadeado para usar mais (por exemplo, para exportar o .txt do Equalizer APO)."></button><span class="m" id="aqmNx"></span></span>
  </div>
  <div class="nvb" id="nvM" hidden>
  <label data-tip="Altura do eixo vertical do gráfico (com a FR carregada).">Y-axis scale<select class="nvY"><option value="">auto</option><option value="30">30 dB</option><option value="40">40 dB</option><option value="50">50 dB</option><option value="60">60 dB</option></select></label>
@@ -263,7 +263,7 @@ tr.sel td{background:var(--gr)}
  <button type="button" class="nvClr" data-tip="Volta tudo para auto: cada preset usa os valores do squiglink de onde veio.">Auto</button>
 </div>
  <p class="nt">Tipos: valem os que a DAC conectada tocar. O Auto EQ do squiglink só cria bandas PK. Engrenagem: Y-axis scale, Normalize e Smooth; vazios, cada preset usa os do squiglink de onde veio; preenchidos, valem para todos (ao clicar em OK).</p>
- <p class="nt">Bandas: no máximo as da DAC conectada; sem DAC, 5, ou até 20 com o cadeado aberto. Se a DAC tiver menos, valem as dela. Q máximo: o menor entre o daqui e o da DAC. As DACs aceitam até ±10 dB por banda; um ganho além disso é limitado no envio.</p>
+ <p class="nt">Bandas: com DAC conectada, já vem com o máximo dela; sem DAC, 5, ou até 20 com o cadeado aberto. Se a DAC tiver menos, valem as dela. Q máximo: o menor entre o daqui e o da DAC. As DACs aceitam até ±10 dB por banda; um ganho além disso é limitado no envio.</p>
  <div class="bt"><button id="aqmD" class="l">Padrão</button><button id="aqmC">Cancelar</button><button class="p" id="aqmOk">OK</button></div>
 </div></div>
 <div id="busy" hidden>Gerando Auto EQ…</div>
@@ -912,6 +912,7 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 //   TRN Black Pearl ("TE-C")   3302:43E8  10 bandas, mesmo protocolo Walkplay; nunca envia 0x05 nem 0x17; tipos 1 LS 2 PK 3 HS 4 LP 5 HP (fw 0.6)
 //   Tanchjim Bunny Gaming      3302:C226  8 bandas, protocolo Walkplay, ganho 01 03 de −16 a +6 dB, restaurar fábrica; tipos 1 LS 2 PK 3 HS 4 LP 5 HP (fw 0.1)
 //   EPZ G20 Pro                3302:C217  mesmo chip e firmware 0.1 da Bunny: mesmos parâmetros (8 bandas, ganho −16 a +6 dB, tipos, 250 ms), sem restaurar fábrica
+//   NiceHCK Tears              3302:129E  mesmo chip da Bunny, firmware 0.2 (desmontado: mesmos comandos); mesmos parâmetros; restaurar fábrica (EQ do firmware)
 //   KZ "Acoustics C04" (F20B)  31B2:0313  4 slots, firmware MadCatEQ v2/v2.1: lê e salva só o slot ativo
 //   JCALLY JM12 MadCat (H20B)  31B2:2003  4 slots, patch JM12 MadCat v2: lê e salva só o slot ativo
 // Nenhum driver envia 0x43. Cada driver só escreve nos registradores/comandos do arquivo original dele.
@@ -926,7 +927,7 @@ const s8=v=>{v&=255;return v>127?v-256:v};
 const TY={PK:0,LP:1,HP:2,LS:3,HS:4},TN=Object.keys(TY);
 const active=b=>b.gain!==0||b.type==='LP'||b.type==='HP';
 // tipos que a DAC conectada toca (D.TYPES, cada driver com o código do próprio firmware): sem DAC = todos
-// firmware MadCat (TC Max com MadCat v3, KZ C04 e JM12 com patch) e Walkplay com firmware conferido (Black Pearl 0.6, Bunny e CB1200au 0.1) = PK/LS/HS/LP/HP;
+// firmware MadCat (TC Max com MadCat v3, KZ C04 e JM12 com patch) e Walkplay com firmware conferido (Black Pearl 0.6, Bunny, CB1200au e G20 Pro 0.1, Tears 0.2) = PK/LS/HS/LP/HP;
 // PJ3 (firmware KT de fábrica) e JA11 (firmware FiiO) = só PK
 const sup=()=>dev&&D?(D.TYPES||['PK']):null;
 const tyOk=b=>{const s=sup();return!s||s.includes(b.type||'PK')};
@@ -1344,7 +1345,7 @@ const JM12=Object.assign({},multiBase,{
 // mkWP(o, pre): mesmo código para as DACs Walkplay; "pre" = prefixo das chaves do navegador; "o" = o que muda de uma DAC para outra.
 function mkWP(o,pre){
  const Q30=1073741824,FLUSH=[0x01,0x0A,0x04,0x00,0x00,0xFF,0xFF],FLASH=[0x01,0x01,0x00],TAG0=o.TAG0!==undefined?o.TAG0:0x65,TAGD=o.TAGD!==undefined?o.TAGD:0x64;
- const GUARD=d=>d[0]===0x01&&(d[1]===0x09||d[1]===0x0A||d[1]===0x03||(d[1]===0x01&&d.length===3&&d[2]===0));
+ const GUARD=d=>d[0]===0x01&&(d[1]===0x09||d[1]===0x0A||d[1]===0x03||(d[1]===0x01&&d.length===3&&d[2]===0)||!!(o.WX&&o.WX(d)));   // WX: escritas extras só da DAC que as declara (Position: 01 23 e 01 04 00)
  const outRep=d=>{const o=[];d.collections.forEach(c=>c.outputReports.forEach(r=>o.push(r)));return o};
  const LK=pre+'last:'+(CFG.name||''),DK=pre+'dac:'+(CFG.name||'');
  const txt=(d,o)=>{let s='';for(let i=o;i<d.length&&d[i];i++)s+=String.fromCharCode(d[i]);return s};
@@ -1373,7 +1374,7 @@ function mkWP(o,pre){
    return dev.sendReport(this.oRid,o);
   },
   rd(cmd,args=[],ms=1200){
-   if(cmd!==0x0C&&cmd!==0x09&&cmd!==0x03)return Promise.reject(new Error('leitura '+hx(cmd,2)+' bloqueada'));
+   if(cmd!==0x0C&&cmd!==0x09&&cmd!==0x03&&!(this.RD_X||[]).includes(cmd))return Promise.reject(new Error('leitura '+hx(cmd,2)+' bloqueada'));
    const p=this.chain.then(()=>new Promise((ok,no)=>{
     if(!dev)return no(new Error('sem dispositivo'));
     const me={cmd,ok,idx:cmd===0x09&&args.length>2?args[2]:undefined};me.t=setTimeout(()=>{if(this.pend===me)this.pend=null;no(new Error('sem resposta da DAC'))},ms);this.pend=me;
@@ -1437,16 +1438,20 @@ function mkWP(o,pre){
    return{d:o,ovf};
   },
   gByte(db){return Math.round(cl(db,this.PRE.min,this.PRE.max)/this.PRE.step)&255},
+  // pacote do preamp e leitura de volta (padrão: 01 03 02 00 <int8>, 80 03). A Position troca por PRE_CMD (01 23 02 <s16 ×256>).
+  preCmd(db){if(this.PRE_CMD===undefined)return[0x01,0x03,0x02,0x00,this.gByte(db)];const v=Math.round(cl(db,this.PRE.min,this.PRE.max)*256);return[0x01,this.PRE_CMD,0x02,v&255,v>>8&255]},
+  preRd(){return this.PRE_CMD===undefined?this.rd(0x03,[0],1200):this.rd(this.PRE_CMD,[],1200)},
+  preDb(d){if(this.PRE_CMD===undefined)return this.gainRaw(d)*this.PRE.step;return Math.round(s16(d[3]|d[4]<<8)/256/this.PRE.step)*this.PRE.step},
   GAP_MS:60,
   // relê o ganho (80 03) e reenvia o 01 03 até 3 vezes se a DAC não ficou com ele; devolve true se conferiu
   async gainCheck(pre){
-   const want=s8(this.gByte(pre));
+   const want=this.PRE_CMD===undefined?s8(this.gByte(pre)):Math.round(cl(pre,this.PRE.min,this.PRE.max)/this.PRE.step);
    for(let t=0;t<4;t++){
-    let got;try{got=this.gainRaw(await this.rd(0x03,[0],1200))}catch(x){return false}
+    let got;try{const d=await this.preRd();got=this.PRE_CMD===undefined?this.gainRaw(d):Math.round(this.preDb(d)/this.PRE.step)}catch(x){return false}
     if(got===want)return true;
     if(t===3)break;
     console.log('[MadCat] ganho não pegou (lido '+got+', esperado '+want+'): reenviando');
-    await sleep(this.GAP_MS);await this.wsend([0x01,0x03,0x02,0x00,this.gByte(pre)]);
+    await sleep(this.GAP_MS);await this.wsend(this.preCmd(pre));
    }
    toast('A DAC não aceitou o ganho de '+fmt(pre)+' dB: confira o Gain.',1);return false;
   },
@@ -1476,10 +1481,12 @@ function mkWP(o,pre){
    const rs=[];let pre=0,gOk=false;
    if(!ro){
     for(let i=0;i<this.NB;i++){try{rs.push(this.parseB(await this.rd(0x09,[0,0,i,0],1200)))}catch(x){break}if(!rs[i])break}
-    if(rs.length===this.NB&&rs.every(Boolean)){try{const g=await this.rd(0x03,[0],1200);if(this.PRE)pre=cl(Math.round(this.gainRaw(g)*this.PRE.step),this.PRE.min,this.PRE.max);else this.gRaw=this.gainRaw(g);gOk=true}catch(x){}}
+    if(rs.length===this.NB&&rs.every(Boolean)){try{const g=await this.preRd();if(this.PRE)pre=cl(this.PRE_CMD===undefined?Math.round(this.preDb(g)):this.preDb(g),this.PRE.min,this.PRE.max);else this.gRaw=this.gainRaw(g);gOk=true}catch(x){}}
+    if(this.GG_NOTE&&gOk){try{const g=await this.rd(0x03,[0],1200),v=s16(g[3]|g[4]<<8)/256;this.ggDb=v}catch(x){this.ggDb=null}}
    }
    const full=rs.length===this.NB&&rs.every(Boolean),r=rs[0]||null,fwm=this.fw?' (firmware '+this.fw+')':'';
-   const gNote=!this.PRE&&gOk&&this.gRaw?' Atenção: o ganho global da DAC não está em 0 (valor bruto '+this.gRaw+'); o app não mexe nele.':'';
+   const gNote=!this.PRE&&gOk&&this.gRaw?' Atenção: o ganho global da DAC não está em 0 (valor bruto '+this.gRaw+'); o app não mexe nele.':
+    this.GG_NOTE&&this.ggDb?' Atenção: o Global Gain da DAC está em '+fmt(this.ggDb)+' dB (ajustado em outro app); o MadCatEQ não mexe nele, só o “Restaurar fábrica” volta a 0.':'';
    let idx=-1,res;
    if(full){
     const tg=r.tag;if(tg>=TAG0&&tg<TAG0+slots.length){const s=slots[tg-TAG0];if(s.saved&&this.same(s.saved.bands[0],r))idx=tg-TAG0}
@@ -1503,7 +1510,7 @@ function mkWP(o,pre){
   },
   // bandas que mudaram -> aplicar -> ganho (ordem do site). n = nº de bandas com ganho (mín. 1) ou, no Salvar, a tag do preset
   async core(bs,pre,tag){
-   const n=tag===undefined?(this.LIVE_TAG!==undefined?this.LIVE_TAG:Math.max(1,bs.filter(active).length)):tag,pl=this.plan(bs);
+   const n=this.TAG_FIXED!==undefined?this.TAG_FIXED:tag===undefined?(this.LIVE_TAG!==undefined?this.LIVE_TAG:Math.max(1,bs.filter(active).length)):tag,pl=this.plan(bs);
    // banda que não cabe: vai como PK neutra (ganho 0, coeficientes neutros), nunca saturada
    const want=bs.map((b,i)=>pl.drop.has(i)?this.enc({type:'PK',fc:b.fc,gain:0,q:b.q},i,n,[1,0,0,0,0]):this.enc(b,i,n,pl.C[i]));
    if(!this.RECALC&&want.some(w=>w.ovf))throw new Error('coeficiente fora da faixa da DAC; nada foi enviado');   // trava de segurança
@@ -1520,7 +1527,7 @@ function mkWP(o,pre){
    if(this.PRE&&((wrote&&!this.GAIN_ONLY_CH)||this.preSent!==pre)){
     const chg=this.preSent!==pre;
     if(wrote)await sleep(this.GAP_MS);   // logo depois do 01 0A a DAC recarrega os filtros e pode perder o 01 03
-    await this.wsend([0x01,0x03,0x02,0x00,this.gByte(pre)]);this.preSent=pre;   // sem PRE: nunca envia 01 03
+    await this.wsend(this.preCmd(pre));this.preSent=pre;   // sem PRE: nunca envia ganho
     if(wrote&&chg)await this.gainCheck(pre);   // bandas e ganho juntos (↺, preset, Salvar, fábrica): confere relendo
    }
    lsSet(LK,{bands:clone(bs),pre});
@@ -1534,7 +1541,8 @@ function mkWP(o,pre){
    await this.core(bs,pre,idx!==null&&TAG0+idx<256?TAG0+idx:TAGD);   // cauda = tag do preset
    await sleep(1000);                                   // o site espera 1 s antes de gravar na flash
    await this.wsend(FLASH);await sleep(300);
-   if(idx===null)lsSet(DK,{bands:clone(bs),pre});
+   if(this.SAVE_X){await this.wsend(this.SAVE_X);await sleep(300)}   // Position: 01 04 00 (OFFSET_SAVE_FLASH) grava o pré-ganho
+   if(idx===null||this.TAG_FIXED!==undefined)lsSet(DK,{bands:clone(bs),pre});
    return{msg:'Gravado na flash da DAC'};
   },
   // restaurar fábrica (só nas DACs com a tabela FACT): os registros originais, byte a byte (coeficientes, freq, Q, ganho, tipo, TagId),
@@ -1544,8 +1552,10 @@ function mkWP(o,pre){
    const F=this.FACT.map(s=>s.trim().split(/\s+/).map(x=>parseInt(x,16)));
    for(let i=0;i<this.NB;i++)await this.wsend([0x01,0x09,0x18,0x00,i,0x00,0x00,...F[i]]);
    await this.wsend(FLUSH);
-   if(this.PRE){await sleep(this.GAP_MS);await this.wsend([0x01,0x03,0x02,0x00,0x00]);this.preSent=0;await this.gainCheck(0)}   // ganho de fábrica = 0 dB, conferido
+   if(this.PRE){await sleep(this.GAP_MS);await this.wsend(this.preCmd(0));this.preSent=0;await this.gainCheck(0)}   // ganho de fábrica = 0 dB, conferido
+   if(this.GG_NOTE){await sleep(this.GAP_MS);await this.wsend([0x01,0x03,0x02,0x00,0x00])}   // Position: Global Gain de fábrica = 0 dB
    await sleep(1000);await this.wsend(FLASH);await sleep(300);
+   if(this.SAVE_X){await this.wsend(this.SAVE_X);await sleep(300)}
    let bad=0;
    for(let i=0;i<this.NB;i++){
     try{const d=await this.rd(0x09,[0,0,i,0],1200);if(F[i].some((v,k)=>d[7+k]!==v))bad++}catch(x){bad++}
@@ -1609,8 +1619,58 @@ const G20PRO=mkWP({
   PRE:{min:-16,max:6,step:1},LIVE_MS:250,GAIN_ONLY_CH:true,
   preTip:'Ganho digital da DAC (comando 01 03 da Walkplay), de −16 a +6 dB, em passos de 1.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.'
 },'mcG20PRO');
+// NiceHCK Tears: dump de 27/11 (chip49014080_nicehck_tears_flash_0-3f000.bin, SHA-256 82f6f1f2…): mesmo chip 0x49014080 da Bunny e da G20 Pro,
+// firmware "0.2" (compilado em 15/09/2025), descritor "YUANDAO Technology" / "TEARS DSP" (3302:129E). CPU RISC-V (Andes V5).
+// Tratamento do report 0x4B desmontado: mesmos comandos da Bunny (leitura 80 0C/09/03, escrita 01 09/0A/03/01); 8 bandas por canal (0xA0 bytes = 8×20);
+// o firmware usa os coeficientes enviados e só guarda o byte de tipo [33] para devolver na leitura -> LS/HS/LP/HP valem (o app calcula os coeficientes).
+// Flash do EQ (0x20000) vazia no dump: a DAC nunca foi salva; o EQ de fábrica vem da tabela do firmware (0x7000): 8 PK, coeficientes a 96 kHz
+// conferidos com os valores decimais (1,1 dB; Q 2,7; Q 3,8) -> FACT abaixo. Ganho global de fábrica assumido 0 dB (como na Bunny).
+const TEARS=mkWP({
+  id:'tears',name:'NiceHCK Tears',pid:0x129E,
+  NB:8,NEU:[20,500,2300,4500,7000,8800,12500,14500],LIVE_TAG:0x4C,TAGD:0x4D,TAG0:0x4E,
+  TYPEMAP:{PK:2,LS:1,HS:3,LP:4,HP:5},FW_OK:'0.2',
+  PRE:{min:-16,max:6,step:1},LIVE_MS:250,GAIN_ONLY_CH:true,
+  preTip:'Ganho digital da DAC (comando 01 03 da Walkplay), de −16 a +6 dB, em passos de 1.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.',
+  FACT:[   // 20 Hz +1,5 Q2 · 500 +1,1 Q0,5 · 2300 −5 Q1,5 · 4500 +2,5 Q2,7 · 7000 +1,5 Q1,5 · 8800 +4,5 Q3,8 · 12500 −4 Q4,5 · 14500 +2 Q4
+   '43 ED 00 40 81 DC 09 80 6C 3D F5 3F 7F 23 F6 7F 51 D5 09 C0 14 00 00 02 80 01 02 00 00',
+   '02 E9 41 40 F9 63 E1 83 8F B8 ED 3B 07 9C 1E 7C 6F 5E D0 C3 F4 01 80 00 1A 01 02 00 00',
+   '12 DF 3F 3E 1F 42 5B 89 8A 48 C0 39 E1 BD A4 76 64 D8 FF C7 FC 08 80 01 00 FB 02 00 00',
+   '5F 0F F3 40 7C C1 F5 8A F2 66 5B 39 84 3E 0A 75 AE 89 B1 C5 94 11 B3 02 80 02 02 00 00',
+   'B3 E7 6F 41 5F 2D E0 9A 95 A3 50 2F A1 D2 1F 65 B8 74 3F CF 58 1B 80 01 80 01 02 00 00',
+   '8A E1 46 42 82 C1 46 9A 18 BE 03 37 7E 3E B9 65 5E 60 B5 C6 60 22 CD 03 80 04 02 00 00',
+   '7E E2 CF 3D 43 18 9B B0 6D 9C 54 36 BD E7 64 4F 15 81 DB CB D4 30 80 04 00 FC 02 00 00',
+   'F2 42 60 41 67 43 A2 BB F6 C9 FE 33 99 BC 5D 44 19 F3 A0 CA A4 38 00 04 00 02 02 00 00']
+},'mcTEARS');
 
-const DRV=[TCMAX,JA11,PJ3,CB1200,TRNBP,BUNNY,G20PRO,KZC04,JM12];
+// Moondrop Position (placa de som USB-C, 35D8:0123): dump de 01/12 (chip49014180_Moondrop-MOONDROP_Position_flash_0-100000.bin, SHA-256 19e63924…),
+// chip ID 0x49014180 (flash de 1 MB), firmware "0.5" (compilado em 4/6/2026), descritor "MOONDROP" / "MOONDROP Position". Base do código 0x48000000.
+// Protocolo = app oficial hub.moondroplab.tech (classe Es; relatorio-moondrop-position.md):
+//  - 8 bandas (peqCount 8; as posições 8 e 9 da leitura são tabela interna); 01 09 … com coeficientes Q30 a 96 kHz copiados pelo firmware
+//    (0xA0 bytes por canal, como na Tears) -> LS/HS/LP/HP valem; tipos 1 LS, 2 PK, 3 HS, 4 LP, 5 HP (tabela do app oficial).
+//  - TagId [35]: o firmware a guarda numa variável global (a mesma que 80 0F devolve, "EQ ativo"); o app oficial manda sempre 7 -> TAG_FIXED 7.
+//  - preamp = PRE_GAIN 0x23 (int16 ×256; app oficial: −128 a 0 dB, passo 0,1); o 01 03 é o "Global Gain" (−18 a 0) e o app não mexe nele.
+//  - Salvar = 01 01 00 (EQ) + 01 04 00 (ganhos). Nunca: 01 05 (apaga a flash), 01 0F (troca EQ), 01 02, 01 24, 01 FF.
+//  - FACT = afinação de fábrica: tabela do firmware em 0xC354 (ganhos, Q, freqs, coeficientes), idêntica ao backup lido em 26/11 e à releitura de 01/12.
+const POSITION=mkWP({
+  id:'position',name:'Moondrop Position',vid:0x35D8,pid:0x0123,
+  NB:8,NEU:[30,200,1400,2000,2800,4000,6200,9000],LIVE_MS:250,GAIN_ONLY_CH:true,
+  TAG_FIXED:0x07,TAGD:0x07,TAG0:0x4E,
+  TYPEMAP:{PK:2,LS:1,HS:3,LP:4,HP:5},FW_OK:'0.5',
+  PRE:{min:-24,max:0,step:0.1},PRE_CMD:0x23,RD_X:[0x23],GG_NOTE:true,SAVE_X:[0x01,0x04,0x00],
+  WX:d=>(d[1]===0x23&&d.length===5&&d[2]===0x02)||(d[1]===0x04&&d.length===3&&d[2]===0),
+  preTip:'Pré-ganho da DAC (comando "Pre Gain"), de −24 a 0 dB, em passos de 0,1.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.',
+  FACT:[   // HS 2800 −3,4 Q1 · PK 30 −4 Q0,3 · 200 −2 Q0,8 · 1400 −2,5 Q1 · 6200 +3 Q2 · 9000 −1,8 Q3 · 2000 0 Q0,75 · 4000 0 Q0,75 (TagId 0, como na fábrica)
+   '44 4A 08 2C 9E 12 A4 B0 71 9F AD 24 3D 57 B4 75 70 AC F1 C8 F0 0A 00 01 9A FC 03 00 00',
+   '33 46 E7 3F FF 0F 86 80 E8 B9 92 3F 01 F0 79 7F E4 FF 85 C0 1E 00 4D 00 00 FC 02 00 00',
+   '26 61 E1 3F F6 8A 2C 81 09 DC F4 3E 0A 75 D3 7E D1 C2 29 C1 C8 00 CD 00 00 FE 02 00 00',
+   '1B 5F 32 3F F1 E5 EE 86 DC 4B 61 3A 0F 1A 11 79 09 55 6C C6 78 05 00 01 80 FD 02 00 00',
+   '00 33 06 42 FB 48 69 93 60 8C 29 34 05 B7 96 6C A0 40 D0 C9 38 18 00 02 00 03 02 00 00',
+   '90 42 E2 3E 46 1E 7C 9F 1D A8 31 35 BA E1 83 60 53 15 EC CB 28 23 00 03 33 FE 02 00 00',
+   '00 00 00 40 0B 06 41 8B B4 DE C0 35 F5 F9 BE 74 4C 21 3F CA D0 07 C0 00 00 00 02 00 00',
+   '00 00 00 40 98 36 8E 96 41 06 2A 2D 68 C9 71 69 BF F9 D5 D2 A0 0F C0 00 00 00 02 00 00']
+},'mcPOSITION');
+
+const DRV=[TCMAX,JA11,PJ3,CB1200,TRNBP,BUNNY,G20PRO,TEARS,POSITION,KZC04,JM12];
 const drvOf=d=>DRV.find(x=>x.vid===d.vendorId&&x.pid===d.productId);
 
 // =====================================================================
@@ -2581,7 +2641,7 @@ function downloadHtml(){
 const AQM=['aqmF0','aqmF1','aqmG0','aqmG1','aqmQ0','aqmQ1'];
 function aqmFill(c){[c.f[0],c.f[1],c.g[0],c.g[1],c.q[0],c.q[1]].forEach((v,i)=>$(AQM[i]).value=v);$('aqmPK').checked=true;
  ['LS','HS'].forEach((t,i)=>{const e=$('aqm'+t),ok=can(t),p=(c.t||AQC_DEF.t)[i+1];e.disabled=!ok;e.checked=ok&&!!p;e.dataset.pref=p?1:0;e.parentNode.dataset.tip=typeTip(ok)});
- $('aqmRig').value=rigNorm(lsGet(RIG_KEY)||FRRIG);aqmU=!(dev&&D)&&!!c.u;nvFill('nvM',c===AQC_DEF?{}:NVO);nvGear('nvM',Object.keys(NVO).length>0);aqmPaintN(Math.min(c.n||AQ_NB0,aqNBmax()))}
+ $('aqmRig').value=rigNorm(lsGet(RIG_KEY)||FRRIG);aqmU=!(dev&&D)&&!!c.u;nvFill('nvM',c===AQC_DEF?{}:NVO);nvGear('nvM',Object.keys(NVO).length>0);aqmPaintN(dev&&D?D.NB:Math.min(c.n||AQ_NB0,aqNBmax()))}   // com DAC conectada: já vem com todas as bandas dela (Black Pearl 10, CB 8, PJ3 6, KT 5)
 function aqmPaintN(v){
  const mx=aqNBmax(),e=$('aqmN'),l=$('aqmL'),nod=!(dev&&D);
  e.max=mx;if(v!==undefined)e.value=e.dataset.ok=v;

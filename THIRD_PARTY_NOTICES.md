@@ -83,7 +83,7 @@ O `index.html` traz embutidos os dados abaixo. Eles são distribuídos só para 
 
 ## 3. Protocolos e interoperabilidade / Protocols and interoperability
 
-O MadCatEQ conversa com as DACs por WebHID. Os comandos foram levantados pela observação do tráfego das ferramentas oficiais (site da FiiO, site Walkplay e ferramentas da KT Micro), pela análise de dumps de firmware lidos de aparelhos próprios, pela consulta às referências abaixo e por testes em aparelhos próprios, para fins de interoperabilidade. **Nenhum código, firmware ou binário dos fabricantes está incluído neste repositório.**
+O MadCatEQ conversa com as DACs por WebHID. Os comandos foram levantados pela observação do tráfego das ferramentas oficiais (site da FiiO, site Walkplay, site da Moondrop e ferramentas da KT Micro), pela análise de dumps de firmware lidos de aparelhos próprios, pela consulta às referências abaixo e por testes em aparelhos próprios, para fins de interoperabilidade. **Nenhum código, firmware ou binário dos fabricantes está incluído neste repositório.**
 
 Os firmwares modificados "MadCat" citados no app (TC Max v3, KZ C04 v2/v2.1, JM12) **não** são distribuídos aqui.
 
@@ -104,6 +104,6 @@ Usadas como referência; nenhum arquivo destes projetos está incluído neste re
 
 ## 4. Marcas / Trademarks
 
-Knowledge Zenith®, KZ, Tanchjim®, FiiO®, JadeAudio, Crinacle®, EPZ®, Practiphile®, TRN, QKZ, JCALLY, Walkplay, KT Micro, squig.link e demais nomes e marcas citados pertencem aos seus respectivos titulares. Eles aparecem só para identificar compatibilidade e origem. O MadCatEQ **não** é afiliado, patrocinado nem endossado por nenhum deles.
+Knowledge Zenith®, KZ, Tanchjim®, FiiO®, JadeAudio, Crinacle®, EPZ®, Practiphile®, TRN, QKZ, JCALLY, NiceHCK, Moondrop, Walkplay, KT Micro, squig.link e demais nomes e marcas citados pertencem aos seus respectivos titulares. Eles aparecem só para identificar compatibilidade e origem. O MadCatEQ **não** é afiliado, patrocinado nem endossado por nenhum deles.
 
 *All product names, brands and trademarks mentioned belong to their respective owners and are used only to identify compatibility and origin. MadCatEQ is not affiliated with, sponsored by or endorsed by any of them.*
