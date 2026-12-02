@@ -73,9 +73,11 @@ O `index.html` traz embutidos os dados abaixo. Eles são distribuídos só para 
 
 | Dado | Origem / crédito |
 |---|---|
-| Curvas-alvo dos presets **Crinacle** | Crinacle (crinacle.com), medições no padrão B&K 5128 |
+| Curvas-alvo dos presets **Crinacle 5128** | Crinacle (crinacle.com), medições no padrão B&K 5128 |
+| Curvas-alvo dos presets **Crinacle 711** | Crinacle (crinacle.com), medições no padrão IEC 711 |
 | Curvas-alvo dos presets **EPZ** (Music, Game) | EPZ Audio |
 | Curvas-alvo dos presets **Practiphile** | Practiphile, medições no padrão IEC 711 |
+| Curvas-alvo dos presets **Super Review** | Super Review, medições no padrão IEC 711 |
 | Curvas-alvo dos presets **Tanchjim** (Device, Game EQ) | Derivadas dos presets de EQ do aplicativo/firmware da Tanchjim, aplicados a medições no squiglink |
 | Presets fixos **Knowledge Zenith (KZ)**, **Tanchjim** e **FiiO** | Parâmetros de EQ publicados ou distribuídos pelos fabricantes |
 
@@ -104,6 +106,6 @@ Usadas como referência; nenhum arquivo destes projetos está incluído neste re
 
 ## 4. Marcas / Trademarks
 
-Knowledge Zenith®, KZ, Tanchjim®, FiiO®, JadeAudio, Crinacle®, EPZ®, Practiphile®, TRN, QKZ, JCALLY, NiceHCK, Moondrop, Walkplay, KT Micro, squig.link e demais nomes e marcas citados pertencem aos seus respectivos titulares. Eles aparecem só para identificar compatibilidade e origem. O MadCatEQ **não** é afiliado, patrocinado nem endossado por nenhum deles.
+Knowledge Zenith®, KZ, Tanchjim®, FiiO®, JadeAudio, Crinacle®, EPZ®, Practiphile®, Super Review®, TRN, QKZ, JCALLY, NiceHCK, Moondrop, Walkplay, KT Micro, squig.link e demais nomes e marcas citados pertencem aos seus respectivos titulares. Eles aparecem só para identificar compatibilidade e origem. O MadCatEQ **não** é afiliado, patrocinado nem endossado por nenhum deles.
 
 *All product names, brands and trademarks mentioned belong to their respective owners and are used only to identify compatibility and origin. MadCatEQ is not affiliated with, sponsored by or endorsed by any of them.*
