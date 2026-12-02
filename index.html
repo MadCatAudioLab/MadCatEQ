@@ -915,6 +915,8 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 //   Walkplay CB1200au (Hi-MAX) 3302:12CA  8 bandas por biquad Q30 a 96 kHz, ganho 01 03, flash 01 01 00 (sem reiniciar); tempo real a cada 250 ms; tipos como a Bunny (fw 0.1)
 //   TRN Black Pearl ("TE-C")   3302:43E8  10 bandas, mesmo protocolo Walkplay; nunca envia 0x05 nem 0x17; tipos 1 LS 2 PK 3 HS 4 LP 5 HP (fw 0.6)
 //   Tanchjim Bunny Gaming      3302:C226  8 bandas, protocolo Walkplay, ganho 01 03 de −16 a +6 dB, restaurar fábrica; tipos 1 LS 2 PK 3 HS 4 LP 5 HP (fw 0.1)
+//   12 a.m. MadCat             3302:C226  Bunny Gaming com nome e presets editados: mesmo VID/PID, separada pelo nome do produto USB; regras da Bunny,
+//                                         restaurar fábrica = EQ MadCat do firmware
 //   EPZ G20 Pro                3302:C217  mesmo chip e firmware 0.1 da Bunny: mesmos parâmetros (8 bandas, ganho −16 a +6 dB, tipos, 250 ms), sem restaurar fábrica
 //   NiceHCK Tears              3302:129E  mesmo chip da Bunny, firmware 0.2 (desmontado: mesmos comandos); mesmos parâmetros; restaurar fábrica (EQ do firmware)
 //   KZ "Acoustics C04" (F20B)  31B2:0313  4 slots, firmware MadCatEQ v2/v2.1: lê e salva só o slot ativo
@@ -931,7 +933,7 @@ const s8=v=>{v&=255;return v>127?v-256:v};
 const TY={PK:0,LP:1,HP:2,LS:3,HS:4},TN=Object.keys(TY);
 const active=b=>b.gain!==0||b.type==='LP'||b.type==='HP';
 // tipos que a DAC conectada toca (D.TYPES, cada driver com o código do próprio firmware): sem DAC = todos
-// firmware MadCat (TC Max com MadCat v3, KZ C04 e JM12 com patch) e Walkplay com firmware conferido (Black Pearl 0.6, Bunny, CB1200au e G20 Pro 0.1, Tears 0.2) = PK/LS/HS/LP/HP;
+// firmware MadCat (TC Max com MadCat v3, KZ C04 e JM12 com patch) e Walkplay com firmware conferido (Black Pearl 0.6, Bunny, 12 a.m. MadCat, CB1200au e G20 Pro 0.1, Tears 0.2) = PK/LS/HS/LP/HP;
 // PJ3 (firmware KT de fábrica) e JA11 (firmware FiiO) = só PK
 const sup=()=>dev&&D?(D.TYPES||['PK']):null;
 const tyOk=b=>{const s=sup();return!s||s.includes(b.type||'PK')};
@@ -1613,6 +1615,27 @@ const BUNNY=mkWP({
    '84 44 CF 43 87 E9 87 C4 0B E0 29 2F 79 16 78 3B 71 DB 06 CD 4E 3D 00 03 00 04 02 00 00',
    'C7 51 2C 4D 9F 18 0E F3 25 1A 13 CD 61 E7 F1 0C 14 94 C0 25 F8 3E 1A 00 00 02 02 00 00']
 },'mcBUNNY');
+// 12 a.m. MadCat: a própria Bunny Gaming com o firmware editado (dump de 02/12, chip49014080_12a.m._MadCat.bin, SHA-256 38bd5547…):
+// mesmo chip 0x49014080, firmware "0.1" (20/05/2026), mesmo VID:PID 3302:C226; muda só o nome USB ("12 a.m. MadCat", série 3302C226260520)
+// e o EQ de fábrica (tabela do firmware em 0x7000, igual ao EQ salvo na flash em 0x20000). Como o VID:PID é o da Bunny,
+// a DAC é separada pelo nome do produto (PN); todas as regras da Bunny valem (tipos, ganho −16 a +6, 250 ms, TagId 0x4C–0x4E).
+// FACT = registros da tabela do firmware (8 PK, coeficientes a 96 kHz conferidos byte a byte com o cálculo do app).
+const MC12AM=mkWP({
+  id:'mc12am',name:'12 a.m. MadCat',pid:0xC226,PN:/12\s*a\.?\s*m\.?\s*MadCat/i,
+  NB:8,NEU:[50,200,500,1000,4000,7500,10000,13000],LIVE_TAG:0x4C,TAGD:0x4D,TAG0:0x4E,
+  TYPEMAP:{PK:2,LS:1,HS:3,LP:4,HP:5},FW_OK:'0.1',
+  PRE:{min:-16,max:6,step:1},LIVE_MS:250,GAIN_ONLY_CH:true,
+  preTip:'Ganho digital da DAC (comando 01 03 da Walkplay), de −16 a +6 dB, em passos de 1.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.',
+  FACT:[   // 30 Hz −4 Q0,3 · 200 −2 Q0,8 · 1400 −2,5 Q1 · 2800 −3,4 Q1 · 6200 −3 Q2 · 9000 −1,8 Q3 · 1000 0 Q1 · 1000 0 Q1 (todas PK, TagId 0)
+   '30 31 E7 3F E0 81 86 80 0B 5D 92 3F 20 7E 79 7F C5 71 86 C0 1E 00 4D 00 00 FC 02 00 00',
+   '90 59 E1 3F B7 D4 2C 81 DB 99 F4 3E 49 2B D3 7E 95 0C 2A C1 C8 00 CD 00 00 FE 02 00 00',
+   '1B 5F 32 3F F1 E5 EE 86 DC 4B 61 3A 0F 1A 11 79 09 55 6C C6 78 05 00 01 80 FD 02 00 00',
+   '0A 90 EE 3D D7 EE B2 8E E8 77 4C 35 29 11 4D 71 0F F8 C4 CC F0 0A 00 01 9A FC 02 00 00',
+   '26 B0 09 3E A2 8E BD 96 40 75 86 34 5E 71 42 69 9A DA 6F CD 38 18 00 02 00 FD 02 00 00',
+   '1B 62 E2 3E C7 03 7C 9F 70 A8 31 35 39 FC 83 60 75 F5 EB CB 28 23 00 03 33 FE 02 00 00',
+   '00 00 00 40 DF 91 51 84 0A 5E F2 3B 21 6E AE 7B F6 A1 0D C4 E8 03 00 01 00 00 02 00 00',
+   '00 00 00 40 DF 91 51 84 0A 5E F2 3B 21 6E AE 7B F6 A1 0D C4 E8 03 00 01 00 00 02 00 00']
+},'mc12AM');
 // EPZ G20 Pro: dump de 30/11 (chip49014080_flash_0-3f000.bin, SHA-256 e88139d8…): mesmo chip 0x49014080 da Bunny e da CB1200au,
 // firmware "0.1", descritor "EPZ Technology" / "G20 Pro" (3302:C217). Mesmos parâmetros da Bunny (tipos, ganho, 250 ms, TagId 0x4C–0x4E).
 // EQ guardado na flash (0x20000): plano, 8 bandas PK de 0 dB, Q 0,75, coeficientes a 96 kHz (conferidos) -> bandas neutras abaixo.
@@ -1674,15 +1697,16 @@ const POSITION=mkWP({
    '00 00 00 40 98 36 8E 96 41 06 2A 2D 68 C9 71 69 BF F9 D5 D2 A0 0F C0 00 00 00 02 00 00']
 },'mcPOSITION');
 
-const DRV=[TCMAX,JA11,PJ3,CB1200,TRNBP,BUNNY,G20PRO,TEARS,POSITION,KZC04,JM12];
-const drvOf=d=>DRV.find(x=>x.vid===d.vendorId&&x.pid===d.productId);
+const DRV=[TCMAX,JA11,PJ3,CB1200,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZC04,JM12];
+// mesmo VID:PID em mais de um driver (Bunny e 12 a.m. MadCat): vale o driver cujo PN casa com o nome do produto USB; senão, o que não tem PN
+const drvOf=d=>{const L=DRV.filter(x=>x.vid===d.vendorId&&x.pid===d.productId);return L.find(x=>x.PN&&x.PN.test(d.productName||''))||L.find(x=>!x.PN)};
 
 // =====================================================================
 // Conexão
 // =====================================================================
 function onRep(e){if(D)D.onRep(e)}
 async function connect(){
- const ds=await navigator.hid.requestDevice({filters:DRV.map(x=>({vendorId:x.vid,productId:x.pid}))});
+ const ds=await navigator.hid.requestDevice({filters:[...new Set(DRV.map(x=>x.vid+':'+x.pid))].map(k=>{const[v,p]=k.split(':');return{vendorId:+v,productId:+p}})});
  if(!ds.length)return;
  const drv=drvOf(ds[0]);if(!drv)return log('DAC não suportada.',1);
  const d=drv.pick(ds.filter(x=>drvOf(x)===drv));
