@@ -166,7 +166,7 @@ tr.sel td{background:var(--gr)}
 </div></div>
 
 <div class="r" id="crow">
- <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, QKZ TC Max, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears e Moondrop Position.&#10;KZ AM02 e JCALLY JM12 de fábrica: só leitura.&#10;Nas DACs de 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
+ <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, QKZ TC Max, JCALLY JM12, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears e Moondrop Position.&#10;KZ AM02 de fábrica: edita e grava só o slot vermelho.&#10;Nas DACs de 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
 </div>
 
 <div class="lay">
@@ -912,6 +912,7 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 //   QKZ TC Max (KT02F20B)      31B2:0111  firmware de fábrica CDSV001.003 (git 17c0c7e, USB "CDS.KT USB Audio"): registradores KT, ganho r 0x66, salvar 0x53;
 //                                         commit r 0xF1 só no antigo firmware MadCat v3 (obsoleto: a TC Max MadCat atual usa o firmware da AM02 MadCat)
 //   FiiO JA11 (KT02H20B)       2972:0102  bandas por registradores KT; leitura, ganho e salvar pelo protocolo FiiO (report 0x02)
+//   JCALLY JM12 (KT02H20B)     31B2:0111  de fábrica ("KT02H20 HIFI Audio", fw 1.0.1 bd31dcc): 5 bandas KT, PK/LS/HS/LP/HP, ganho trancado, salvar 0x53
 //   JCALLY PJ3 (KT0231H)       31B2:1132  6 bandas r 0x35–0x40, sem ganho digital, salvar 0x53
 //   Hi-MAX (CB1200au)          3302:12CA  8 bandas por biquad Q30 a 96 kHz, ganho 01 03, flash 01 01 00 (sem reiniciar); tempo real a cada 250 ms; tipos como a Bunny (fw 0.1)
 //   TRN Black Pearl ("TE-C")   3302:43E8  10 bandas, mesmo protocolo Walkplay; nunca envia 0x05 nem 0x17; tipos 1 LS 2 PK 3 HS 4 LP 5 HP (fw 0.6)
@@ -921,8 +922,8 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 //   EPZ G20 Pro                3302:C217  mesmo chip e firmware 0.1 da Bunny: mesmos parâmetros (8 bandas, ganho −16 a +6 dB, tipos, 250 ms), sem restaurar fábrica
 //   NiceHCK Tears              3302:129E  mesmo chip da Bunny, firmware 0.2 (desmontado: mesmos comandos); mesmos parâmetros; restaurar fábrica (EQ do firmware)
 //   KZ AM02 MadCat (F20B)      31B2:0313  4 slots, firmware MadCat (V01.03, git 78fed0b): lê e salva só o slot ativo; a QKZ TC Max MadCat usa o
-//                                         mesmo firmware (só muda o nome USB). KZ AM02 de fábrica ("Acoustics C04"): só leitura
-//   JCALLY JM12 MadCat (H20B)  31B2:2003  4 slots, patch JM12 MadCat v2: lê e salva só o slot ativo; JM12 de fábrica: só leitura
+//                                         mesmo firmware (só muda o nome USB). KZ AM02 de fábrica ("Acoustics C04"): um slot só, o vermelho
+//   JCALLY JM12 MadCat (H20B)  31B2:2003  4 slots, patch JM12 MadCat v2: lê e salva só o slot ativo
 // Nenhum driver envia 0x43. Cada driver só escreve nos registradores/comandos do arquivo original dele.
 // Tipos LS/HS/LP/HP: cada driver traduz o tipo para o código do firmware dele (KT: campo tipo do registrador B; Walkplay: byte [33] pelo TYPEMAP).
 const $=id=>document.getElementById(id);
@@ -935,8 +936,8 @@ const s8=v=>{v&=255;return v>127?v-256:v};
 const TY={PK:0,LP:1,HP:2,LS:3,HS:4},TN=Object.keys(TY);
 const active=b=>b.gain!==0||b.type==='LP'||b.type==='HP';
 // tipos que a DAC conectada toca (D.TYPES, cada driver com o código do próprio firmware): sem DAC = todos
-// firmware MadCat (AM02 MadCat, TC Max MadCat, JM12 MadCat e o antigo TC Max v3) e Walkplay com firmware conferido (Black Pearl 0.6, Bunny, 12 a.m. MadCat, Hi-MAX e G20 Pro 0.1, Tears 0.2, Position 0.5) = PK/LS/HS/LP/HP;
-// PJ3 (firmware KT de fábrica) e JA11 (firmware FiiO) = só PK
+// DACs KT (TC Max, JM12, PJ3, AM02, MadCat ou de fábrica) e Walkplay com firmware conferido (Black Pearl 0.6, Bunny, 12 a.m. MadCat, Hi-MAX e G20 Pro 0.1, Tears 0.2, Position 0.5) = PK/LS/HS/LP/HP;
+// JA11 (firmware FiiO) = só PK
 const sup=()=>dev&&D?(D.TYPES||['PK']):null;
 const tyOk=b=>{const s=sup();return!s||s.includes(b.type||'PK')};
 const tyUI=()=>!!(dev&&D&&D.TYPES&&D.TYPES.length>1);
@@ -1005,10 +1006,10 @@ const KT={
 // Base dos drivers KT (bandas em pares de registradores: A = fc<<16 | ganho×10, B = tipo<<16 | Q×1000)
 // Tipo no registrador B (código KT, o mesmo TY do app): 0 = PK, 1 = LP, 2 = HP, 3 = LS, 4 = HS. O firmware calcula o filtro a partir de
 // tipo/fc/Q/ganho (o app não manda coeficientes). LP/HP vão com ganho 0. Códigos confirmados na KZ C04 (KT02F20B) em 27/11 pelo KT Tool.
-// Tipos só nas DACs com firmware MadCat (AM02/TC Max MadCat, JM12 MadCat, antigo TC Max v3); PJ3 e JA11 ficam só PK.
+// Tipos em todas as DACs KT (firmware KT de fábrica ou MadCat); só o JA11 (firmware FiiO) fica só PK.
 const ktBase={
  kind:'kt',RID:0x4B,NB:5,EN:0x24,BASE:0x26,RG:null,NEU:[80,250,1000,4000,12000],GMAX:10,QMIN:0.1,QMAX:5,FS:48000,reboot:true,
- TYPES:['PK'],
+ TYPES:['PK','LS','HS','LP','HP'],   // firmware KT: PK/LS/HS/LP/HP (o JA11, firmware FiiO, sobrescreve com só PK)
  regs:null,enOn:false,preSent:null,gHi:0,hits:null,
  onRep(e){KT.onRep(e)},
  reset(){KT.reset(this.RID);this.regs=null;this.enOn=false;this.preSent=null},
@@ -1092,7 +1093,6 @@ const TCMAX=Object.assign({},ktBase,{
   if(h!==this.HASH){ro=true;log('Firmware diferente do da TC Max (CDSV001.003, hash '+(h===null?'?':hx(h))+'). Modo só leitura: nada será escrito na DAC.',1)}
   this.v3=false;if(!ro){try{this.v3=await this.detectV3()}catch(x){this.v3=false}}
   console.log('[MadCat] TC Max: firmware MadCat v3 (commit): '+(this.v3?'sim':'não'));
-  this.TYPES=this.v3?['PK','LS','HS','LP','HP']:['PK'];   // LS/HS/LP/HP só com o firmware MadCat v3
   await this.readEn();
  },
  async read(){
@@ -1118,6 +1118,21 @@ const PJ3=Object.assign({},ktBase,{
   let id=false;
   for(let t=0;t<3&&!id;t++){try{id=true;for(const[r,v]of this.SIGS)if(((await KT.rd(r,900))>>>0)!==v){id=false;break}}catch(x){id=false}}
   if(!id){ro=true;log('Esta DAC não se identificou como a JCALLY PJ3 (KT0231H). Modo só leitura: nada será escrito na DAC.',1)}
+  await this.readEn();
+ },
+ async read(){return{bands:await this.readBands(),pre:0}}
+});
+
+// ---------- JCALLY JM12 de fábrica (KT02H20B, firmware KT 1.0.1, git bd31dcc) ----------
+// Dump de 03/12: aparece no USB como "KT02H20 HIFI Audio", VID:PID 31B2:0111 (o mesmo da QKZ TC Max de fábrica, que aparece como
+// "CDS.KT USB Audio"): separada pelo nome do produto USB e conferida pelo hash do firmware (r 0x10) antes de qualquer escrita.
+// Um slot só (bloco REG: em 0x81000), 5 bandas em r 0x26–0x2F, liga o EQ em r 0x24, salvar 0x53. Ganho trancado: o r 0x66 nunca é escrito.
+const JM12S=Object.assign({},ktBase,{
+ id:'jm12s',name:'JCALLY JM12',vid:0x31B2,pid:0x0111,PN:/KT02H20/i,
+ PRE:null,IMP_MAX:0,HASH:0x31336462,
+ async open(){
+  let h=null;for(let t=0;t<3&&h===null;t++){try{h=(await KT.rd(0x10,900))>>>0}catch(x){}}
+  if(h!==this.HASH){ro=true;log('Firmware diferente do da JCALLY JM12 de fábrica (1.0.1, bd31dcc; lido '+(h===null?'?':hx(h))+'). Modo só leitura: nada será escrito na DAC.',1)}
   await this.readEn();
  },
  async read(){return{bands:await this.readBands(),pre:0}}
@@ -1204,17 +1219,32 @@ const multiBase=Object.assign({},ktBase,{
  preTip:'Preamp do slot ativo (ganho digital da DAC), de −12 a 0 dB.\nSoa em tempo real; grava só no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
  writable(r){return ktBase.writable.call(this,r)||r===this.R_MODE},
  async open(){
+  this.stock=false;this.multi=true;this.factory=multiBase.factory;
   const h=(await KT.rd(0x10))>>>0;
   if(h!==this.FW_HASH){ro=true;log('Firmware não reconhecido (r 0x10 = '+hx(h)+'). '+this.fwMsg+' Modo só leitura.',1);this.noRead=true;return}
   this.noRead=false;
   const v2=(await KT.mem32(this.CAVE))!==0xFFFFFFFF;
-  if(!v2){ro=true;toast(this.noPatch+' Até lá o app só lê o slot ativo.',1)}
+  this.stock=!v2&&!!this.STOCK_OK;this.multi=!this.stock;this.factory=this.stock?null:multiBase.factory;
+  if(this.stock)toast(this.stockMsg,1);
+  else if(!v2){ro=true;toast(this.noPatch+' Até lá o app só lê o slot ativo.',1)}
   this.enOn=false;
+ },
+ // firmware de fábrica (KZ AM02): escrever banda faz a DAC pular para o vermelho e o 0x53 grava o vermelho. O app trata a DAC
+ // como um slot só, o vermelho: ao conectar (e se o botão trocar de slot), passa ao vermelho reescrevendo nele o que a RAM tem dele.
+ async toRed(){
+  const R=3,t=await this.slotRam(R);
+  const e=(await KT.rd(this.EN))>>>0;if(!(e&1))await KT.wr(this.EN,(e|1)>>>0);
+  for(let i=0;i<10;i++)await KT.wr(this.BASE+i,t.w[i]);
+  if(s8(t.g)<=this.PRE.max*2)await this.writeGainByte(t.g);   // ganho positivo nunca é escrito
+  await sleep(this.SETTLE);
+  this.mode=await this.readMode();
+  if(this.mode!==R)log('A DAC não passou ao slot vermelho (está no '+SLOT_INFO[this.mode].n+'); a primeira edição deve levá-la a ele.',1);
  },
  async readMode(){const m=(await KT.mem32(this.RAM_MODE))&0xFFFF;if(m>3)throw new Error('modo inválido na RAM ('+hx(m)+')');return m},
  async read(){
   if(this.noRead)return{bands:flat(),pre:0,known:false,msg:'Firmware não reconhecido: nada foi lido.'};
   this.mode=await this.readMode();
+  if(this.stock&&!ro&&this.mode!==3)await this.toRed();
   const bands=await this.readBands(),pre=await this.readGain();
   return{bands,pre:cl(pre,this.PRE.min,this.PRE.max),slot:this.mode};
  },
@@ -1315,6 +1345,7 @@ const multiBase=Object.assign({},ktBase,{
   const out=[];for(let m=0;m<4;m++)out.push({w:sw.slice(10*m,10*m+10),g:(sgt>>>(8*m))&255});return out;
  },
  async save(bs,pre){
+  if(this.stock)return ktBase.save.call(this,bs,pre);   // de fábrica: grava o vermelho (rotina do próprio firmware)
   await this.syncKT(bs,pre);
   const X=this.mode;
   if((await this.readMode())!==X)throw new Error('a DAC mudou de slot; nada foi gravado');
@@ -1335,7 +1366,8 @@ const multiBase=Object.assign({},ktBase,{
  }
 });
 const KZC04=Object.assign({},multiBase,{
- id:'kzc04',name:'KZ AM02 MadCat',vid:0x31B2,pid:0x0313,redQuirk:true,
+ id:'kzc04',name:'KZ AM02 MadCat',vid:0x31B2,pid:0x0313,redQuirk:true,STOCK_OK:true,
+ stockMsg:'KZ AM02 com firmware de fábrica: o app edita e grava só o slot vermelho.',
  FW_HASH:0x65663837,CAVE:0x8F850,RAM_GT:0x41450,RAM_PRE:0x41454,RAM_MODE:0x41504,FL_GT:0x8E810,FL_PRE:0x8E814,
  fwMsg:'Este driver é para a KZ AM02 MadCat e a QKZ TC Max MadCat (firmware V01.03, 78fed0b).',
  noPatch:'Firmware de fábrica detectado: grave a MadCatEQ v2.1.'
@@ -1699,7 +1731,7 @@ const POSITION=mkWP({
    '00 00 00 40 98 36 8E 96 41 06 2A 2D 68 C9 71 69 BF F9 D5 D2 A0 0F C0 00 00 00 02 00 00']
 },'mcPOSITION');
 
-const DRV=[TCMAX,JA11,PJ3,CB1200,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZC04,JM12];
+const DRV=[TCMAX,JM12S,JA11,PJ3,CB1200,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZC04,JM12];
 // mesmo VID:PID em mais de um driver (Bunny e 12 a.m. MadCat): vale o driver cujo PN casa com o nome do produto USB; senão, o que não tem PN
 const drvOf=d=>{const L=DRV.filter(x=>x.vid===d.vendorId&&x.pid===d.productId);return L.find(x=>x.PN&&x.PN.test(d.productName||''))||L.find(x=>!x.PN)};
 

@@ -9,7 +9,7 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 ## Recursos
 
 - Reconhece a DAC pelo VID/PID e usa os comandos próprios de cada uma.
-- Edição das bandas em tempo real no gráfico. Filtros PK, além de LS/HS/LP/HP nas DACs que os suportam.
+- Edição das bandas em tempo real no gráfico. Filtros PK, LS/HS e LP/HP nas DACs que os suportam.
 - Gravação permanente na DAC. Nas DACs com 4 slots, leitura e gravação por slot.
 - Carregamento da FR do seu fone (.txt/.csv) e **Auto EQ** no próprio navegador, com o motor do squiglink.
 - Presets por marca e presets gerados por Auto EQ a partir de curvas-alvo.
@@ -35,8 +35,8 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 | FiiO JadeAudio JA11 | KT02H20B | 2972:0102 |
 | JCALLY PJ3 | KT0231H | 31B2:1132 |
 | QKZ TC Max | KT02F20B | 31B2:0111 |
-| KZ AM02 ² | KT02F20B | 31B2:0313 |
-| JCALLY JM12 ² | KT02H20B | 31B2:2003 |
+| JCALLY JM12 ² | KT02H20B | 31B2:0111 |
+| KZ AM02 ³ | KT02F20B | 31B2:0313 |
 | Hi-MAX | CB1200au (Walkplay) | 3302:12CA |
 | Tanchjim Bunny Gaming | CB1200au (Walkplay) | 3302:C226 |
 | EPZ G20 Pro | CB1200au (Walkplay) | 3302:C217 |
@@ -44,7 +44,9 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 | TRN Black Pearl | Walkplay | 3302:43E8 |
 | Moondrop Position | Walkplay | 35D8:0123 |
 
-² Reconhecida, mas só em leitura: para editar e gravar o EQ é preciso o firmware MadCat.
+² Edita e grava as bandas; o ganho da DAC não é alterado.
+
+³ **Ainda não testada com o firmware de fábrica.** Comportamento esperado: o app trata a DAC como um slot só, o vermelho. Ao conectar, se ela estiver em outro slot, o app a leva ao vermelho com os valores que ele já tem (o mesmo acontece se o botão trocar de slot com o app aberto). Edição em tempo real, ganho de −12 a 0 dB, filtros PK/LS/HS/LP/HP e Salvar gravam sempre no vermelho; os outros 3 slots ficam como estão. Sem troca de slot pelo app, sem escolha do slot de início e sem restaurar fábrica (essas funções exigem o firmware MadCat).
 
 ## Como usar
 
