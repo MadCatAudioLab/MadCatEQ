@@ -1706,7 +1706,9 @@ const drvOf=d=>{const L=DRV.filter(x=>x.vid===d.vendorId&&x.pid===d.productId);r
 // =====================================================================
 function onRep(e){if(D)D.onRep(e)}
 async function connect(){
+ dstat('chamando requestDevice (com filtro)…');let _ok=false;setTimeout(()=>{if(!_ok)dstat('8 s sem resposta do Chrome: a janela de escolha não abriu e não houve erro')},8000);
  const ds=await navigator.hid.requestDevice({filters:[...new Set(DRV.map(x=>x.vid+':'+x.pid))].map(k=>{const[v,p]=k.split(':');return{vendorId:+v,productId:+p}})});
+ _ok=true;dstat('requestDevice respondeu: '+ds.length+' aparelho(s)'+(ds.length?' → '+ds.map(d=>d.vendorId.toString(16)+':'+d.productId.toString(16)+' "'+(d.productName||'')+'" coleções '+d.collections.length).join(', '):''));
  if(!ds.length)return;
  const drv=drvOf(ds[0]);if(!drv)return log('DAC não suportada.',1);
  const d=drv.pick(ds.filter(x=>drvOf(x)===drv));
@@ -3039,11 +3041,11 @@ function init(){
  $('svs').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.m==='all')saveAllSlots();else save(+b.dataset.m)};
  {const b=$('con');let t0=0,lp=false;
   // toque normal: conecta; NotFoundError = lista fechada sem escolha OU (no Android) nenhuma DAC compatível visível
-  b.onclick=e=>{if(lp){lp=false;e.preventDefault();return}
-   connect().catch(e=>{if(e.name==='NotFoundError')log('Nenhuma DAC selecionada ou encontrada. Segure “Conectar” para ver os aparelhos USB.',1);else log('Erro: '+e.message,1)})};
+  b.onclick=e=>{dstat('toque recebido (click)');if(lp){lp=false;e.preventDefault();return}
+   connect().catch(e=>{dstat('requestDevice/conexão falhou: '+e.name+' — '+e.message);if(e.name==='NotFoundError')log('Nenhuma DAC selecionada ou encontrada. Segure “Conectar” para ver os aparelhos USB.',1);else log('Erro: '+e.message,1)})};
   // segurar ≥ 0,6 s: diagnóstico (lista TODOS os aparelhos HID, sem filtro). Roda no pointerup, que dá a ativação exigida pelo requestDevice.
   b.addEventListener('pointerdown',()=>{t0=Date.now()});
-  b.addEventListener('pointerup',()=>{if(t0&&Date.now()-t0>=600){lp=true;hidDiag()}t0=0});
+  b.addEventListener('pointerup',()=>{if(t0&&Date.now()-t0>=600){lp=true;dstat('toque longo: diagnóstico sem filtro…');hidDiag()}t0=0});
   b.addEventListener('pointercancel',()=>{t0=0});
   b.addEventListener('contextmenu',e=>e.preventDefault());
  }
@@ -3088,6 +3090,17 @@ async function hidDiag(){
   document.body.appendChild(o)}
  o.querySelector('pre').textContent=txt;
 }
+
+// faixa de status do diagnóstico (só nesta página de teste)
+function dstat(m){let el=document.getElementById('dstat');
+ if(!el){el=document.createElement('div');el.id='dstat';
+  el.style.cssText='position:fixed;left:0;right:0;top:0;z-index:70;background:#ffd400;color:#000;font:12px/1.35 monospace;padding:6px 8px;white-space:pre-wrap;max-height:40vh;overflow:auto';
+  document.body.appendChild(el)}
+ const t=new Date().toLocaleTimeString();el.textContent+=(el.textContent?'\n':'')+t+'  '+m;console.log('[diag]',m)}
+addEventListener('DOMContentLoaded',()=>{dstat('página de teste carregada · navigator.hid: '+(navigator.hid?'SIM':'NÃO')+' · HTTPS: '+(isSecureContext?'SIM':'NÃO'));
+ navigator.hid&&navigator.hid.getDevices().then(l=>dstat('já autorizados: '+l.length+(l.length?' → '+l.map(d=>d.vendorId.toString(16)+':'+d.productId.toString(16)+' '+(d.productName||'')).join(', '):''))).catch(e=>dstat('getDevices erro: '+e.name))});
+addEventListener('error',e=>dstat('ERRO JS: '+e.message));
+addEventListener('unhandledrejection',e=>dstat('PROMESSA REJEITADA: '+(e.reason&&(e.reason.name+' — '+e.reason.message))));
 document.addEventListener('DOMContentLoaded',init);
 </script>
 <script>
