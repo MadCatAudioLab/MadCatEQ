@@ -33,10 +33,10 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 | DAC | Chip / protocolo | VID:PID |
 |---|---|---|
 | FiiO JadeAudio JA11 | KT02H20B | 2972:0102 |
-| JCALLY PJ3 | KT0231H | 31B2:1132 |
+| JCALLY PJ3 ² | KT0231H | 31B2:1132 |
 | QKZ TC Max | KT02F20B | 31B2:0111 |
-| JCALLY JM12 ² | KT02H20B | 31B2:0111 |
-| KZ AM02 ³ | KT02F20B | 31B2:0313 |
+| JCALLY JM12 ³ | KT02H20B | 31B2:0111 |
+| KZ AM02 ⁴ | KT02F20B | 31B2:0313 |
 | Hi-MAX | CB1200au (Walkplay) | 3302:12CA |
 | Tanchjim Bunny Gaming | CB1200au (Walkplay) | 3302:C226 |
 | EPZ G20 Pro | CB1200au (Walkplay) | 3302:C217 |
@@ -44,9 +44,11 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 | TRN Black Pearl | Walkplay | 3302:43E8 |
 | Moondrop Position | Walkplay | 35D8:0123 |
 
-² Edita e grava as bandas; o ganho da DAC não é alterado.
+² Preamp de −12 a 0 dB (ganho digital da própria DAC), gravado pelo Salvar junto com as bandas; filtros até ±10 dB.
 
-³ **Ainda não testada com o firmware de fábrica.** Comportamento esperado: o app trata a DAC como um slot só, o vermelho. Ao conectar, se ela estiver em outro slot, o app a leva ao vermelho com os valores que ele já tem (o mesmo acontece se o botão trocar de slot com o app aberto). Edição em tempo real, ganho de −12 a 0 dB, filtros PK/LS/HS/LP/HP e Salvar gravam sempre no vermelho; os outros 3 slots ficam como estão. Sem troca de slot pelo app, sem escolha do slot de início e sem restaurar fábrica (essas funções exigem o firmware MadCat).
+³ Edita e grava as bandas; o ganho da DAC não é alterado.
+
+⁴ **Ainda não testada com o firmware de fábrica.** Comportamento esperado: o app trata a DAC como um slot só, o vermelho. Ao conectar, se ela estiver em outro slot, o app a leva ao vermelho com os valores que ele já tem (o mesmo acontece se o botão trocar de slot com o app aberto). Edição em tempo real, ganho de −12 a 0 dB, filtros PK/LS/HS/LP/HP e Salvar gravam sempre no vermelho; os outros 3 slots ficam como estão. Sem troca de slot pelo app, sem escolha do slot de início e sem restaurar fábrica (essas funções exigem o firmware MadCat).
 
 ## MadCatEQ Seletor de Slots (Windows)
 

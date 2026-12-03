@@ -913,7 +913,7 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 //                                         commit r 0xF1 só no antigo firmware MadCat v3 (obsoleto: a TC Max MadCat atual usa o firmware da AM02 MadCat)
 //   FiiO JA11 (KT02H20B)       2972:0102  bandas por registradores KT; leitura, ganho e salvar pelo protocolo FiiO (report 0x02)
 //   JCALLY JM12 (KT02H20B)     31B2:0111  de fábrica ("KT02H20 HIFI Audio", fw 1.0.1 bd31dcc): 5 bandas KT, PK/LS/HS/LP/HP, ganho trancado, salvar 0x53
-//   JCALLY PJ3 (KT0231H)       31B2:1132  6 bandas r 0x35–0x40, todos os tipos ±10 dB, sem ganho digital (r 0x66 fora do mapa), salvar 0x53
+//   JCALLY PJ3 (KT0231H)       31B2:1132  6 bandas r 0x35–0x40, todos os tipos ±10 dB, preamp r 0x57 (0 a −12 dB, salvo junto), salvar 0x53
 //   Hi-MAX (CB1200au)          3302:12CA  8 bandas por biquad Q30 a 96 kHz, ganho 01 03, flash 01 01 00 (sem reiniciar); tempo real a cada 250 ms; tipos como a Bunny (fw 0.1)
 //   TRN Black Pearl ("TE-C")   3302:43E8  10 bandas, mesmo protocolo Walkplay; nunca envia 0x05 nem 0x17; tipos 1 LS 2 PK 3 HS 4 LP 5 HP (fw 0.6)
 //   Tanchjim Bunny Gaming      3302:C226  8 bandas, protocolo Walkplay, ganho 01 03 de −16 a +6 dB, restaurar fábrica; tipos 1 LS 2 PK 3 HS 4 LP 5 HP (fw 0.1)
@@ -1109,7 +1109,13 @@ const TCMAX=Object.assign({},ktBase,{
 // ---------- JCALLY PJ3 (KT0231H, firmware KT 0.0.1) ----------
 const PJ3=Object.assign({},ktBase,{
  id:'pj3',name:'JCALLY PJ3',vid:0x31B2,pid:0x1132,
- NB:6,EN:0x34,BASE:0x35,GMAX:10,NEU:[60,150,400,1000,3000,10000],PRE:null,IMP_MAX:0,
+ NB:6,EN:0x34,BASE:0x35,GMAX:10,NEU:[60,150,400,1000,3000,10000],IMP_MAX:0,
+ // Preamp (03/12): r 0x57 do firmware de fábrica, em décimos de dB, positivo = atenuação (só 0..120 = 0 a −12 dB). É a posição 0x57 do bloco
+ // de registradores (0x804A0 + 4·0x57 = 0x805FC): o Salvar (0x53) grava junto com as bandas e a leitura 0x52 devolve o valor (confirmado na DAC
+ // em 03/12). Ao conectar, o app lê o r 0x57 e o reescreve igual (garante que vale antes de qualquer volume do host). Preamp antes das bandas.
+ // Nunca escrever o r 0x66 nesta DAC.
+ RG:0x57,PRE:{min:-12,max:0,step:0.5},hits:false,preDead:false,
+ preTip:'Preamp (ganho digital da DAC), de −12 a 0 dB, em passos de 0,5.\nSoa em tempo real; grava no Salvar, junto com as bandas.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
  SIGS:[[0x00,0x3A474552],[0x2C,0x3230544B],[0x2D,0x20483133]],   // "REG:" em r 0x00; "KT02" + "31H " em r 0x2C–0x2D
  pick(ds){
   let d=ds.find(x=>hasR(x,0x4B));if(d){this.RID=0x4B;return d}
@@ -1123,7 +1129,31 @@ const PJ3=Object.assign({},ktBase,{
   if(!id){ro=true;log('Esta DAC não se identificou como a JCALLY PJ3 (KT0231H). Modo só leitura: nada será escrito na DAC.',1)}
   await this.readEn();
  },
- async read(){return{bands:await this.readBands(),pre:0}}
+ reset(){ktBase.reset.call(this);this.preDead=false},
+ preRaw(db){const v=Math.round(-cl(db,this.PRE.min,this.PRE.max)*10);if(!(v>=0&&v<=120))throw new Error('preamp fora da faixa');return v},   // nunca negativo (subiria o volume)
+ preByte(db){return this.preRaw(db)},   // a conferência do Salvar (verifyKT) compara a leitura do r 0x57 com este valor
+ async writeGainByte(){},   // o preamp vai só pelo preW, antes das bandas
+ // escreve o preamp se mudou (force: reenvia mesmo igual). Resposta 'E' ou sem resposta em 1,5 s: slider desabilitado até reconectar
+ async preW(db,force){
+  if(ro||this.preDead)return;
+  const v=this.preRaw(db);
+  if(!force&&this.preSent!==null&&this.preRaw(this.preSent)===v)return;
+  let st=null;try{st=(await KT.xfer(this.RG,0x57,v))&255}catch(x){}
+  if(st!==0x4F){this.preDead=true;this.preSent=null;$('prs').disabled=$('prn').disabled=true;toast('Preamp indisponível neste firmware',1);return}
+  this.preSent=-v/10;
+ },
+ async sync(bs,pre){await this.preW(pre);await this.syncKT(bs,pre)},
+ async save(bs,pre){await this.sync(bs,pre);await this.verifyKT(bs,pre);await KT.flash();return{}},   // bandas e preamp gravados juntos
+ async read(){
+  const bands=await this.readBands();
+  let v=null;try{v=(await KT.rd(this.RG,900))>>>0}catch(x){}
+  if(v===null)return{bands,pre:0,note:' Preamp não lido; assumido 0 dB.'};
+  const bad=v>120,pre=bad?0:-v/10;
+  this.preSent=null;
+  if(!ro)await this.preW(pre,true);   // reescreve o valor lido: o preamp passa a valer já na conexão
+  if(this.preDead)return{bands,pre:0};
+  return{bands,pre,note:bad?' Preamp da DAC fora da faixa ('+v+'); tratado como 0 dB.':''};
+ }
 });
 
 // ---------- JCALLY JM12 de fábrica (KT02H20B, firmware KT 1.0.1, git bd31dcc) ----------
@@ -2194,7 +2224,7 @@ function paintTools(){
  $('rd').dataset.tip='Âncora da DAC: volta ao que ela tinha gravado ao conectar (ou ao último Salvar feito aqui).';
  $('rs').hidden=!on;
  $('rs').dataset.tip=P().PRE?'Zera todas as bandas e o ganho (Flat e 0).':'Zera o ganho de todas as bandas (Flat).';
- $('pa').classList.toggle('off',!on);$('prs').disabled=$('prn').disabled=!on;
+ $('pa').classList.toggle('off',!on);$('prs').disabled=$('prn').disabled=!on||!!(dev&&D&&D.preDead);
  $('tb').querySelectorAll('input,select').forEach(x=>x.disabled=!on||x.dataset.lk==='1');
  paintSave();
 }
