@@ -87,7 +87,7 @@ O `index.html` traz embutidos os dados abaixo. Eles são distribuídos só para 
 
 O MadCatEQ conversa com as DACs por WebHID. Os comandos foram levantados pela observação do tráfego das ferramentas oficiais (site da FiiO, site Walkplay, site da Moondrop e ferramentas da KT Micro), pela análise de dumps de firmware lidos de aparelhos próprios, pela consulta às referências abaixo e por testes em aparelhos próprios, para fins de interoperabilidade. **Nenhum código, firmware ou binário dos fabricantes está incluído neste repositório.**
 
-Os firmwares modificados "MadCat" citados no app (TC Max v3, KZ C04 v2/v2.1, JM12) **não** são distribuídos aqui.
+Os firmwares modificados "MadCat" citados no app (KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat) **não** são distribuídos aqui.
 
 *MadCatEQ talks to the DACs over WebHID. Commands were identified by observing traffic from the official tools, analyzing firmware dumps read from owned devices, consulting the references below and testing on owned devices, for interoperability. No manufacturer code, firmware or binary is included in this repository. The modified "MadCat" firmwares mentioned in the app are not distributed here.*
 

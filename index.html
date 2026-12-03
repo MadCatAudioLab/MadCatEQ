@@ -166,7 +166,7 @@ tr.sel td{background:var(--gr)}
 </div></div>
 
 <div class="r" id="crow">
- <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: QKZ TC Max, KZ C04, JCALLY JM12, JCALLY PJ3, FiiO JA11, Walkplay CB1200au, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro e NiceHCK Tears.&#10;Nas DACs de 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
+ <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, QKZ TC Max, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears e Moondrop Position.&#10;KZ AM02 e JCALLY JM12 de fábrica: só leitura.&#10;Nas DACs de 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
 </div>
 
 <div class="lay">
@@ -909,18 +909,20 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 
 // ===== MadCatEQ universal =====
 // Ao conectar, a DAC é reconhecida pelo VID/PID e o app usa o "driver" dela, com os comandos e as travas do arquivo próprio de cada uma:
-//   QKZ TC Max (KT02F20B)      31B2:0111  registradores KT, ganho r 0x66, commit r 0xF1 só no firmware MadCat v3, salvar 0x53
+//   QKZ TC Max (KT02F20B)      31B2:0111  firmware de fábrica CDSV001.003 (git 17c0c7e, USB "CDS.KT USB Audio"): registradores KT, ganho r 0x66, salvar 0x53;
+//                                         commit r 0xF1 só no antigo firmware MadCat v3 (obsoleto: a TC Max MadCat atual usa o firmware da AM02 MadCat)
 //   FiiO JA11 (KT02H20B)       2972:0102  bandas por registradores KT; leitura, ganho e salvar pelo protocolo FiiO (report 0x02)
 //   JCALLY PJ3 (KT0231H)       31B2:1132  6 bandas r 0x35–0x40, sem ganho digital, salvar 0x53
-//   Walkplay CB1200au (Hi-MAX) 3302:12CA  8 bandas por biquad Q30 a 96 kHz, ganho 01 03, flash 01 01 00 (sem reiniciar); tempo real a cada 250 ms; tipos como a Bunny (fw 0.1)
+//   Hi-MAX (CB1200au)          3302:12CA  8 bandas por biquad Q30 a 96 kHz, ganho 01 03, flash 01 01 00 (sem reiniciar); tempo real a cada 250 ms; tipos como a Bunny (fw 0.1)
 //   TRN Black Pearl ("TE-C")   3302:43E8  10 bandas, mesmo protocolo Walkplay; nunca envia 0x05 nem 0x17; tipos 1 LS 2 PK 3 HS 4 LP 5 HP (fw 0.6)
 //   Tanchjim Bunny Gaming      3302:C226  8 bandas, protocolo Walkplay, ganho 01 03 de −16 a +6 dB, restaurar fábrica; tipos 1 LS 2 PK 3 HS 4 LP 5 HP (fw 0.1)
-//   12 a.m. MadCat             3302:C226  Bunny Gaming com nome e presets editados: mesmo VID/PID, separada pelo nome do produto USB; regras da Bunny,
+//   12 a.m. MadCat             3302:C226  firmware com nome e presets editados: mesmo VID/PID da Bunny, separada pelo nome do produto USB; regras da Bunny,
 //                                         restaurar fábrica = EQ MadCat do firmware
 //   EPZ G20 Pro                3302:C217  mesmo chip e firmware 0.1 da Bunny: mesmos parâmetros (8 bandas, ganho −16 a +6 dB, tipos, 250 ms), sem restaurar fábrica
 //   NiceHCK Tears              3302:129E  mesmo chip da Bunny, firmware 0.2 (desmontado: mesmos comandos); mesmos parâmetros; restaurar fábrica (EQ do firmware)
-//   KZ "Acoustics C04" (F20B)  31B2:0313  4 slots, firmware MadCatEQ v2/v2.1: lê e salva só o slot ativo
-//   JCALLY JM12 MadCat (H20B)  31B2:2003  4 slots, patch JM12 MadCat v2: lê e salva só o slot ativo
+//   KZ AM02 MadCat (F20B)      31B2:0313  4 slots, firmware MadCat (V01.03, git 78fed0b): lê e salva só o slot ativo; a QKZ TC Max MadCat usa o
+//                                         mesmo firmware (só muda o nome USB). KZ AM02 de fábrica ("Acoustics C04"): só leitura
+//   JCALLY JM12 MadCat (H20B)  31B2:2003  4 slots, patch JM12 MadCat v2: lê e salva só o slot ativo; JM12 de fábrica: só leitura
 // Nenhum driver envia 0x43. Cada driver só escreve nos registradores/comandos do arquivo original dele.
 // Tipos LS/HS/LP/HP: cada driver traduz o tipo para o código do firmware dele (KT: campo tipo do registrador B; Walkplay: byte [33] pelo TYPEMAP).
 const $=id=>document.getElementById(id);
@@ -933,7 +935,7 @@ const s8=v=>{v&=255;return v>127?v-256:v};
 const TY={PK:0,LP:1,HP:2,LS:3,HS:4},TN=Object.keys(TY);
 const active=b=>b.gain!==0||b.type==='LP'||b.type==='HP';
 // tipos que a DAC conectada toca (D.TYPES, cada driver com o código do próprio firmware): sem DAC = todos
-// firmware MadCat (TC Max com MadCat v3, KZ C04 e JM12 com patch) e Walkplay com firmware conferido (Black Pearl 0.6, Bunny, 12 a.m. MadCat, CB1200au e G20 Pro 0.1, Tears 0.2) = PK/LS/HS/LP/HP;
+// firmware MadCat (AM02 MadCat, TC Max MadCat, JM12 MadCat e o antigo TC Max v3) e Walkplay com firmware conferido (Black Pearl 0.6, Bunny, 12 a.m. MadCat, Hi-MAX e G20 Pro 0.1, Tears 0.2, Position 0.5) = PK/LS/HS/LP/HP;
 // PJ3 (firmware KT de fábrica) e JA11 (firmware FiiO) = só PK
 const sup=()=>dev&&D?(D.TYPES||['PK']):null;
 const tyOk=b=>{const s=sup();return!s||s.includes(b.type||'PK')};
@@ -1003,7 +1005,7 @@ const KT={
 // Base dos drivers KT (bandas em pares de registradores: A = fc<<16 | ganho×10, B = tipo<<16 | Q×1000)
 // Tipo no registrador B (código KT, o mesmo TY do app): 0 = PK, 1 = LP, 2 = HP, 3 = LS, 4 = HS. O firmware calcula o filtro a partir de
 // tipo/fc/Q/ganho (o app não manda coeficientes). LP/HP vão com ganho 0. Códigos confirmados na KZ C04 (KT02F20B) em 27/11 pelo KT Tool.
-// Tipos só nas DACs com firmware MadCat (TC Max v3, KZ C04, JM12); PJ3 e JA11 ficam só PK.
+// Tipos só nas DACs com firmware MadCat (AM02/TC Max MadCat, JM12 MadCat, antigo TC Max v3); PJ3 e JA11 ficam só PK.
 const ktBase={
  kind:'kt',RID:0x4B,NB:5,EN:0x24,BASE:0x26,RG:null,NEU:[80,250,1000,4000,12000],GMAX:10,QMIN:0.1,QMAX:5,FS:48000,reboot:true,
  TYPES:['PK'],
@@ -1190,7 +1192,7 @@ const JA11=Object.assign({},ktBase,{
  }
 });
 
-// ---------- DACs de 4 slots (KZ C04 e JCALLY JM12 com firmware MadCat): só o slot ativo ----------
+// ---------- DACs de 4 slots (KZ AM02 / QKZ TC Max MadCat e JCALLY JM12 MadCat): só o slot ativo ----------
 // O app lê e grava sempre o modo em que a DAC está (botão físico). O comando 0x53 grava os 4 slots e o modo:
 // antes de gravar, os outros slots voltam ao que está na flash (desfaz edições soltas neles), como no app original.
 const SLOT_INFO=[{k:'A',n:'lilás',c:'#9466d4'},{k:'B',n:'azul',c:'#2f6fdb'},{k:'C',n:'verde',c:'#2e9d5b'},{k:'D',n:'vermelho',c:'#d6403a'}];
@@ -1333,9 +1335,9 @@ const multiBase=Object.assign({},ktBase,{
  }
 });
 const KZC04=Object.assign({},multiBase,{
- id:'kzc04',name:'KZ C04',vid:0x31B2,pid:0x0313,redQuirk:true,
+ id:'kzc04',name:'KZ AM02 MadCat',vid:0x31B2,pid:0x0313,redQuirk:true,
  FW_HASH:0x65663837,CAVE:0x8F850,RAM_GT:0x41450,RAM_PRE:0x41454,RAM_MODE:0x41504,FL_GT:0x8E810,FL_PRE:0x8E814,
- fwMsg:'Este driver é para a KZ C04 com firmware V01.03 (78fed0b) + patch MadCatEQ.',
+ fwMsg:'Este driver é para a KZ AM02 MadCat e a QKZ TC Max MadCat (firmware V01.03, 78fed0b).',
  noPatch:'Firmware de fábrica detectado: grave a MadCatEQ v2.1.'
 });
 const JM12=Object.assign({},multiBase,{
@@ -1345,7 +1347,7 @@ const JM12=Object.assign({},multiBase,{
  noPatch:'Firmware sem o patch detectado: grave o JCALLY_JM12_MadCat.bin.'
 });
 
-// ---------- Walkplay CB1200au ("Hi-MAX") ----------
+// ---------- Hi-MAX (CB1200au, TTGK Technology) ----------
 // Report 0x4B; dados = [cmd, sub, tamanho, ...]. Escreve só 01 09 (banda) / 01 0A (aplicar) / 01 03 (ganho) e 01 01 00 (flash, só no Salvar).
 // Lê só 80 0C (firmware) / 80 09 (banda) / 80 03 (ganho).
 // mkWP(o, pre): mesmo código para as DACs Walkplay; "pre" = prefixo das chaves do navegador; "o" = o que muda de uma DAC para outra.
@@ -1572,7 +1574,7 @@ function mkWP(o,pre){
  },o);
 }
 const CB1200=mkWP({
-  id:'cb1200',name:'Walkplay CB1200au',pid:0x12CA,
+  id:'cb1200',name:'Hi-MAX',pid:0x12CA,
   // mesmo chip (0x49014080), SDK e firmware "0.1" da Bunny (dumps de 27/11: código 99% igual) -> mesmos códigos de tipo
   TYPEMAP:{PK:2,LS:1,HS:3,LP:4,HP:5},FW_OK:'0.1',
   NB:8,NEU:[50,125,250,500,1000,4000,6000,8000],

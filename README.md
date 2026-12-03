@@ -17,22 +17,34 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 
 ## DACs suportadas
 
+### Com firmware MadCat
+
 | DAC | Chip / protocolo | VID:PID |
 |---|---|---|
-| QKZ TC Max | KT02F20B | 31B2:0111 |
+| KZ AM02 MadCat ¹ | KT02F20B | 31B2:0313 |
+| QKZ TC Max MadCat ¹ | KT02F20B | 31B2:0313 |
+| JCALLY JM12 MadCat ¹ | KT02H20B | 31B2:2003 |
+| 12 a.m. MadCat | CB1200au (Walkplay) | 3302:C226 |
+
+¹ Firmware modificado, não distribuído aqui.
+
+### Com firmware de fábrica
+
+| DAC | Chip / protocolo | VID:PID |
+|---|---|---|
 | FiiO JadeAudio JA11 | KT02H20B | 2972:0102 |
 | JCALLY PJ3 | KT0231H | 31B2:1132 |
-| KZ "Acoustics C04" (AM02) ¹ | KT02F20B | 31B2:0313 |
-| JCALLY JM12 ¹ | KT02H20B | 31B2:2003 |
-| Walkplay CB1200au | Walkplay | 3302:12CA |
+| QKZ TC Max | KT02F20B | 31B2:0111 |
+| KZ AM02 ² | KT02F20B | 31B2:0313 |
+| JCALLY JM12 ² | KT02H20B | 31B2:2003 |
+| Hi-MAX | CB1200au (Walkplay) | 3302:12CA |
+| Tanchjim Bunny Gaming | CB1200au (Walkplay) | 3302:C226 |
+| EPZ G20 Pro | CB1200au (Walkplay) | 3302:C217 |
+| NiceHCK Tears | CB1200au (Walkplay) | 3302:129E |
 | TRN Black Pearl | Walkplay | 3302:43E8 |
-| Tanchjim Bunny Gaming | Walkplay | 3302:C226 |
-| 12 a.m. MadCat (Hi-Max CB1200au com firmware editado) | Walkplay | 3302:C226 |
-| EPZ G20 Pro | Walkplay | 3302:C217 |
-| NiceHCK Tears | Walkplay | 3302:129E |
 | Moondrop Position | Walkplay | 35D8:0123 |
 
-¹ Com firmware modificado MadCat (não distribuído aqui).
+² Reconhecida, mas só em leitura: para editar e gravar o EQ é preciso o firmware MadCat.
 
 ## Como usar
 
