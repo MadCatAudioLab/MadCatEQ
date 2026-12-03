@@ -913,7 +913,7 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 //                                         commit r 0xF1 só no antigo firmware MadCat v3 (obsoleto: a TC Max MadCat atual usa o firmware da AM02 MadCat)
 //   FiiO JA11 (KT02H20B)       2972:0102  bandas por registradores KT; leitura, ganho e salvar pelo protocolo FiiO (report 0x02)
 //   JCALLY JM12 (KT02H20B)     31B2:0111  de fábrica ("KT02H20 HIFI Audio", fw 1.0.1 bd31dcc): 5 bandas KT, PK/LS/HS/LP/HP, ganho trancado, salvar 0x53
-//   JCALLY PJ3 (KT0231H)       31B2:1132  6 bandas r 0x35–0x40, sem ganho digital, salvar 0x53
+//   JCALLY PJ3 (KT0231H)       31B2:1132  6 bandas r 0x35–0x40, todos os tipos ±10 dB, sem ganho digital (r 0x66 fora do mapa), salvar 0x53
 //   Hi-MAX (CB1200au)          3302:12CA  8 bandas por biquad Q30 a 96 kHz, ganho 01 03, flash 01 01 00 (sem reiniciar); tempo real a cada 250 ms; tipos como a Bunny (fw 0.1)
 //   TRN Black Pearl ("TE-C")   3302:43E8  10 bandas, mesmo protocolo Walkplay; nunca envia 0x05 nem 0x17; tipos 1 LS 2 PK 3 HS 4 LP 5 HP (fw 0.6)
 //   Tanchjim Bunny Gaming      3302:C226  8 bandas, protocolo Walkplay, ganho 01 03 de −16 a +6 dB, restaurar fábrica; tipos 1 LS 2 PK 3 HS 4 LP 5 HP (fw 0.1)
@@ -942,6 +942,9 @@ const sup=()=>dev&&D?(D.TYPES||['PK']):null;
 const tyOk=b=>{const s=sup();return!s||s.includes(b.type||'PK')};
 const tyUI=()=>!!(dev&&D&&D.TYPES&&D.TYPES.length>1);
 const noGain=t=>t==='LP'||t==='HP';
+// limite de ganho por tipo: prateleiras (LS/HS) usam SGMAX quando o driver define (nenhum por ora), o resto usa GMAX
+const gLim=(t,p)=>{p=p||P();return(t==='LS'||t==='HS')&&p.SGMAX!=null?p.SGMAX:p.GMAX};
+const gCl=(b,p)=>{const m=gLim(b.type||'PK',p);return cl(b.gain,-m,m)};
 let tt;
 const toast=(s,w)=>{const t=$('toast');t.textContent=s;t.className='on'+(w?' w':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',w?4500:2500)};
 const log=(s,w)=>{console.log('[MadCat]',s);if(w)toast(s,1)};
@@ -1018,7 +1021,7 @@ const ktBase={
  writable(r){return r===this.EN||(r>=this.BASE&&r<this.BASE+2*this.NB)||(this.RG!==null&&r===this.RG)},
  enc(b){
   const t=this.TYPES.includes(b.type)?b.type:'PK';   // tipo fora da lista desta DAC: nunca vai (sendList), mas por segurança vira PK
-  const f=Math.round(cl(b.fc,20,20000)),g=noGain(t)?0:Math.round(cl(b.gain,-this.GMAX,this.GMAX)*10),q=Math.round(cl(b.q,this.QMIN,this.QMAX)*1000);
+  const f=Math.round(cl(b.fc,20,20000)),g=noGain(t)?0:Math.round(gCl({type:t,gain:b.gain},this)*10),q=Math.round(cl(b.q,this.QMIN,this.QMAX)*1000);
   return[((f<<16)|(g&0xFFFF))>>>0,((TY[t]<<16)|q)>>>0];
  },
  dec(A,B){return{type:TN[B>>>16]||'PK',fc:A>>>16,gain:s16(A)/10,q:(B&0xFFFF)/1000||0.7}},
@@ -1106,7 +1109,7 @@ const TCMAX=Object.assign({},ktBase,{
 // ---------- JCALLY PJ3 (KT0231H, firmware KT 0.0.1) ----------
 const PJ3=Object.assign({},ktBase,{
  id:'pj3',name:'JCALLY PJ3',vid:0x31B2,pid:0x1132,
- NB:6,EN:0x34,BASE:0x35,GMAX:12,NEU:[60,150,400,1000,3000,10000],PRE:null,IMP_MAX:0,
+ NB:6,EN:0x34,BASE:0x35,GMAX:10,NEU:[60,150,400,1000,3000,10000],PRE:null,IMP_MAX:0,
  SIGS:[[0x00,0x3A474552],[0x2C,0x3230544B],[0x2D,0x20483133]],   // "REG:" em r 0x00; "KT02" + "31H " em r 0x2C–0x2D
  pick(ds){
   let d=ds.find(x=>hasR(x,0x4B));if(d){this.RID=0x4B;return d}
@@ -2206,14 +2209,15 @@ function render(){
   tr.innerHTML='<td>'+(i+1)+(!ty&&t!=='PK'?' '+t:'')+'</td>'+(ty?'<td><select aria-label="Tipo da banda '+(i+1)+'">'+[...new Set([...D.TYPES,t])].map(x=>'<option value="'+x+'"'+(x===t?' selected':'')+'>'+x+'</option>').join('')+'</select></td>':'')+'<td><input type="number" value="'+b.fc+'"></td><td><input type="number" step="0.1" value="'+(lk?0:b.gain)+'"'+(lk?' data-lk="1" title="LP/HP não têm ganho"':'')+'></td><td><input type="number" step="0.05" value="'+b.q+'"></td>';
   tr.querySelectorAll('input').forEach(el=>{el.disabled=!canEdit()||el.dataset.lk==='1';el.onchange=el.oninput=collect;el.onfocus=()=>{si=i;markSel();draw()}});
   const sl=tr.querySelector('select');
-  if(sl){sl.disabled=!canEdit();sl.onfocus=()=>{si=i;markSel();draw()};sl.onchange=()=>{if(rendering)return;const v=sl.value;cur[i].type=v;if(noGain(v))cur[i].gain=0;si=i;commit();render();live()}}
+  if(sl){sl.disabled=!canEdit();sl.onfocus=()=>{si=i;markSel();draw()};sl.onchange=()=>{if(rendering)return;const v=sl.value;cur[i].type=v;cur[i].gain=noGain(v)?0:gCl(cur[i]);si=i;commit();render();live()}}
   $('tb').appendChild(tr);
  });
  markSel();draw();
 }
-function collect(){
+function collect(e){
  if(rendering)return;
- cur=[...$('tb').rows].map(r=>{const c=r.querySelectorAll('input'),sl=r.querySelector('select'),t=sl?sl.value:(cur[r.rowIndex-1]||{}).type||'PK';return{type:t,fc:+c[0].value||0,gain:noGain(t)?0:(+c[1].value||0),q:+c[2].value||0.7}});
+ const fix=!!e&&e.type==='change';   // ao confirmar o campo, ganho acima do limite do tipo volta ao máximo (ex.: LS/HS ±10 na PJ3)
+ cur=[...$('tb').rows].map(r=>{const c=r.querySelectorAll('input'),sl=r.querySelector('select'),t=sl?sl.value:(cur[r.rowIndex-1]||{}).type||'PK',v=+c[1].value||0,g=noGain(t)?0:gCl({type:t,gain:v});if(fix&&g!==v&&!noGain(t))c[1].value=g;return{type:t,fc:+c[0].value||0,gain:g,q:+c[2].value||0.7}});
  commit();draw();live();
 }
 function syncRow(i){const r=$('tb').rows[i];if(!r)return;const b=cur[i],c=r.querySelectorAll('input');c[0].value=b.fc;c[1].value=b.gain;c[2].value=b.q}
@@ -2278,10 +2282,10 @@ function draw(){
  const N=Math.max(120,Math.round(W/2));
  const dc=D&&D.multi&&dac&&!D.noRead?SLOT_INFO[D.mode].c:ac,mc=view==='dac'?dc:ac,gc=view==='pre'?dc:ac,mf=mc===ac?acf:'#fff';
  // curva = o que vai para a DAC (bandas enviadas, ganho dentro do limite da DAC); com FR carregada, somada à FR do fone
- const vf=VFS(),eqk=bs=>eqList(bs).map(b=>coefs({...b,gain:cl(b.gain,-P().GMAX,P().GMAX)},vf));
+ const vf=VFS(),eqk=bs=>eqList(bs).map(b=>coefs({...b,gain:gCl(b)},vf));
  const val=(ks,f)=>{let d=frm?frAt(f):0;for(const k of ks)d+=magDb(k,f,vf);return d};
  // ponto: PK na altura do ganho; LS/HS/LP/HP sobre a curva da própria banda na frequência (sem FR); com FR, sobre a curva somada
- const bY=b=>(b.type&&b.type!=='PK')?magDb(coefs({...b,gain:cl(b.gain,-P().GMAX,P().GMAX)},vf),cl(b.fc,FMIN,FMAX),vf):b.gain;
+ const bY=b=>(b.type&&b.type!=='PK')?magDb(coefs({...b,gain:gCl(b)},vf),cl(b.fc,FMIN,FMAX),vf):b.gain;
  const ny=(ks,b)=>gy(cl(frm?val(ks,cl(b.fc,FMIN,FMAX)):bY(b),YR.lo,YR.hi),H);
  const curve=(bs,col)=>{const ks=eqk(bs);x.beginPath();
   for(let i=0;i<=N;i++){const f=FMIN*Math.pow(FMAX/FMIN,i/N);const px=gx(f,W),py=gy(cl(val(ks,f),YR.lo,YR.hi),H);i?x.lineTo(px,py):x.moveTo(px,py)}
@@ -2335,7 +2339,7 @@ function setupCanvas(){
   c.style.cursor='grabbing';const b=cur[drag];
   b.fc=Math.round(cl(ix(cl(px,PL,W-PR),W),FMIN,FMAX));
   const t=b.type||'PK',sh=t==='LS'||t==='HS';   // LP/HP: só frequência; prateleira por deslocamento (o ponto fica na metade do ganho)
-  if(!noGain(t))b.gain=cl(Math.round(((FR||sh)?dragG0+(sh?2:1)*(iy(cl(py,PT,H-PB),H)-iy(dragY0,H)):iy(cl(py,PT,H-PB),H))*10)/10,-P().GMAX,P().GMAX);
+  if(!noGain(t))b.gain=cl(Math.round(((FR||sh)?dragG0+(sh?2:1)*(iy(cl(py,PT,H-PB),H)-iy(dragY0,H)):iy(cl(py,PT,H-PB),H))*10)/10,-gLim(t),gLim(t));
   syncRow(drag);draw();live();
  });
  const end=()=>{if(drag!==null){drag=null;c.style.cursor='default';commit();live()}};
@@ -2869,7 +2873,7 @@ function downloadCsv(){
 // curva resultante (linha contínua do gráfico): FR suavizada e normalizada + EQ enviado à DAC, sem o Gain, nas f_values
 function downloadResCsv(){
  if(!FR)return toast('Nenhuma FR carregada.',1);
- const vf=VFS(),ks=eqList(cur).map(b=>coefs({...b,gain:cl(b.gain,-P().GMAX,P().GMAX)},vf));
+ const vf=VFS(),ks=eqList(cur).map(b=>coefs({...b,gain:gCl(b)},vf));
  const t='Frequency,dB\r\n'+f_values.map(f=>{let d=frAt(f);for(const k of ks)d+=magDb(k,f,vf);return f.toFixed(4)+','+d.toFixed(3)}).join('\r\n')+'\r\n';
  const sl=slots[sel],nm=FR.name+' + '+(view==='dac'?'EQ da DAC':(sl?sl.name:'EQ'));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=nm.replace(/[\\/:*?"<>|]+/g,' ').trim()+'.csv';document.body.appendChild(a);a.click();a.remove();
