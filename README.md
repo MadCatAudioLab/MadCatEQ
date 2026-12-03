@@ -48,6 +48,23 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 
 ³ **Ainda não testada com o firmware de fábrica.** Comportamento esperado: o app trata a DAC como um slot só, o vermelho. Ao conectar, se ela estiver em outro slot, o app a leva ao vermelho com os valores que ele já tem (o mesmo acontece se o botão trocar de slot com o app aberto). Edição em tempo real, ganho de −12 a 0 dB, filtros PK/LS/HS/LP/HP e Salvar gravam sempre no vermelho; os outros 3 slots ficam como estão. Sem troca de slot pelo app, sem escolha do slot de início e sem restaurar fábrica (essas funções exigem o firmware MadCat).
 
+## MadCatEQ Seletor de Slots (Windows)
+
+Programa para Windows que troca o slot ativo das DACs de 4 slots com firmware MadCat por atalhos de teclado, sem abrir o navegador. Baixe em [`seletor-de-slots`](seletor-de-slots/).
+
+- Um atalho global por slot (lilás, azul, verde e vermelho), que funciona com qualquer janela em primeiro plano. Os padrões são Ctrl+Alt+9, 0, − e =, e podem ser trocados na engrenagem.
+- A janela mostra os 4 slots, só com a cor e o atalho de cada um. Clicar num slot também o ativa.
+- Acompanha o botão físico da DAC: a janela e o ícone da bandeja mostram sempre o slot ativo, na cor dele.
+- Fica na bandeja do sistema. Ao fechar a janela, os atalhos continuam ativos. Com `--tray`, já abre minimizado na bandeja.
+- Ao sair, pode gravar o slot ativo como slot de início da DAC (pergunta, sempre ou nunca). Os outros slots voltam ao que está gravado antes dessa gravação.
+- Tema claro, escuro ou automático (segue o Windows).
+
+Para editar o EQ, use o MadCatEQ no navegador. O atalho "Editar no app" do programa abre um editor embutido que reconhece só a KZ AM02 e a QKZ TC Max MadCat.
+
+**Funciona com:** KZ AM02 MadCat, QKZ TC Max MadCat e JCALLY JM12 MadCat. O programa confere o firmware MadCat antes de enviar qualquer comando e ignora as DACs de fábrica.
+
+**Requisitos:** Windows 10 ou 11. Usa o .NET Framework 4, que já vem no Windows: não precisa instalar nada. As configurações ficam em `%AppData%\MadCatEQ Presets`. Para remover, basta apagar o exe e essa pasta.
+
 ## Como usar
 
 1. Abra o link acima no **Chrome, Edge ou outro navegador baseado em Chromium**, no computador ou no Android. Firefox e Safari não têm WebHID.
