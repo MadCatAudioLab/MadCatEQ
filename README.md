@@ -69,18 +69,39 @@ Para editar o EQ, use o MadCatEQ no navegador. O atalho "Editar no app" do progr
 
 ## App para Android
 
-O Chrome do Android ainda não tem WebHID. O app MadCatEQ para Android é o mesmo `index.html` do site, dentro do próprio app, com a comunicação USB feita pelo Android. Não precisa de root e não mexe na DAC além do que o MadCatEQ já faz.
+> **Ainda não testado em aparelho.** O app compila e a parte em JavaScript foi testada no Chrome com uma DAC simulada, mas ainda não foi usado com uma DAC de verdade num celular. Use com cuidado e comece com volume baixo.
 
-**Baixar:** [MadCatEQ.apk](https://github.com/MadCatAudioLab/MadCatEQ/releases/latest/download/MadCatEQ.apk) (última versão). No celular, permita instalar apps dessa origem quando o Android pedir.
+O Chrome do Android ainda não tem WebHID. O app MadCatEQ para Android é o mesmo `index.html` do site, dentro do próprio app, com a comunicação USB feita pelo Android. Não precisa de root e não mexe na DAC além do que o MadCatEQ já faz no computador.
 
-- Ligue a DAC no USB-C e toque em Conectar. Na primeira vez (e quando a DAC reinicia depois de Salvar), o Android pergunta se o app pode acessar o dispositivo USB: toque em OK.
+**Requisitos:** Android 8.0 ou mais novo, com USB-C que funcione como host (OTG), o que vale para a grande maioria dos celulares atuais.
+
+### Instalar
+
+1. No celular, abra o link do APK: [MadCatEQ.apk](https://github.com/MadCatAudioLab/MadCatEQ/releases/latest/download/MadCatEQ.apk) (sempre a última versão). Todas as versões ficam em [Releases](https://github.com/MadCatAudioLab/MadCatEQ/releases).
+2. Quando o download terminar, toque no arquivo. O Android avisa que o navegador (ou o gerenciador de arquivos) não tem permissão para instalar apps: toque em **Configurações**, ative **Permitir desta fonte** e volte.
+3. Toque em **Instalar**. Se o Play Protect perguntar, escolha **Instalar mesmo assim**: o app não vem da Play Store, por isso o aviso.
+4. O MadCatEQ aparece na lista de apps com o ícone do gato.
+
+### Usar
+
+1. Ligue a DAC no USB-C do celular e abra o MadCatEQ.
+2. Toque em **Conectar**. O Android pergunta se o app pode acessar o dispositivo USB: toque em **OK**. Com mais de uma DAC ligada, o app mostra uma lista para escolher.
+3. Daí em diante é igual ao computador: presets, edição no gráfico ou na tabela e **Salvar** para gravar na DAC.
+
+- Quando a DAC reinicia depois de Salvar (ou é desligada e religada), o Android pede a permissão USB de novo: é só tocar em OK, e o app reconecta.
 - O som continua tocando normalmente. Enquanto o app estiver conectado, botões físicos de controle da DAC, se houver, podem não responder.
-- Customs, FR e presets calculados ficam guardados no app. As novas versões do APK se instalam por cima da anterior sem perdê-los.
-- Na engrenagem, **Abrir HTML no app…** carrega outro `MadCatEQ.html` do celular (por exemplo, o HTML gerado para um fone). **Usar o HTML do app** volta à versão embutida.
-- No gráfico, a pinça com dois dedos sobre um ponto muda o Q.
+- No gráfico, arraste um ponto para mudar frequência e ganho; a **pinça com dois dedos** muda o Q da banda selecionada. Toque longo num botão mostra a ajuda dele.
+- **Carregar FR**, **Importar** e as imagens abrem o seletor de arquivos do Android. **Exportar** e os downloads da engrenagem perguntam onde salvar.
+- Customs, FR e presets calculados ficam guardados no próprio app (o HTML do fone continua disponível na engrenagem, como cópia).
+- Na engrenagem, **Abrir HTML no app…** carrega outro `MadCatEQ.html` do celular (por exemplo, o HTML gerado para um fone no computador). **Usar o HTML do app** volta à versão embutida.
 - O app não pede acesso à internet.
 
-O APK é gerado pelo GitHub Actions a cada mudança no `index.html` ou na pasta [`android`](android/).
+### Atualizar e remover
+
+- **Atualizar:** baixe o APK novo pelo mesmo link e instale por cima. Customs, FR e presets continuam.
+- **Remover:** desinstale como qualquer app. Isso apaga os Customs e a FR guardados nele; se quiser, antes salve pela engrenagem o HTML do fone (que leva os Customs).
+
+O APK é gerado pelo GitHub Actions a cada mudança no `index.html` ou na pasta [`android`](android/), então as correções do site chegam ao app automaticamente.
 
 ## Como usar
 
