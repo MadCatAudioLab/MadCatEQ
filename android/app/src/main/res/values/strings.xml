@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MadCatEQ</string>
+    <string name="saved">Arquivo salvo.</string>
+    <string name="save_failed">Não foi possível salvar: %1$s</string>
+    <string name="open_failed">Não foi possível abrir: %1$s</string>
+    <string name="not_madcateq">Esse arquivo não parece um MadCatEQ.html.</string>
+    <string name="html_opened">HTML aberto no app.</string>
+    <string name="html_bundled">Usando o HTML que veio com o app.</string>
+    <string name="no_dac">Nenhuma DAC compatível ligada no USB.</string>
+    <string name="choose_dac">Escolha a DAC</string>
+</resources>

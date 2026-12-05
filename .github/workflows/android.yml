@@ -1,0 +1,70 @@
+# APK do MadCatEQ para Android: compila a cada push que mexa no index.html ou no app (android/).
+# O APK embute o index.html da raiz, então qualquer correção no HTML vira um APK novo sozinha.
+# No branch main (com a chave de assinatura nos secrets), publica um release; o link fixo do último APK é
+# https://github.com/MadCatAudioLab/MadCatEQ/releases/latest/download/MadCatEQ.apk
+name: Android APK
+
+on:
+  push:
+    paths:
+      - index.html
+      - android/**
+      - .github/workflows/android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      # Secrets do repositório: MC_KEYSTORE_B64 (a chave .jks em base64) e MC_KEYSTORE_PASS (a senha).
+      # A mesma chave sempre: só assim o Android instala uma versão nova por cima da antiga, sem perder os dados do app.
+      - name: Chave de assinatura
+        env:
+          MC_KEYSTORE_B64: ${{ secrets.MC_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$MC_KEYSTORE_B64" ]; then
+            echo "$MC_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/madcateq.jks"
+            echo "MC_KEYSTORE_FILE=$RUNNER_TEMP/madcateq.jks" >> "$GITHUB_ENV"
+            echo "MC_SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Sem o secret MC_KEYSTORE_B64: o APK sai com uma chave temporária (não instala por cima de outra versão) e não vira release."
+          fi
+
+      - name: Compilar
+        working-directory: android
+        env:
+          MC_KEYSTORE_PASS: ${{ secrets.MC_KEYSTORE_PASS }}
+        run: gradle --no-daemon --stacktrace assembleRelease
+
+      - name: Renomear
+        run: cp android/app/build/outputs/apk/release/app-release.apk MadCatEQ.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MadCatEQ-apk
+          path: MadCatEQ.apk
+
+      - name: Publicar release
+        if: github.ref == 'refs/heads/main' && env.MC_SIGNED == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="1.0.${{ github.run_number }}"
+          gh release create "android-v$V" MadCatEQ.apk \
+            --title "MadCatEQ para Android $V" \
+            --notes "APK gerado do index.html do commit ${GITHUB_SHA::7}. Instale por cima da versão anterior: Customs, FR e presets continuam." \
+            --latest

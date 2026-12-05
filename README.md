@@ -67,9 +67,24 @@ Para editar o EQ, use o MadCatEQ no navegador. O atalho "Editar no app" do progr
 
 **Requisitos:** Windows 10 ou 11. Usa o .NET Framework 4, que já vem no Windows: não precisa instalar nada. As configurações ficam em `%AppData%\MadCatEQ Seletor de Slots`. Para remover, basta apagar o exe e essa pasta.
 
+## App para Android
+
+O Chrome do Android ainda não tem WebHID. O app MadCatEQ para Android é o mesmo `index.html` do site, dentro do próprio app, com a comunicação USB feita pelo Android. Não precisa de root e não mexe na DAC além do que o MadCatEQ já faz.
+
+**Baixar:** [MadCatEQ.apk](https://github.com/MadCatAudioLab/MadCatEQ/releases/latest/download/MadCatEQ.apk) (última versão). No celular, permita instalar apps dessa origem quando o Android pedir.
+
+- Ligue a DAC no USB-C e toque em Conectar. Na primeira vez (e quando a DAC reinicia depois de Salvar), o Android pergunta se o app pode acessar o dispositivo USB: toque em OK.
+- O som continua tocando normalmente. Enquanto o app estiver conectado, botões físicos de controle da DAC, se houver, podem não responder.
+- Customs, FR e presets calculados ficam guardados no app. As novas versões do APK se instalam por cima da anterior sem perdê-los.
+- Na engrenagem, **Abrir HTML no app…** carrega outro `MadCatEQ.html` do celular (por exemplo, o HTML gerado para um fone). **Usar o HTML do app** volta à versão embutida.
+- No gráfico, a pinça com dois dedos sobre um ponto muda o Q.
+- O app não pede acesso à internet.
+
+O APK é gerado pelo GitHub Actions a cada mudança no `index.html` ou na pasta [`android`](android/).
+
 ## Como usar
 
-1. Abra o link acima no **Chrome, Edge ou outro navegador baseado em Chromium**, no computador ou no Android. Firefox e Safari não têm WebHID.
+1. Abra o link acima no **Chrome, Edge ou outro navegador baseado em Chromium**, no computador. Firefox e Safari não têm WebHID. No Android, use o app acima.
 2. Conecte a DAC e clique em conectar no app.
 3. Ajuste o EQ e use **Salvar** para gravar na DAC.
 

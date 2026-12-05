@@ -1,0 +1,200 @@
+package com.madcataudiolab.madcateq
+
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.content.res.Configuration
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebViewAssetLoader
+import java.io.ByteArrayInputStream
+import java.io.File
+
+/**
+ * MadCatEQ para Android: o mesmo index.html do site, num WebView, com o navigator.hid (WebHID) feito pela ponte USB.
+ *
+ * O HTML é servido sempre no mesmo endereço (https://appassets.androidplatform.net/app/index.html), venha ele de dentro
+ * do APK ou de um arquivo aberto pelo usuário ("Abrir HTML no app…"): assim Customs, FR e presets (localStorage)
+ * continuam valendo quando o HTML muda.
+ */
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var web: WebView
+    private lateinit var hid: UsbHid
+    private var fileCb: ValueCallback<Array<Uri>>? = null
+    private var pendingSave: String? = null
+
+    private val customHtml get() = File(filesDir, "custom.html")
+
+    private val pickFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        fileCb?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
+        fileCb = null
+    }
+
+    private val createDoc = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val text = pendingSave
+        pendingSave = null
+        val uri = r.data?.data
+        if (r.resultCode != RESULT_OK || uri == null || text == null) return@registerForActivityResult
+        try {
+            contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            toast(getString(R.string.saved))
+        } catch (e: Exception) {
+            toast(getString(R.string.save_failed, e.message ?: ""))
+        }
+    }
+
+    private val openHtmlDoc = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        try {
+            val t = contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
+            if (!t.contains("MadCatEQ") || !t.contains("<html", ignoreCase = true)) {
+                toast(getString(R.string.not_madcateq)); return@registerForActivityResult
+            }
+            customHtml.writeText(t, Charsets.UTF_8)
+            web.reload()
+            toast(getString(R.string.html_opened))
+        } catch (e: Exception) {
+            toast(getString(R.string.open_failed, e.message ?: ""))
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !night
+            isAppearanceLightNavigationBars = !night
+        }
+
+        val root = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.page_bg)) }
+        web = WebView(this)
+        root.addView(web, FrameLayout.LayoutParams(-1, -1))
+        setContentView(root)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+
+        hid = UsbHid(this) { s -> web.post { web.evaluateJavascript(s, null) } }
+
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            setSupportZoom(false)
+            builtInZoomControls = false
+            textZoom = 100   // a fonte do sistema não deforma o layout da página
+        }
+        web.overScrollMode = View.OVER_SCROLL_NEVER
+        web.addJavascriptInterface(Bridge(), "MCAndroid")
+
+        val loader = WebViewAssetLoader.Builder().addPathHandler("/app/") { path -> page(path) }.build()
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? =
+                loader.shouldInterceptRequest(req.url)
+
+            override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
+                if (req.url.host == HOST) return false
+                try { startActivity(Intent(Intent.ACTION_VIEW, req.url)) } catch (_: Exception) {}   // links externos: navegador
+                return true
+            }
+        }
+        web.webChromeClient = object : WebChromeClient() {   // também mostra os confirm() da página
+            override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+                fileCb?.onReceiveValue(null)
+                fileCb = cb
+                val i = p.createIntent().apply {
+                    if (p.mode == FileChooserParams.MODE_OPEN_MULTIPLE) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    type = "*/*"   // .txt/.csv vêm com tipos variados conforme o gerenciador de arquivos
+                }
+                return try { pickFiles.launch(i); true } catch (e: Exception) { fileCb = null; false }
+            }
+        }
+
+        web.loadUrl("https://$HOST/app/index.html")
+    }
+
+    override fun onDestroy() {
+        hid.closeAll()
+        web.destroy()
+        super.onDestroy()
+    }
+
+    /** index.html (do APK ou o aberto pelo usuário) com o hid-android.js logo no início do <head>. */
+    private fun page(path: String): WebResourceResponse? {
+        if (path != "" && path != "index.html") return null
+        val html = if (customHtml.exists()) customHtml.readText(Charsets.UTF_8)
+        else assets.open("index.html").use { it.readBytes().toString(Charsets.UTF_8) }
+        val shim = assets.open("hid-android.js").use { it.readBytes().toString(Charsets.UTF_8) }
+        val tag = "<script>$shim</script>"
+        val m = Regex("<head[^>]*>", RegexOption.IGNORE_CASE).find(html)
+        val out = if (m != null) html.substring(0, m.range.last + 1) + tag + html.substring(m.range.last + 1) else tag + html
+        return WebResourceResponse("text/html", "utf-8", ByteArrayInputStream(out.toByteArray(Charsets.UTF_8)))
+    }
+
+    private fun toast(s: String) = runOnUiThread { Toast.makeText(this, s, Toast.LENGTH_LONG).show() }
+
+    /** Escolha da DAC quando há mais de uma ligada (o seletor do Chrome no PC). */
+    private fun pickDevice(L: List<android.hardware.usb.UsbDevice>, done: (android.hardware.usb.UsbDevice?) -> Unit) {
+        runOnUiThread {
+            when (L.size) {
+                0 -> { toast(getString(R.string.no_dac)); done(null) }
+                1 -> done(L[0])
+                else -> {
+                    var chosen = false
+                    AlertDialog.Builder(this)
+                        .setTitle(R.string.choose_dac)
+                        .setItems(L.map { (it.productName ?: "USB") + String.format("  (%04X:%04X)", it.vendorId, it.productId) }.toTypedArray()) { _, i -> chosen = true; done(L[i]) }
+                        .setOnDismissListener { if (!chosen) done(null) }
+                        .show()
+                }
+            }
+        }
+    }
+
+    /** Objeto MCAndroid da página. Os métodos rodam na thread da ponte do WebView, não na de interface. */
+    inner class Bridge {
+        @JavascriptInterface fun hidList(): String = hid.list()
+        @JavascriptInterface fun hidChoose(filters: String, cb: Int) = hid.choose(filters, cb, this@MainActivity::pickDevice)
+        @JavascriptInterface fun hidOpen(id: String): String = hid.open(id)
+        @JavascriptInterface fun hidClose(id: String) = hid.close(id)
+        @JavascriptInterface fun hidSend(id: String, rid: Int, hex: String, cb: Int) = hid.send(id, rid, hex, cb)
+        @JavascriptInterface fun hidSendFeature(id: String, rid: Int, hex: String, cb: Int) = hid.sendFeature(id, rid, hex, cb)
+        @JavascriptInterface fun hidRecvFeature(id: String, rid: Int, len: Int, cb: Int) = hid.recvFeature(id, rid, len, cb)
+
+        @JavascriptInterface fun saveFile(name: String, mime: String, text: String) = runOnUiThread {
+            pendingSave = text
+            val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name)
+            try { createDoc.launch(i) } catch (e: Exception) { pendingSave = null; toast(getString(R.string.save_failed, e.message ?: "")) }
+        }
+
+        @JavascriptInterface fun openHtml() = runOnUiThread { openHtmlDoc.launch(arrayOf("text/html", "application/octet-stream", "*/*")) }
+        @JavascriptInterface fun useBundledHtml() = runOnUiThread { customHtml.delete(); web.reload(); toast(getString(R.string.html_bundled)) }
+        @JavascriptInterface fun isCustomHtml(): Boolean = customHtml.exists()
+        @JavascriptInterface fun appVersion(): String = BuildConfig.VERSION_NAME
+    }
+
+    companion object {
+        const val HOST = "appassets.androidplatform.net"
+    }
+}

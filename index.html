@@ -66,7 +66,7 @@ tr.sel td{background:var(--gr)}
 .cush span{flex:1}
 #cadd{flex:none;width:30px;height:30px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 #cadd.solo{width:40px;height:40px;margin-left:0}
-@media(max-width:720px){.lay{flex-direction:column}#side{width:auto;align-self:stretch;position:static;max-height:none}}
+@media(max-width:720px){.lay{flex-direction:column}#side{width:auto;align-self:stretch;position:static;max-height:none}#main{align-self:stretch}#imgw{align-self:center;width:min(160px,50%)}table{table-layout:fixed}th:first-child{width:22px}#thTy{width:64px}}   /* celular: editor e tabela na largura da tela, imagem menor */
 /* barra do gráfico: escala, normalização e suavização */
 .nvgr{width:28px;height:28px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;align-self:flex-end}.nvgr.on{background:var(--ac);border-color:var(--ac);color:var(--acf)}.nvgr.set{box-shadow:0 0 0 2px var(--ac)}
 #aqmT{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -161,6 +161,8 @@ tr.sel td{background:var(--gr)}
   <button id="gmCsv">Baixar FR do fone (.csv)</button>
   <button id="gmHtml" data-tip="Gera o HTML do fone com a FR, a imagem, os presets calculados e os Customs atuais.">Baixar HTML do fone (com os Customs)</button>
   <button id="gmFr" class="dz" hidden data-tip="Volta as bandas da DAC ao EQ de fábrica e grava na DAC.&#10;Os Customs do app não são afetados.">Restaurar fábrica da DAC</button>
+  <button id="gmApk" hidden data-tip="Abre no app um MadCatEQ.html do celular (versão mais nova ou o HTML de um fone).&#10;Customs, FR e presets calculados continuam guardados no app.">Abrir HTML no app…</button>
+  <button id="gmApkB" hidden data-tip="Volta à versão do MadCatEQ que veio com o app.">Usar o HTML do app</button>
   <button id="gmRst" class="dz">Resetar (trocar de fone)</button>
  </div>
 </div></div>
@@ -181,7 +183,7 @@ tr.sel td{background:var(--gr)}
 <div id="main">
 <div class="gw">
  <div class="cw">
-  <canvas id="cv" data-tip-at="pointer" data-tip="Abra o cadeado para editar.&#10;Arraste um ponto: horizontal = frequência, vertical = ganho.&#10;Roda do mouse sobre o ponto = Q.&#10;Duplo clique = zera o ganho.&#10;As alterações soam em tempo real."></canvas>
+  <canvas id="cv" data-tip-at="pointer" data-tip="Abra o cadeado para editar.&#10;Arraste um ponto: horizontal = frequência, vertical = ganho.&#10;Roda do mouse sobre o ponto (no toque, pinça com dois dedos) = Q.&#10;Duplo clique = zera o ganho.&#10;As alterações soam em tempo real."></canvas>
   <div id="ov">
    <span id="ab" class="seg" hidden data-tip="Compare o que está gravado na DAC com o preset selecionado.&#10;Soa em tempo real."><button id="abA" class="tx" aria-label="DAC">DAC</button><button id="abB" class="tx" aria-label="Preset">Preset</button></span>
    <button id="rd" class="tx" hidden aria-label="Âncora da DAC" data-tip="Traz para este preset a leitura da DAC (o que ela tinha gravado ao conectar).">⚓︎ DAC</button>
@@ -951,6 +953,11 @@ const log=(s,w)=>{console.log('[MadCat]',s);if(w)toast(s,1)};
 const setConn=on=>{$('cl').textContent=on?'Conectado':'Conectar'};
 const hasR=(d,id)=>d.collections.some(c=>c.outputReports.some(r=>r.reportId===id));
 const outIds=d=>{const o=new Set();d.collections.forEach(c=>c.outputReports.forEach(r=>o.add(r.reportId)));return[...o]};
+// salvar arquivo de texto: no app Android pela ponte (o WebView não baixa blobs); no navegador, download normal
+function saveFile(name,mime,text){
+ if(window.MCAndroid&&MCAndroid.saveFile){MCAndroid.saveFile(name,mime,text);return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
@@ -2358,13 +2365,22 @@ function pick(px,py,r=16){let best=null,bd=r*r;for(const n of nodes){const d=(n.
 function pos(e){const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 function setupCanvas(){
  const c=$('cv');
+ // toque: pinça com dois dedos muda o Q da banda selecionada (no mouse é a roda); afastar os dedos = Q menor (banda mais larga)
+ const tp=new Map();let pin=null;
+ const dist=()=>{const[a,b]=[...tp.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
  c.addEventListener('pointerdown',e=>{
-  const[px,py]=pos(e),n=pick(px,py);if(!n)return;si=n.i;markSel();
+  const[px,py]=pos(e);
+  if(e.pointerType!=='mouse'){tp.set(e.pointerId,[px,py]);
+   if(tp.size===2){if(canEdit()&&cur[si]){if(drag!==null){commit();drag=null}pin={i:si,q0:cur[si].q,d0:Math.max(dist(),1)};c.setPointerCapture(e.pointerId)}return}
+   if(tp.size>2)return}
+  const n=pick(px,py,e.pointerType==='mouse'?16:24);if(!n)return;si=n.i;markSel();
   if(!canEdit()){draw();toast('Abra o cadeado do gráfico para editar.');return}
   drag=n.i;dragG0=cur[n.i].gain;dragY0=py;c.setPointerCapture(e.pointerId);draw();
  });
  c.addEventListener('pointermove',e=>{
   const[px,py]=pos(e),W=c.clientWidth,H=c.clientHeight;
+  if(tp.has(e.pointerId))tp.set(e.pointerId,[px,py]);
+  if(pin){if(tp.size===2){const b=cur[pin.i];b.q=cl(Math.round(pin.q0*pin.d0/Math.max(dist(),1)*100)/100,P().QMIN,P().QMAX);syncRow(pin.i);draw();live()}return}
   if(drag===null){c.style.cursor=pick(px,py)&&canEdit()?'grab':'default';return}
   c.style.cursor='grabbing';const b=cur[drag];
   b.fc=Math.round(cl(ix(cl(px,PL,W-PR),W),FMIN,FMAX));
@@ -2372,7 +2388,7 @@ function setupCanvas(){
   if(!noGain(t))b.gain=cl(Math.round(((FR||sh)?dragG0+(sh?2:1)*(iy(cl(py,PT,H-PB),H)-iy(dragY0,H)):iy(cl(py,PT,H-PB),H))*10)/10,-gLim(t),gLim(t));
   syncRow(drag);draw();live();
  });
- const end=()=>{if(drag!==null){drag=null;c.style.cursor='default';commit();live()}};
+ const end=e=>{tp.delete(e.pointerId);if(pin){if(tp.size<2){pin=null;commit();live()}return}if(drag!==null){drag=null;c.style.cursor='default';commit();live()}};
  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
  c.addEventListener('dblclick',e=>{if(!canEdit())return;const[px,py]=pos(e),n=pick(px,py);if(!n)return;cur[n.i].gain=0;syncRow(n.i);commit();draw();live()});
  c.addEventListener('wheel',e=>{
@@ -2420,7 +2436,7 @@ async function importFiles(files){
 }
 function exportCur(){
  const s=slots[sel],t=(preamp?'Preamp: '+preamp.toFixed(1)+' dB\n':'')+cur.filter(active).map((b,i)=>{const t=b.type||'PK',n={PK:'PK',LS:'LSC',HS:'HSC',LP:'LPQ',HP:'HPQ'}[t]||'PK';return'Filter '+(i+1)+': ON '+n+' Fc '+b.fc+' Hz'+(noGain(t)?'':' Gain '+b.gain+' dB')+' Q '+b.q}).join('\n');   // formato do Equalizer APO
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=(s?s.name:'preset')+'.txt';a.click();
+ saveFile((s?s.name:'preset')+'.txt','text/plain',t);
 }
 // ---- ganho: controles ----
 let ftT=0;
@@ -2738,8 +2754,8 @@ function genHtml(){
 function downloadHtml(){
  const t=genHtml();if(!t)return toast('Não foi possível gerar o HTML do fone.',1);
  const fn=('MadCatEQ '+fone()).replace(/[\\/:*?"<>|]+/g,' ').trim()+'.html';
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/html'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();
- toast('HTML do fone gerado: "'+fn+'"'+(CUS.length?', com '+CUS.length+' Custom(s)':'')+'. Use esse arquivo daqui em diante.');
+ saveFile(fn,'text/html',t);
+ if(!window.MCAndroid)toast('HTML do fone gerado: "'+fn+'"'+(CUS.length?', com '+CUS.length+' Custom(s)':'')+'. Use esse arquivo daqui em diante.');
 }
 // janela de parâmetros: abre ao carregar a FR; OK devolve as restrições, Cancelar devolve null (nada muda)
 const AQM=['aqmF0','aqmF1','aqmG0','aqmG1','aqmQ0','aqmQ1'];
@@ -2807,7 +2823,7 @@ async function loadFR(files){
   slots.forEach(s=>{if(s.k==='fix'){s.work=null;s.dirty=false}});
   draw();paintGear();
   toast('FR carregada: '+FR.name+(files.length>1?' (média de '+files.length+' arquivos)':'')+'. Calculando os presets ('+nbUse()+' bandas, '+AQC.f[0]+'–'+AQC.f[1]+' Hz, '+AQC.g[0]+' a '+AQC.g[1]+' dB, Q '+AQC.q[0]+' a '+AQC.q[1]+')…');
-  ensurePEQ(downloadHtml);
+  ensurePEQ(window.MCAndroid?null:downloadHtml);   // no app Android tudo já fica guardado no app: o HTML do fone fica só na engrenagem
  }catch(x){toast(x.message,1)}
 }
 
@@ -2898,7 +2914,7 @@ function setupAQ(){
 function downloadCsv(){
  if(!FR)return toast('Nenhuma FR carregada.',1);
  const t='Frequency,dB\r\n'+FR.data.map(([f,v])=>f.toFixed(4)+','+v.toFixed(3)).join('\r\n')+'\r\n';
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=(FR.name+' FR').replace(/[\\/:*?"<>|]+/g,' ').trim()+'.csv';document.body.appendChild(a);a.click();a.remove();
+ saveFile((FR.name+' FR').replace(/[\\/:*?"<>|]+/g,' ').trim()+'.csv','text/csv',t);
 }
 // curva resultante (linha contínua do gráfico): FR suavizada e normalizada + EQ enviado à DAC, sem o Gain, nas f_values
 function downloadResCsv(){
@@ -2906,14 +2922,15 @@ function downloadResCsv(){
  const vf=VFS(),ks=eqList(cur).map(b=>coefs({...b,gain:gCl(b)},vf));
  const t='Frequency,dB\r\n'+f_values.map(f=>{let d=frAt(f);for(const k of ks)d+=magDb(k,f,vf);return f.toFixed(4)+','+d.toFixed(3)}).join('\r\n')+'\r\n';
  const sl=slots[sel],nm=FR.name+' + '+(view==='dac'?'EQ da DAC':(sl?sl.name:'EQ'));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=nm.replace(/[\\/:*?"<>|]+/g,' ').trim()+'.csv';document.body.appendChild(a);a.click();a.remove();
- toast('Curva resultante baixada: "'+nm+'.csv".');
+ saveFile(nm.replace(/[\\/:*?"<>|]+/g,' ').trim()+'.csv','text/csv',t);
+ if(!window.MCAndroid)toast('Curva resultante baixada: "'+nm+'.csv".');
 }
 // ---- engrenagem: baixar FR/HTML e Resetar ----
 function paintGear(){
  $('gmf').textContent=FR?'Fone: '+FR.name:'Nenhuma FR carregada.';
  $('gmCsv').disabled=!FR;$('gmHtml').disabled=!FR||!!job;
  $('gmFr').hidden=!(dev&&D&&D.factory&&!D.multi);$('gmFr').disabled=ro||saving;
+ const apk=!!window.MCAndroid;$('gmApk').hidden=!apk;$('gmApkB').hidden=!(apk&&MCAndroid.isCustomHtml());   // só no app Android
 }
 // restaurar fábrica das DACs de slot único (tabela FACT do driver): grava os registros originais e confere relendo
 async function factorySingle(){
@@ -2939,6 +2956,8 @@ function setupGear(){
  $('gmCsv').onclick=()=>{close();downloadCsv()};
  $('gmHtml').onclick=()=>{close();downloadHtml()};
  $('gmFr').onclick=()=>{close();factorySingle()};
+ $('gmApk').onclick=()=>{close();MCAndroid.openHtml()};
+ $('gmApkB').onclick=()=>{close();if(confirm('Voltar à versão do MadCatEQ que veio com o app?\n\nCustoms, FR e presets calculados continuam guardados.'))MCAndroid.useBundledHtml()};
  $('gmRst').onclick=()=>{
   close();
   if(!confirm('Resetar o MadCatEQ?\n\nApaga tudo o que o app guardou neste navegador (Customs, FR, target, presets calculados e tema: localStorage.clear()) e volta ao estado de antes de carregar a FR, para trocar de fone.\n\nAntes, se quiser, baixe a FR (.csv) pela engrenagem.'))return;
@@ -3112,7 +3131,7 @@ function init(){
  $('pa').hidden=!P().PRE;
  select(-1,false);
  ensurePEQ();
- if(!navigator.hid){log('WebHID indisponível: use Chrome ou Edge (desktop ou Android).',1);return}
+ if(!navigator.hid){log('WebHID indisponível: use Chrome ou Edge no computador, ou o app MadCatEQ para Android.',1);return}
  navigator.hid.addEventListener('disconnect',e=>{if(e.device===dev){discN++;dev=null;polling=false;setConn(false);render();paintTools();ensurePEQ();waitReconnect()}});
  navigator.hid.addEventListener('connect',()=>setTimeout(autoConnect,300));
  addEventListener('pagehide',()=>{try{dev&&dev.close()}catch(e){}});
