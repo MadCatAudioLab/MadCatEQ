@@ -1,6 +1,7 @@
 # APK do MadCatEQ para Android: compila a cada push que mexa no index.html ou no app (android/).
 # O APK embute o index.html da raiz, então qualquer correção no HTML vira um APK novo sozinha.
-# No branch main (com a chave de assinatura nos secrets), publica um release; o link fixo do último APK é
+# No branch main (com a chave de assinatura nos secrets MC_KEYSTORE_B64 e MC_KEYSTORE_PASS), publica um release;
+# o link fixo do último APK é
 # https://github.com/MadCatAudioLab/MadCatEQ/releases/latest/download/MadCatEQ.apk
 name: Android APK
 
