@@ -8,6 +8,7 @@
   var me = document.currentScript; if (me) me.remove();
   if (navigator.hid || !window.MCAndroid) return;
   var A = window.MCAndroid;
+  document.documentElement.classList.add('apk');   // layout próprio do app (CSS html.apk no index.html)
 
   // ---------- utilidades ----------
   function hex(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += (u8[i] < 16 ? '0' : '') + u8[i].toString(16); return s; }

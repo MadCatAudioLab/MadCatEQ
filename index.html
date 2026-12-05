@@ -67,6 +67,21 @@ tr.sel td{background:var(--gr)}
 #cadd{flex:none;width:30px;height:30px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 #cadd.solo{width:40px;height:40px;margin-left:0}
 @media(max-width:720px){.lay{flex-direction:column}#side{width:auto;align-self:stretch;position:static;max-height:none}#main{align-self:stretch}#imgw{align-self:center;width:min(160px,50%)}table{table-layout:fixed}th:first-child{width:22px}#thTy{width:64px}}   /* celular: editor e tabela na largura da tela, imagem menor */
+/* só no app Android (a classe apk vem do hid-android.js): imagem, gráfico, Gain horizontal, Salvar/Importar/Exportar, presets, Auto EQ, tabela */
+html.apk .lay{flex-direction:column;align-items:stretch;gap:8px}
+html.apk #side,html.apk #main{display:contents}
+html.apk #imgw{order:0;align-self:center;width:min(160px,50%)}
+html.apk .gw{order:1;flex-direction:column;gap:6px}
+html.apk .pa{width:auto;flex-direction:row;align-items:center;gap:10px}
+html.apk .pa .m{white-space:nowrap}html.apk .pa .m br{display:none}
+html.apk .pa input[type=range]{writing-mode:horizontal-tb;direction:ltr;flex:1 1 0;min-width:0;width:auto;height:28px}
+html.apk .pa input[type=number]{width:64px;flex:none}
+html.apk .bar:has(#sv){order:2}
+html.apk #frl,html.apk #prog,html.apk #groups{order:3}
+html.apk #frl{margin-top:8px}
+html.apk .bar:has(#aq){order:4}
+html.apk #aeq{order:5}
+html.apk table{order:6}
 /* barra do gráfico: escala, normalização e suavização */
 .nvgr{width:28px;height:28px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;align-self:flex-end}.nvgr.on{background:var(--ac);border-color:var(--ac);color:var(--acf)}.nvgr.set{box-shadow:0 0 0 2px var(--ac)}
 #aqmT{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -194,7 +209,7 @@ tr.sel td{background:var(--gr)}
   </div>
  </div>
  <div class="pa off" id="pa" data-tip="Gain da DAC (preamp do preset), de −12 a 0 dB.&#10;Soa em tempo real; grava só no Salvar.&#10;Duplo clique no controle = 0 dB.&#10;Edição com o cadeado aberto.">
-  <span class="m">Gain<br>dB</span>
+  <span class="m">Gain <br>dB</span>
   <input type="range" id="prs" min="-12" max="0" step="0.5" value="0" aria-label="Gain (dB)">
   <input type="number" id="prn" min="-12" max="0" step="0.5" value="0.0" aria-label="Gain (dB)">
  </div>
