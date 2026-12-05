@@ -67,21 +67,22 @@ tr.sel td{background:var(--gr)}
 #cadd{flex:none;width:30px;height:30px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 #cadd.solo{width:40px;height:40px;margin-left:0}
 @media(max-width:720px){.lay{flex-direction:column}#side{width:auto;align-self:stretch;position:static;max-height:none}#main{align-self:stretch}#imgw{align-self:center;width:min(160px,50%)}table{table-layout:fixed}th:first-child{width:22px}#thTy{width:64px}}   /* celular: editor e tabela na largura da tela, imagem menor */
-/* só no app Android (a classe apk vem do hid-android.js): imagem, gráfico, Gain horizontal, Salvar/Importar/Exportar, presets, Auto EQ, tabela */
+/* só no app Android (a classe apk vem do hid-android.js): imagem e FR no topo, gráfico com o Gain em barra horizontal,
+   tabela, Salvar/Importar/Exportar, lista de presets e Customs, Auto EQ */
 html.apk .lay{flex-direction:column;align-items:stretch;gap:8px}
 html.apk #side,html.apk #main{display:contents}
 html.apk #imgw{order:0;align-self:center;width:min(160px,50%)}
-html.apk .gw{order:1;flex-direction:column;gap:6px}
+html.apk #frl,html.apk #prog{order:1}
+html.apk .gw{order:2;flex-direction:column;gap:6px;margin-top:8px}
+html.apk table{order:3}html.apk:not(.ed) table{display:none}
+html.apk .bar:has(#sv){order:4}
+html.apk #groups{order:5;margin-top:8px}
+html.apk .bar:has(#aq){order:6}
+html.apk #aeq{order:7}
 html.apk .pa{width:auto;flex-direction:row;align-items:center;gap:10px}
 html.apk .pa .m{white-space:nowrap}html.apk .pa .m br{display:none}
 html.apk .pa input[type=range]{writing-mode:horizontal-tb;direction:ltr;flex:1 1 0;min-width:0;width:auto;height:28px}
 html.apk .pa input[type=number]{width:64px;flex:none}
-html.apk .bar:has(#sv){order:2}
-html.apk #frl,html.apk #prog,html.apk #groups{order:3}
-html.apk #frl{margin-top:8px}
-html.apk .bar:has(#aq){order:4}
-html.apk #aeq{order:5}
-html.apk table{order:6}
 /* barra do gráfico: escala, normalização e suavização */
 .nvgr{width:28px;height:28px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;align-self:flex-end}.nvgr.on{background:var(--ac);border-color:var(--ac);color:var(--acf)}.nvgr.set{box-shadow:0 0 0 2px var(--ac)}
 #aqmT{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -2047,7 +2048,7 @@ async function writeDac(s,slot){
 // Presets: Device e Game EQ (Auto EQ da FR do fone para cada alvo), Customs (de todas as DACs) e fixos antigos do CFG
 // =====================================================================
 let FIX=[],LEG=[],CUS=[],RAW=[];
-const OPEN={kz:false,tj:false,fiio:false,cri:false,cri7:false,epz:false,prc:false,sr:false,dev:false,game:false,iem:false,epzm:false,epzg:false,leg:true,cus:true};
+const OPEN={kz:false,tj:false,fiio:false,cri:false,cri7:false,epz:false,prc:false,sr:false,dev:false,game:false,iem:false,epzm:false,epzg:false,leg:true,cus:true,pre:false};
 // presets fixos por marca: .txt (preamp + filtros) aplicado cru, sem Auto EQ; liberados desde a abertura, com qualquer DAC.
 // b = [fc, ganho, Q] (PK); p = preamp do arquivo; b nulo = parâmetros ainda não recebidos (item desabilitado)
 const BRANDS=[{g:'kz',n:'Knowledge Zenith®'},{g:'tj',n:'Tanchjim®'},{g:'fiio',n:'FiiO®'},{g:'cri',n:'Crinacle® 5128'},{g:'cri7',n:'Crinacle® 711'},{g:'epz',n:'EPZ®'},{g:'prc',n:'Practiphile®'},{g:'sr',n:'Super Review® 711'}];
@@ -2206,15 +2207,18 @@ function paintSide(){
   const L=FIX.filter(s=>s.g===B.g),rd=L.filter(ready).length,op=OPEN[B.g];
   return!L.length?'':'<div class="grp"><button class="gh'+(op?' open':'')+'" data-g="'+B.g+'" data-tip="Abrir/fechar os presets '+esc(B.n)+'.'+(FR?'':'\nCarregue a FR do seu fone para liberar os presets.')+'" aria-expanded="'+op+'"><span class="bn">'+esc(B.n)+'</span><span class="cnt">'+(FR&&rd<L.length?rd+'/'+L.length:L.length)+'</span></button>'+(op?'<div class="gl">'+L.map(itemHtml).join('')+'</div>':'')+'</div>';
  };
+ let tot=0;   // no app Android, as marcas (com as subabas) e o Custom ficam dentro da aba Presets
  BRANDS.forEach(B=>{
-  if(AQB.includes(B.g)){h+=aqBrand(B);return}
+  if(AQB.includes(B.g)){tot+=FIX.filter(s=>s.g===B.g).length;h+=aqBrand(B);return}
   const L=RAW.filter(s=>s.g===B.g),subs=SUBS[B.g]||[],inner=L.map(itemHtml).join('')+subs.map(sub).join('');
   if(!inner)return;
-  const n=L.length+FIX.filter(s=>subs.includes(s.g)).length;
+  const n=L.length+FIX.filter(s=>subs.includes(s.g)).length;tot+=n;
   h+='<div class="grp"><button class="gh'+(OPEN[B.g]?' open':'')+'" data-g="'+B.g+'" data-tip="Abrir/fechar os presets '+esc(B.n)+'." aria-expanded="'+OPEN[B.g]+'">'+'<span class="bn">'+esc(B.n)+'</span><span class="cnt">'+n+'</span></button>'+(OPEN[B.g]?'<div class="gl">'+inner+'</div>':'')+'</div>';
  });
- if(LEG.length)h+='<div class="grp"><button class="gh'+(OPEN.leg?' open':'')+'" data-g="leg">'+IC.leg+GT.leg+'<span class="cnt">'+LEG.length+'</span></button>'+(OPEN.leg?'<div class="gl">'+LEG.map(itemHtml).join('')+'</div>':'')+'</div>';
+ if(LEG.length){tot+=LEG.length;h+='<div class="grp"><button class="gh'+(OPEN.leg?' open':'')+'" data-g="leg">'+IC.leg+GT.leg+'<span class="cnt">'+LEG.length+'</span></button>'+(OPEN.leg?'<div class="gl">'+LEG.map(itemHtml).join('')+'</div>':'')+'</div>'}
  h+='<div class="grp"><div class="cgr"><button class="gh'+(OPEN.cus?' open':'')+'" data-g="cus" data-tip="Abrir/fechar os presets Custom." aria-expanded="'+OPEN.cus+'">'+IC.cus+GT.cus+'<span class="cnt">'+CUS.length+'</span></button><button id="cadd" aria-label="Criar preset Custom" data-tip="Criar um preset Custom a partir do que está na tela.">'+IC.plus+'</button></div>'+(OPEN.cus?'<div class="gl">'+(CUS.length?CUS.map(itemHtml).join(''):'<span class="m">Nenhum Custom ainda: use o + ou o Salvar.</span>')+'</div>':'')+'</div>';
+ tot+=CUS.length;
+ if(window.MCAndroid&&h)h='<div class="grp"><button class="gh'+(OPEN.pre?' open':'')+'" data-g="pre" data-tip="Abrir/fechar os presets (marcas e Custom)." aria-expanded="'+OPEN.pre+'">'+IC.dev+'Presets<span class="cnt">'+tot+'</span></button>'+(OPEN.pre?'<div class="gl">'+h+'</div>':'')+'</div>';
  $('groups').innerHTML=h;
 }
 function setupSide(){
@@ -2235,6 +2239,7 @@ function setupSide(){
 function paint(){paintSide();fitAll();paintTools()}
 const LCK='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',ULK='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.75-1.4"/></svg>';
 function paintTools(){
+ document.documentElement.classList.toggle('ed',edit);   // app Android: a tabela de parâmetros só aparece com o cadeado aberto
  paintTypes();
  const s=slots[sel],on=canEdit();
  const dv=view==='dac';
