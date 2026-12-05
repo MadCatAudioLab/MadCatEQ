@@ -99,9 +99,10 @@ html.apk .pa input[type=number]{width:64px;flex:none}
 .gw{display:flex;gap:8px;align-items:stretch;margin:0 0 4px}
 .cw{position:relative;flex:1 1 0;min-width:0;display:flex}
 #cv{display:block;flex:1 1 0;min-width:0;height:280px;background:var(--cv);border:1px solid var(--bd);border-radius:6px;touch-action:none;margin:0}
-#ov{position:absolute;top:6px;right:6px;display:flex;gap:6px}
+#ov{position:absolute;top:6px;right:6px;left:6px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:none}#ov>*{pointer-events:auto}
 #ov button{width:28px;height:28px;padding:0;border-radius:50%;line-height:1;font-size:16px;background:var(--bg);display:inline-flex;align-items:center;justify-content:center}
 #ov button.tx{width:auto;padding:0 10px;border-radius:14px;font-size:12px;font-weight:600;gap:4px}
+@media(max-width:720px){#ov button.tx{padding:0 8px}}#ov button.tx{white-space:nowrap}
 #ov .seg{display:inline-flex}#ov .seg button{border-radius:0}#ov .seg button:first-child{border-radius:14px 0 0 14px}#ov .seg button:last-child{border-radius:0 14px 14px 0;margin-left:-1px}
 #ov button.on{background:var(--ac);border-color:var(--ac);color:var(--acf)}
 .pa{flex:none;width:56px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;line-height:1.2}
@@ -1499,12 +1500,14 @@ function mkWP(o,pre){
   //  - sem folga suficiente, a banda vai neutra (drop) e o app avisa. Nada saturado é enviado.
   // RECALC (Black Pearl): o firmware recalcula pelos campos e ignora os coeficientes -> cálculo direto, como antes.
   plan(bs){
-   const LIM=1.999,CAP=4,ID=[1,0,0,0,0];
+   // LIM: maior valor do formato Q30 (2 − 2⁻³⁰) com folga mínima. Antes era 1,999 e derrubava bandas graves válidas
+   // (ex.: 15–40 Hz com Q alto dão −a1 ≈ 1,9995 a 96 kHz, que cabe no Q30); o filtro é estável sempre que |a2| < 1 e |a1| < 1 + a2.
+   const LIM=2147483000/Q30,CAP=4,ID=[1,0,0,0,0];
    const C=bs.map(b=>{const t=this.tcode(b.type)===0x02?'PK':b.type;return!this.RECALC&&t!=='LP'&&t!=='HP'&&Math.round(cl(b.gain,-this.GMAX,this.GMAX)*256)===0?ID.slice():this.bq(b)});
    const drop=new Set();
    if(this.RECALC)return{C,drop};
    const mb=c=>Math.max(Math.abs(c[0]),Math.abs(c[1]),Math.abs(c[2]));
-   for(let i=0;i<C.length;i++)if(Math.abs(C[i][3])>LIM||Math.abs(C[i][4])>LIM||!C[i].every(Number.isFinite)){drop.add(i);C[i]=ID.slice()}   // instável/inválido: nunca envia
+   for(let i=0;i<C.length;i++)if(!C[i].every(Number.isFinite)||Math.abs(C[i][3])>LIM||Math.abs(C[i][4])>=1||Math.abs(C[i][3])>=1-C[i][4]){drop.add(i);C[i]=ID.slice()}   // instável/inválido: nunca envia
    for(;;){
     const m=C.map(mb),over=[];
     for(let i=0;i<C.length;i++)if(!drop.has(i)&&m[i]>LIM)over.push(i);
@@ -2370,8 +2373,14 @@ function draw(){
  });
  const b=cur[si];
  x.textAlign='left';x.textBaseline='top';x.fillStyle=mut;
- x.fillText(view==='dac'?(dac?(dac.known?'DAC (o que está gravado nela)':'DAC (Flat: leitura indisponível)'):'Conecte a DAC'):(sl?sl.name:''),PL+6,PT+3);
- if(b){x.textAlign='left';x.textBaseline='top';x.fillStyle=fg;const t=b.type||'PK';x.fillText((si+1)+': '+(t!=='PK'?t+'  ':'')+Math.round(b.fc)+' Hz  '+(noGain(t)?'':(b.gain>0?'+':'')+b.gain.toFixed(1)+' dB  ')+'Q '+b.q.toFixed(2)+(tyOk(b)?'':'  (não vai para esta DAC)'),PL+6,PT+17)}
+ const t1=view==='dac'?(dac?(dac.known?'DAC (o que está gravado nela)':'DAC (Flat: leitura indisponível)'):'Conecte a DAC'):(sl?sl.name:'');
+ let t2='';if(b){const t=b.type||'PK';t2=(si+1)+': '+(t!=='PK'?t+'  ':'')+Math.round(b.fc)+' Hz  '+(noGain(t)?'':(b.gain>0?'+':'')+b.gain.toFixed(1)+' dB  ')+'Q '+b.q.toFixed(2)+(tyOk(b)?'':'  (não vai para esta DAC)')}
+ // os botões sobre o gráfico (DAC/Preset, âncora, ↺...) não cobrem o texto: se não couber ao lado deles, desce para baixo deles
+ let ty=PT+3;{const ov=$('ov'),cr=c.getBoundingClientRect(),orc=ov?ov.getBoundingClientRect():null;
+  if(orc&&orc.width){const tw=Math.max(x.measureText(t1).width,t2?x.measureText(t2).width:0);
+   for(const e of ov.children){const r=e.getBoundingClientRect();if(r.width&&r.left-cr.left<PL+6+tw+8)ty=Math.max(ty,r.bottom-cr.top+5)}}}
+ x.fillText(t1,PL+6,ty);
+ if(b){x.fillStyle=fg;x.fillText(t2,PL+6,ty+14)}
  // legenda (com FR): pontilhada = fone, contínua = fone com o EQ
  if(frm){
   const ly=H-PB-10,lx=PL+8;x.textBaseline='middle';x.textAlign='left';
