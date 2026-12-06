@@ -202,22 +202,21 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun checkUpdate() { thread {
             val r = JSONObject().put("ok", false).put("current", BuildConfig.VERSION_NAME)
             try {
-                val c = (URL(RELEASES).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10000; readTimeout = 10000
-                    setRequestProperty("Accept", "application/vnd.github+json")
+                // github.com/…/releases/latest redireciona para …/releases/tag/android-vX.
+                // (A API api.github.com tem limite de consultas por IP e devolve 403 em redes de operadora compartilhadas.)
+                val c = (URL(LATEST).openConnection() as HttpURLConnection).apply {
+                    instanceFollowRedirects = false; connectTimeout = 10000; readTimeout = 10000
+                    requestMethod = "HEAD"
                     setRequestProperty("User-Agent", "MadCatEQ-Android")
                 }
                 val code = c.responseCode
-                if (code != 200) throw Exception("GitHub respondeu HTTP $code")
-                val j = JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
-                val latest = j.getString("tag_name").removePrefix("android-v")
-                var url = ""
-                val a = j.optJSONArray("assets")
-                if (a != null) for (i in 0 until a.length()) {
-                    val o = a.getJSONObject(i)
-                    if (o.optString("name").endsWith(".apk")) { url = o.optString("browser_download_url"); break }
-                }
-                r.put("ok", url.isNotEmpty()).put("latest", latest).put("url", url)
+                val loc = c.getHeaderField("Location") ?: ""
+                c.disconnect()
+                val tag = Regex("/releases/tag/(android-v[0-9.]+)").find(loc)?.groupValues?.get(1)
+                    ?: throw Exception("GitHub respondeu HTTP $code")
+                val latest = tag.removePrefix("android-v")
+                val url = "https://github.com/MadCatAudioLab/MadCatEQ/releases/download/$tag/MadCatEQ.apk"
+                r.put("ok", true).put("latest", latest).put("url", url)
                     .put("newer", newer(latest, BuildConfig.VERSION_NAME))
             } catch (e: Exception) { r.put("err", e.toString()) }
             web.post { web.evaluateJavascript("window.MCUpdResult&&MCUpdResult($r)", null) }
@@ -258,7 +257,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val HOST = "appassets.androidplatform.net"
-        const val RELEASES = "https://api.github.com/repos/MadCatAudioLab/MadCatEQ/releases/latest"
+        const val LATEST = "https://github.com/MadCatAudioLab/MadCatEQ/releases/latest"
 
         /** "1.0.11" > "1.0.10"? (compara número a número) */
         fun newer(a: String, b: String): Boolean {
