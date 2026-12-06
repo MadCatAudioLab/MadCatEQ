@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- widget do gatinho perto do pé da tela, recolhido: só o gatinho num círculo, no pé da área do widget (o resto fica transparente) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/cat"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:background="@drawable/widget_bg"
+        android:scaleType="center"
+        android:src="@drawable/widget_cat"
+        android:contentDescription="Mostrar os slots" />
+</FrameLayout>

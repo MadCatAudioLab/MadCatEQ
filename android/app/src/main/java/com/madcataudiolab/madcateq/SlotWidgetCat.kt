@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.SystemClock
 import android.widget.RemoteViews
 
@@ -16,6 +17,10 @@ import android.widget.RemoteViews
  * Recolhe sozinho depois de RECOLHER ms sem toques (bolinhas ou gatinho). O toque longo é da tela inicial (mover o
  * widget), por isso não abre o app.
  *
+ * Abre para cima ou para baixo sozinho: a cada toque no gatinho recolhido, a posição dele na tela (sourceBounds, que a
+ * tela inicial põe no Intent do toque) e a altura do widget dão a área ocupada; se ela está na metade de baixo da tela,
+ * o gatinho fica no pé da área e a barra abre para cima (lilás junto do gatinho), senão no topo e abre para baixo.
+ *
  * O widget não muda de tamanho (o Android não deixa): recolhido, o resto da área fica transparente.
  */
 class SlotWidgetCat : AppWidgetProvider() {
@@ -24,14 +29,18 @@ class SlotWidgetCat : AppWidgetProvider() {
 
     override fun onDeleted(ctx: Context, ids: IntArray) {
         val e = sp(ctx).edit()
-        ids.forEach { e.remove(KEY_OPEN + it) }
+        ids.forEach { e.remove(KEY_OPEN + it); e.remove(KEY_UP + it) }
         e.apply()
     }
 
     override fun onReceive(ctx: Context, i: Intent) {
         val id = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         when (i.action) {
-            ACT_OPEN -> { sp(ctx).edit().putBoolean(KEY_OPEN + id, true).apply(); touch(ctx); paint(ctx) }
+            ACT_OPEN -> {
+                val e = sp(ctx).edit().putBoolean(KEY_OPEN + id, true)
+                upOf(ctx, id, i)?.let { e.putBoolean(KEY_UP + id, it) }
+                e.apply(); touch(ctx); paint(ctx)
+            }
             ACT_CLOSE -> { sp(ctx).edit().putBoolean(KEY_OPEN + id, false).apply(); paint(ctx) }
             ACT_CHECK -> check(ctx)
             else -> super.onReceive(ctx, i)
@@ -44,8 +53,9 @@ class SlotWidgetCat : AppWidgetProvider() {
         const val ACT_CHECK = "com.madcataudiolab.madcateq.CAT_CHECK"
         private const val KEY_OPEN = "catOpen_"
         private const val KEY_LAST = "catLast"
+        private const val KEY_UP = "catUp_"
         /** Tempo sem toques até recolher sozinho. */
-        const val RECOLHER = 5000L
+        const val RECOLHER = 4000L
 
         private fun sp(ctx: Context) = ctx.getSharedPreferences(SlotWidget.PREFS, Context.MODE_PRIVATE)
 
@@ -80,6 +90,28 @@ class SlotWidgetCat : AppWidgetProvider() {
             paint(ctx)
         }
 
+        /**
+         * Área do widget na metade de baixo da tela? (null = a tela inicial não informou a posição do toque)
+         * A posição vem do retângulo do gatinho na tela; a altura da área, das opções do widget (dp, retrato).
+         */
+        private fun upOf(ctx: Context, id: Int, i: Intent): Boolean? {
+            val b = i.sourceBounds ?: return null
+            val dm = ctx.resources.displayMetrics
+            val o = AppWidgetManager.getInstance(ctx).getAppWidgetOptions(id)
+            val hDp = maxOf(o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT), o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT))
+            val h = if (hDp > 0) hDp * dm.density else 4 * 80 * dm.density
+            val wasUp = sp(ctx).getBoolean(KEY_UP + id, false)
+            val top = if (wasUp) b.bottom - h else b.top.toFloat()   // gatinho no pé (para cima) ou no topo da área
+            val mid = top + h / 2
+            return mid > dm.heightPixels / 2f
+        }
+
+        /** Toque no gatinho recolhido: mutável para a tela inicial preencher a posição do toque (sourceBounds). */
+        private fun openIntent(ctx: Context, id: Int): PendingIntent =
+            PendingIntent.getBroadcast(ctx, 5000 + id,   // código novo: o antigo era imutável
+                Intent(ctx, SlotWidgetCat::class.java).setAction(ACT_OPEN).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
+                PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0))
+
         private fun own(ctx: Context, action: String, id: Int, code: Int): PendingIntent =
             PendingIntent.getBroadcast(ctx, code,
                 Intent(ctx, SlotWidgetCat::class.java).setAction(action).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
@@ -91,9 +123,16 @@ class SlotWidgetCat : AppWidgetProvider() {
             val m = s.getInt("mode", -1)
             for (id in ids(ctx)) {
                 val open = s.getBoolean(KEY_OPEN + id, false)
-                val v = RemoteViews(ctx.packageName, if (open) R.layout.widget_slots_cat_open else R.layout.widget_slots_cat_closed)
+                val up = s.getBoolean(KEY_UP + id, false)
+                val lay = when {
+                    open && up -> R.layout.widget_slots_cat_open_up
+                    open -> R.layout.widget_slots_cat_open
+                    up -> R.layout.widget_slots_cat_closed_up
+                    else -> R.layout.widget_slots_cat_closed
+                }
+                val v = RemoteViews(ctx.packageName, lay)
                 if (!open) {
-                    v.setOnClickPendingIntent(R.id.cat, own(ctx, ACT_OPEN, id, 1000 + 2 * id))
+                    v.setOnClickPendingIntent(R.id.cat, openIntent(ctx, id))
                 } else {
                     val app = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     v.setOnClickPendingIntent(R.id.cat, PendingIntent.getActivity(ctx, 1, app, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))

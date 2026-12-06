@@ -111,7 +111,8 @@ As bolinhas funcionam do mesmo jeito nas três, e elas podem ficar na tela ao me
 - **Primeiro toque no gatinho:** a barra estende para baixo e mostra as quatro bolinhas (o slot ativo com o anel) e uma seta no pé.
 - **Toque numa bolinha:** troca o slot.
 - **Com a barra estendida, outro toque no gatinho:** abre o app.
-- **Para recolher:** toque na seta (⌃). A barra também recolhe sozinha depois de 5 segundos sem toques.
+- **Para recolher:** toque na seta. A barra também recolhe sozinha depois de 4 segundos sem toques.
+- **Abre para cima ou para baixo sozinho:** se o widget estiver na metade de baixo da tela, o gatinho fica no pé e a barra abre para cima (com o lilás junto do gatinho e a seta no alto); na metade de cima, o gatinho fica no topo e a barra abre para baixo. O widget descobre onde está no primeiro toque no gatinho (e de novo a cada toque, se você mudá-lo de lugar).
 - O widget ocupa sempre 1×4 células: recolhido, a parte de baixo fica transparente (o Android não deixa o widget mudar de tamanho). Segurar o gatinho não abre o app: o toque longo é da tela inicial, para mover ou remover o widget. Para abrir o app direto, use o ícone do MadCatEQ.
 
 **Funciona com as DACs de 4 slots com firmware MadCat:**
