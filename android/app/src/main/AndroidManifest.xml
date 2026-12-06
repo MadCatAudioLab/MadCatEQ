@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Internet só para verificar se há versão nova do app (releases do GitHub); a DAC é só pelo USB.
-         Sem permissão de instalar apps: o APK novo é baixado e instalado pelo navegador. -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Sem permissão de internet: o app só fala com a DAC pelo USB. -->
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
     <application

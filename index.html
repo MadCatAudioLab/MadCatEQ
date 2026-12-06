@@ -153,17 +153,6 @@ html.apk #ex{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 #gm button{text-align:left;border-radius:8px;padding:8px 11px}
 #gm .dz{border-color:#d62828;color:#d62828}
 #gm .m{padding:0 2px}
-/* app Android: atualizações (engrenagem + aviso) */
-#gmUp{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--bd);padding-top:8px;margin-top:2px}
-#gmUp .uh{font-size:11px;letter-spacing:.05em;text-transform:uppercase}
-#gmUpS{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
-#gm #gmUpS button{flex:1 1 0;border:0;border-radius:0;text-align:center;padding:7px 6px;font-size:13.5px}
-#gm #gmUpS button.on{background:var(--ac);color:var(--acf)}
-#gmUpI{font-size:12px}
-#upd{position:fixed;inset:0;z-index:57;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
-#updB{width:min(340px,100%);border:1px solid var(--bd);border-radius:14px;padding:18px;background:var(--bg);color:var(--fg);box-shadow:0 10px 30px #0006}
-#updB h2{font-size:17px;margin:0 0 8px}#updB p{margin:0;font-size:14px;line-height:1.45;color:var(--mut)}
-#updB .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}#updB .bt button{padding:8px 16px;border-radius:18px;font-weight:600}
 /* Auto EQ (painel no modelo do squiglink) */
 #aq{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 #aq.on{background:var(--ac);border-color:var(--ac);color:var(--acf)}
@@ -207,9 +196,6 @@ html.apk #ex{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
   <button id="gmFr" class="dz" hidden data-tip="Volta as bandas da DAC ao EQ de fábrica e grava na DAC.&#10;Os Customs do app não são afetados.">Restaurar fábrica da DAC</button>
   <button id="gmApk" hidden data-tip="Abre no app um MadCatEQ.html do celular (versão mais nova ou o HTML de um fone).&#10;Customs, FR e presets calculados continuam guardados no app.">Abrir HTML no app…</button>
   <button id="gmApkB" hidden data-tip="Volta à versão do MadCatEQ que veio com o app.">Usar o HTML do app</button>
-  <div id="gmUp" hidden><span class="m uh">Atualizações do app</span>
-   <div id="gmUpS" role="radiogroup"><button data-v="auto" role="radio" data-tip="Ao abrir, o app verifica sozinho uma vez a cada 7 dias.">A cada 7 dias</button><button data-v="manual" role="radio" data-tip="O app só verifica quando você tocar em Verificar atualização.">Só manual</button></div>
-   <button id="gmUpN">Verificar atualização</button><span class="m" id="gmUpI"></span></div>
   <button id="gmRst" class="dz">Resetar (trocar de fone)</button>
  </div>
 </div></div>
@@ -315,7 +301,6 @@ html.apk #ex{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
  <p class="nt">Bandas: com DAC conectada, já vem com o máximo dela; sem DAC, 5, ou até 20 com o cadeado aberto. Se a DAC tiver menos, valem as dela. Q máximo: o menor entre o daqui e o da DAC. As DACs aceitam até ±10 dB por banda; um ganho além disso é limitado no envio.</p>
  <div class="bt"><button id="aqmD" class="l">Padrão</button><button id="aqmC">Cancelar</button><button class="p" id="aqmOk">OK</button></div>
 </div></div>
-<div id="upd" hidden><div id="updB" role="dialog" aria-modal="true" aria-labelledby="updT"><h2 id="updT"></h2><p id="updP"></p><div class="bt"><button id="updN">Agora não</button><button class="p" id="updY">Atualizar</button></div></div></div>
 <div id="busy" hidden>Gerando Auto EQ…</div>
 <div id="toast"></div>
 <div id="tip"></div>
@@ -2991,7 +2976,6 @@ function paintGear(){
  $('gmCsv').disabled=!FR;$('gmHtml').disabled=!FR||!!job;
  $('gmFr').hidden=!(dev&&D&&D.factory&&!D.multi);$('gmFr').disabled=ro||saving;
  const apk=!!window.MCAndroid;$('gmApk').hidden=!apk;$('gmApkB').hidden=!(apk&&MCAndroid.isCustomHtml());   // só no app Android
- paintUpd();
 }
 // restaurar fábrica das DACs de slot único (tabela FACT do driver): grava os registros originais e confere relendo
 async function factorySingle(){
@@ -3009,37 +2993,6 @@ async function factorySingle(){
  }catch(x){D.invalidate();log('Erro ao restaurar: '+x.message,1)}
  finally{saving=false;$('sv').disabled=false}
 }
-// ---- app Android: verificação de atualização (a cada 7 dias ao abrir, ou só manual) ----
-const UPD_K='mcUpd',UPD_DAYS=7;
-const updHas=()=>!!(window.MCAndroid&&MCAndroid.checkUpdate);
-const updCfg=()=>Object.assign({mode:'auto',last:0},lsGet(UPD_K)||{});
-function paintUpd(){
- const on=updHas();$('gmUp').hidden=!on;if(!on)return;
- const c=updCfg();
- $('gmUpS').querySelectorAll('button').forEach(b=>{const v=b.dataset.v===c.mode;b.classList.toggle('on',v);b.setAttribute('aria-checked',v)});
- let w='nunca';
- if(c.last){const d=Math.floor((Date.now()-c.last)/864e5);w=d<1?'hoje':d===1?'ontem':'há '+d+' dias'}
- $('gmUpI').textContent='Versão '+MCAndroid.appVersion()+' · última verificação: '+w;
-}
-let updManual=false,updUrl='';
-function updDlg(t,p,yes){$('updT').textContent=t;$('updP').innerHTML=p;$('updY').textContent=yes||'OK';$('updN').hidden=!yes;$('upd').hidden=false}
-// resposta da ponte: {ok, newer, latest, current, url}
-window.MCUpdResult=r=>{
- const man=updManual;updManual=false;
- if(!r||!r.ok){if(man)updDlg('Não foi possível verificar','Sem conexão com o GitHub agora. Tente de novo mais tarde.');return}
- const c=updCfg();c.last=Date.now();lsSet(UPD_K,c);
- if(r.newer){updUrl=r.url;updDlg('Nova versão disponível','MadCatEQ '+r.latest+' (você tem a '+r.current+').<br>Customs, FR e presets continuam guardados.','Atualizar')}
- else if(man)updDlg('Tudo certo','Você já está na versão mais recente ('+r.current+').');
-};
-function checkUpd(man){if(!updHas())return;updManual=man;MCAndroid.checkUpdate()}
-function setupUpd(close){
- $('gmUpS').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=updCfg();c.mode=b.dataset.v;lsSet(UPD_K,c);paintUpd()};
- $('gmUpN').onclick=()=>{close();checkUpd(true)};
- $('updN').onclick=()=>{$('upd').hidden=true};
- $('updY').onclick=()=>{$('upd').hidden=true;if(!$('updN').hidden&&updUrl)MCAndroid.installUpdate(updUrl)};
- const c=updCfg();
- if(updHas()&&c.mode==='auto'&&Date.now()-c.last>=UPD_DAYS*864e5)setTimeout(()=>checkUpd(false),1500);
-}
 function setupGear(){
  const close=()=>{$('gm').hidden=true;$('gear').classList.remove('on');$('gear').setAttribute('aria-expanded','false')};
  $('gear').onclick=e=>{e.stopPropagation();if(!$('gm').hidden)return close();paintGear();$('gm').hidden=false;$('gear').classList.add('on');$('gear').setAttribute('aria-expanded','true')};
@@ -3050,7 +3003,6 @@ function setupGear(){
  $('gmFr').onclick=()=>{close();factorySingle()};
  $('gmApk').onclick=()=>{close();MCAndroid.openHtml()};
  $('gmApkB').onclick=()=>{close();if(confirm('Voltar à versão do MadCatEQ que veio com o app?\n\nCustoms, FR e presets calculados continuam guardados.'))MCAndroid.useBundledHtml()};
- setupUpd(close);
  $('gmRst').onclick=()=>{
   close();
   if(!confirm('Resetar o MadCatEQ?\n\nApaga tudo o que o app guardou neste navegador (Customs, FR, target, presets calculados e tema: localStorage.clear()) e volta ao estado de antes de carregar a FR, para trocar de fone.\n\nAntes, se quiser, baixe a FR (.csv) pela engrenagem.'))return;

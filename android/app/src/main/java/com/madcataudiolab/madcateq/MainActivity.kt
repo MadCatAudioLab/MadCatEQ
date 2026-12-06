@@ -24,10 +24,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import java.io.ByteArrayInputStream
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
-import org.json.JSONObject
-import kotlin.concurrent.thread
 
 /**
  * MadCatEQ para Android: o mesmo index.html do site, num WebView, com o navigator.hid (WebHID) feito pela ponte USB.
@@ -196,54 +192,9 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun useBundledHtml() = runOnUiThread { customHtml.delete(); web.reload(); toast(getString(R.string.html_bundled)) }
         @JavascriptInterface fun isCustomHtml(): Boolean = customHtml.exists()
         @JavascriptInterface fun appVersion(): String = BuildConfig.VERSION_NAME
-
-        /** Consulta o último release no GitHub e responde em window.MCUpdResult({ok, newer, latest, current, url}). */
-        @JavascriptInterface fun checkUpdate() { thread {
-            val r = JSONObject().put("ok", false).put("current", BuildConfig.VERSION_NAME)
-            try {
-                val c = (URL(RELEASES).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10000; readTimeout = 10000
-                    setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("User-Agent", "MadCatEQ-Android")
-                }
-                val j = JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
-                val latest = j.getString("tag_name").removePrefix("android-v")
-                var url = ""
-                val a = j.optJSONArray("assets")
-                if (a != null) for (i in 0 until a.length()) {
-                    val o = a.getJSONObject(i)
-                    if (o.optString("name").endsWith(".apk")) { url = o.optString("browser_download_url"); break }
-                }
-                r.put("ok", url.isNotEmpty()).put("latest", latest).put("url", url)
-                    .put("newer", newer(latest, BuildConfig.VERSION_NAME))
-            } catch (_: Exception) {}
-            web.post { web.evaluateJavascript("window.MCUpdResult&&MCUpdResult($r)", null) }
-        } }
-
-        /** Abre o link do APK novo no navegador: o download e a instalação ficam com o Chrome e o Android, como na
-         *  primeira instalação (o app não tem permissão para instalar apps, o que o Play Protect bloqueia). */
-        @JavascriptInterface fun installUpdate(url: String) {
-            if (!url.startsWith("https://github.com/MadCatAudioLab/")) return
-            runOnUiThread {
-                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-                catch (e: Exception) { toast(getString(R.string.upd_failed, e.message ?: "")) }
-            }
-        }
     }
 
     companion object {
         const val HOST = "appassets.androidplatform.net"
-        const val RELEASES = "https://api.github.com/repos/MadCatAudioLab/MadCatEQ/releases/latest"
-
-        /** "1.0.11" > "1.0.10"? (compara número a número) */
-        fun newer(a: String, b: String): Boolean {
-            val x = a.split('.').map { it.toIntOrNull() ?: 0 }
-            val y = b.split('.').map { it.toIntOrNull() ?: 0 }
-            for (i in 0 until maxOf(x.size, y.size)) {
-                val d = x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }
-                if (d != 0) return d > 0
-            }
-            return false
-        }
     }
 }

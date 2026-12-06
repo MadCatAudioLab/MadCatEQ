@@ -94,18 +94,11 @@ O Chrome do Android ainda não tem WebHID. O app MadCatEQ para Android é o mesm
 - **Carregar FR**, **Importar** e as imagens abrem o seletor de arquivos do Android. **Exportar** e os downloads da engrenagem perguntam onde salvar.
 - Customs, FR e presets calculados ficam guardados no próprio app (o HTML do fone continua disponível na engrenagem, como cópia).
 - Na engrenagem, **Abrir HTML no app…** carrega outro `MadCatEQ.html` do celular (por exemplo, o HTML gerado para um fone no computador). **Usar o HTML do app** volta à versão embutida.
-- O app usa a internet só para verificar se há versão nova dele (releases deste repositório no GitHub). Ele não tem permissão para instalar apps. A DAC continua sendo controlada só pelo USB.
-
-### Verificação de atualizações
-
-- **Por padrão, o app verifica a cada 7 dias**: ao abrir, se já passou uma semana desde a última verificação, ele consulta o GitHub uma única vez. Não roda em segundo plano. Se o app ficar mais tempo sem ser aberto, a verificação acontece na próxima vez que você abri-lo.
-- Se houver versão nova, aparece o aviso **Nova versão disponível**. **Atualizar** abre o link do APK novo no navegador; quando o download terminar, toque no arquivo e em **Instalar**, como na primeira instalação. **Agora não** adia o aviso para a próxima semana. Customs, FR e presets continuam guardados.
-- **Para desativar a verificação automática:** toque na engrenagem e, em **Atualizações do app**, escolha **Só manual**. Assim o app nunca consulta o GitHub sozinho. Para voltar à verificação semanal, escolha **A cada 7 dias**.
-- **Verificar atualização**, na engrenagem, confere na hora, em qualquer um dos dois modos.
+- O app não pede acesso à internet.
 
 ### Atualizar e remover
 
-- **Atualizar:** pelo aviso do próprio app (veja acima) ou baixando o APK novo pelo mesmo link e instalando por cima. Customs, FR e presets continuam.
+- **Atualizar:** baixe o APK novo pelo mesmo link e instale por cima. Customs, FR e presets continuam.
 - **Remover:** desinstale como qualquer app. Isso apaga os Customs e a FR guardados nele; se quiser, antes salve pela engrenagem o HTML do fone (que leva os Customs).
 
 O APK é gerado pelo GitHub Actions a cada mudança no `index.html` ou na pasta [`android`](android/), então as correções do site chegam ao app automaticamente.
