@@ -38,7 +38,7 @@ class CatTrayActivity : Activity() {
     private val close = Runnable { done() }
     private lateinit var root: FrameLayout
     private lateinit var sp: SharedPreferences
-    private var id = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var wid = AppWidgetManager.INVALID_APPWIDGET_ID   // "id" seria confundido com View.id dentro dos apply { }
     private var cat: Rect? = null
     private val dots = arrayOfNulls<ImageView>(4)
     private val spl = SharedPreferences.OnSharedPreferenceChangeListener { _, k -> if (k == "mode") paintDots() }
@@ -64,7 +64,7 @@ class CatTrayActivity : Activity() {
     }
 
     private fun start(i: Intent) {
-        id = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        wid = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         cat = i.sourceBounds
         root.post { show(false) }
     }
@@ -111,7 +111,7 @@ class CatTrayActivity : Activity() {
         val (hor, ver) = candidates()
         val dir: Dir = when {
             hor != null && ver != null -> {
-                val ax = if (ask) null else sp.getString(KEY_AXIS + id, null)
+                val ax = if (ask) null else sp.getString(KEY_AXIS + wid, null)
                 when (ax) { "h" -> hor; "v" -> ver; else -> { arrows(hor, ver); return } }
             }
             hor != null -> hor
@@ -133,7 +133,7 @@ class CatTrayActivity : Activity() {
                 setImageResource(chevron(d, false))
                 scaleType = ImageView.ScaleType.CENTER
                 contentDescription = "Abrir para " + name(d)
-                setOnClickListener { sp.edit().putString(KEY_AXIS + id, axis).apply(); show(false) }
+                setOnClickListener { sp.edit().putString(KEY_AXIS + wid, axis).apply(); show(false) }
             }
             val lp = FrameLayout.LayoutParams(s, s)
             lp.leftMargin = x - s / 2 + when (d) { Dir.LEFT -> -(s + gap); Dir.RIGHT -> s + gap; else -> 0 }
