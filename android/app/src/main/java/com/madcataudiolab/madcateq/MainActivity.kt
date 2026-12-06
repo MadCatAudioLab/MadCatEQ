@@ -18,7 +18,6 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -221,35 +220,13 @@ class MainActivity : AppCompatActivity() {
             web.post { web.evaluateJavascript("window.MCUpdResult&&MCUpdResult($r)", null) }
         } }
 
-        /** Baixa o APK do release e abre o instalador do Android (o usuário confirma em "Instalar"). */
+        /** Abre o link do APK novo no navegador: o download e a instalação ficam com o Chrome e o Android, como na
+         *  primeira instalação (o app não tem permissão para instalar apps, o que o Play Protect bloqueia). */
         @JavascriptInterface fun installUpdate(url: String) {
             if (!url.startsWith("https://github.com/MadCatAudioLab/")) return
-            toast(getString(R.string.upd_downloading))
-            thread {
-                try {
-                    val dir = File(cacheDir, "update").apply { mkdirs() }
-                    val f = File(dir, "MadCatEQ.apk")
-                    var u = URL(url)
-                    var c: HttpURLConnection
-                    var hops = 0
-                    while (true) {   // GitHub redireciona para outro host
-                        c = (u.openConnection() as HttpURLConnection).apply {
-                            instanceFollowRedirects = false; connectTimeout = 15000; readTimeout = 30000
-                            setRequestProperty("User-Agent", "MadCatEQ-Android")
-                        }
-                        val code = c.responseCode
-                        if (code in 300..399 && hops++ < 5) { u = URL(u, c.getHeaderField("Location")); c.disconnect(); continue }
-                        if (code != 200) throw Exception("HTTP $code")
-                        break
-                    }
-                    c.inputStream.use { i -> f.outputStream().use { o -> i.copyTo(o) } }
-                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", f)
-                    val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                    runOnUiThread { startActivity(i) }
-                } catch (e: Exception) {
-                    toast(getString(R.string.upd_failed, e.message ?: ""))
-                }
+            runOnUiThread {
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                catch (e: Exception) { toast(getString(R.string.upd_failed, e.message ?: "")) }
             }
         }
     }

@@ -94,12 +94,12 @@ O Chrome do Android ainda não tem WebHID. O app MadCatEQ para Android é o mesm
 - **Carregar FR**, **Importar** e as imagens abrem o seletor de arquivos do Android. **Exportar** e os downloads da engrenagem perguntam onde salvar.
 - Customs, FR e presets calculados ficam guardados no próprio app (o HTML do fone continua disponível na engrenagem, como cópia).
 - Na engrenagem, **Abrir HTML no app…** carrega outro `MadCatEQ.html` do celular (por exemplo, o HTML gerado para um fone no computador). **Usar o HTML do app** volta à versão embutida.
-- O app usa a internet só para verificar e baixar atualizações dele mesmo (releases deste repositório no GitHub). A DAC continua sendo controlada só pelo USB.
+- O app usa a internet só para verificar se há versão nova dele (releases deste repositório no GitHub). Ele não tem permissão para instalar apps. A DAC continua sendo controlada só pelo USB.
 
 ### Verificação de atualizações
 
 - **Por padrão, o app verifica a cada 7 dias**: ao abrir, se já passou uma semana desde a última verificação, ele consulta o GitHub uma única vez. Não roda em segundo plano. Se o app ficar mais tempo sem ser aberto, a verificação acontece na próxima vez que você abri-lo.
-- Se houver versão nova, aparece o aviso **Nova versão disponível**. **Atualizar** baixa o APK e abre o instalador do Android: toque em **Instalar**. Na primeira vez, o Android pede para permitir que o MadCatEQ instale apps; isso só acontece uma vez. **Agora não** adia o aviso para a próxima semana. Customs, FR e presets continuam guardados.
+- Se houver versão nova, aparece o aviso **Nova versão disponível**. **Atualizar** abre o link do APK novo no navegador; quando o download terminar, toque no arquivo e em **Instalar**, como na primeira instalação. **Agora não** adia o aviso para a próxima semana. Customs, FR e presets continuam guardados.
 - **Para desativar a verificação automática:** toque na engrenagem e, em **Atualizações do app**, escolha **Só manual**. Assim o app nunca consulta o GitHub sozinho. Para voltar à verificação semanal, escolha **A cada 7 dias**.
 - **Verificar atualização**, na engrenagem, confere na hora, em qualquer um dos dois modos.
 
