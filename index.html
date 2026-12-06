@@ -72,6 +72,10 @@ tr.sel td{background:var(--gr)}
 html.apk .lay{flex-direction:column;align-items:stretch;gap:8px}
 html.apk #side,html.apk #main{display:contents}
 html.apk #imgw{order:0;align-self:center;width:min(160px,50%)}
+html.apk:has(#hp):not(.imgo) #imgw{display:none}   /* com o nome do fone ao lado do Conectar: a imagem só aparece tocando no nome */
+html.apk #crow{flex-wrap:nowrap;align-items:center}html.apk #con{flex:none}
+html.apk #hp{position:static;left:auto;top:auto;transform:none;order:0;flex:0 1 auto;min-width:0;margin-left:auto;width:auto;display:block}
+html.apk #hpn{max-width:100%;cursor:pointer}html.apk #hpb{display:none}
 html.apk #frl,html.apk #prog{order:1}
 html.apk .gw{order:2;flex-direction:column;gap:6px;margin-top:8px}
 html.apk table{order:3}html.apk:not(.ed) table{display:none}
@@ -2577,6 +2581,7 @@ function setupHp(){
  const hn=document.createElement('div');hn.id='hpn';hn.textContent=nm||'Fone';if(CFG.img)hn.tabIndex=0;hp.appendChild(hn);
  if(CFG.img){const b=document.createElement('div');b.id='hpb';b.setAttribute('aria-hidden','true');const im=document.createElement('img');im.alt='';im.src=CFG.img;b.appendChild(im);hp.appendChild(b)}
  $('crow').appendChild(hp);
+ if(window.MCAndroid)hn.onclick=()=>document.documentElement.classList.toggle('imgo');   // app: o nome mostra/esconde a imagem do fone
 }
 // =====================================================================
 // FR do fone e Auto EQ (motor do squiglink) dos presets Device e Game EQ
