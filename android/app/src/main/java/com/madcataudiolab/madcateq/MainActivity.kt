@@ -48,7 +48,14 @@ class MainActivity : AppCompatActivity() {
     private val customHtml get() = File(filesDir, "custom.html")
 
     private val pickFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        fileCb?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
+        val d = r.data
+        val clip = d?.clipData
+        val uris = when {
+            r.resultCode != RESULT_OK || d == null -> null
+            clip != null && clip.itemCount > 0 -> Array(clip.itemCount) { clip.getItemAt(it).uri }   // vários arquivos
+            else -> WebChromeClient.FileChooserParams.parseResult(r.resultCode, d)
+        }
+        fileCb?.onReceiveValue(uris)
         fileCb = null
     }
 
@@ -129,9 +136,11 @@ class MainActivity : AppCompatActivity() {
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
                 fileCb?.onReceiveValue(null)
                 fileCb = cb
-                val i = p.createIntent().apply {
+                // Intent próprio, sem p.createIntent(): o do WebView manda EXTRA_MIME_TYPES tirados do accept
+                // (".txt,.csv,…") e o seletor do Android apagava todos os arquivos, inclusive os .csv.
+                // .txt/.csv vêm com tipos variados conforme o gerenciador de arquivos: aceita qualquer um.
+                val i = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").apply {
                     if (p.mode == FileChooserParams.MODE_OPEN_MULTIPLE) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                    type = "*/*"   // .txt/.csv vêm com tipos variados conforme o gerenciador de arquivos
                 }
                 return try { pickFiles.launch(i); true } catch (e: Exception) { fileCb = null; false }
             }
