@@ -98,12 +98,21 @@ O Chrome do Android ainda não tem WebHID. O app MadCatEQ para Android é o mesm
 
 ### Widget de slots
 
-Widget para a tela inicial que troca o slot da DAC sem abrir o app. Tem o formato de pílula da barra do Google, com as pontas totalmente redondas, e vem em duas opções:
+Widget para a tela inicial que troca o slot da DAC sem abrir o app. Tem o formato de pílula da barra do Google, com as pontas totalmente redondas, e vem em três opções:
 
 - **MadCatEQ Slots** (horizontal, 4×1): o gatinho do MadCatEQ à esquerda e, ao lado, quatro bolinhas com as cores dos slots (lilás, azul, verde e vermelho).
 - **MadCatEQ Slots (vertical)** (1×4): o gatinho no topo e as quatro bolinhas embaixo dele.
+- **MadCatEQ Slots (gatinho)** (1×4): recolhido, mostra só o gatinho. Veja abaixo.
 
-As duas funcionam do mesmo jeito e podem ficar na tela ao mesmo tempo.
+As bolinhas funcionam do mesmo jeito nas três, e elas podem ficar na tela ao mesmo tempo.
+
+**Gatinho que estende:**
+
+- **Primeiro toque no gatinho:** a barra estende para baixo e mostra as quatro bolinhas (o slot ativo com o anel) e uma seta no pé.
+- **Toque numa bolinha:** troca o slot.
+- **Com a barra estendida, outro toque no gatinho:** abre o app.
+- **Para recolher:** toque na seta (⌃). A barra também recolhe sozinha depois de 5 segundos sem toques.
+- O widget ocupa sempre 1×4 células: recolhido, a parte de baixo fica transparente (o Android não deixa o widget mudar de tamanho). Segurar o gatinho não abre o app: o toque longo é da tela inicial, para mover ou remover o widget. Para abrir o app direto, use o ícone do MadCatEQ.
 
 **Funciona com as DACs de 4 slots com firmware MadCat:**
 
@@ -124,7 +133,7 @@ Com as outras DACs, e com a KZ AM02 de firmware de fábrica, as bolinhas ficam a
 - Antes de enviar o comando, o widget confere o firmware MadCat (como o app e o Seletor de Slots). Com o firmware de fábrica, não envia nada e avisa.
 - Com o app aberto e conectado, quem troca o slot é o próprio app, e a tela dele acompanha. Edições não salvas ficam no slot em que foram feitas, como ao trocar pelas bolinhas do título.
 
-**Para adicionar:** toque e segure num espaço vazio da tela inicial, escolha **Widgets**, procure o **MadCatEQ** e arraste o **MadCatEQ Slots** (horizontal) ou o **MadCatEQ Slots (vertical)** para a tela.
+**Para adicionar:** toque e segure num espaço vazio da tela inicial, escolha **Widgets**, procure o **MadCatEQ** e arraste o **MadCatEQ Slots** (horizontal), o **MadCatEQ Slots (vertical)** ou o **MadCatEQ Slots (gatinho)** para a tela.
 
 **Permissão USB automática:** ao ligar uma dessas DACs, o Android pergunta se deve abrir o MadCatEQ quando ela for conectada. Marque **Sempre** e toque em **OK**: a permissão USB passa a ser dada sozinha, e o widget funciona direto ao ligar a DAC (nada se abre na tela). Sem isso, o primeiro toque numa bolinha pede a permissão, e depois de tocar em OK o slot é trocado.
 

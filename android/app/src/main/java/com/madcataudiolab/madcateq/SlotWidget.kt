@@ -19,7 +19,8 @@ import java.util.concurrent.Executors
  * Widget de slots (tela inicial), em pílula como a barra do Google: gatinho à esquerda (abre o app) + 4 bolinhas nas cores dos slots (lilás, azul, verde,
  * vermelho). Tocar numa bolinha troca o slot da DAC de 4 slots com firmware MadCat; a do slot ativo tem um anel.
  *
- * Há também o vertical (SlotWidgetV, gatinho no topo), com o mesmo funcionamento.
+ * Há também o vertical (SlotWidgetV, gatinho no topo) e o do gatinho que estende (SlotWidgetCat), com o mesmo
+ * funcionamento das bolinhas.
  *
  * Quem faz a troca:
  *  - app aberto e conectado à DAC: o próprio index.html (MCWidgetSlot → pickSlot), para a tela acompanhar;
@@ -35,6 +36,7 @@ open class SlotWidget : AppWidgetProvider() {
             ACT_SLOT -> {
                 // volta do pedido de permissão USB: só repete o toque se o usuário tocou em OK
                 if (i.hasExtra(UsbManager.EXTRA_PERMISSION_GRANTED) && !i.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) return
+                SlotWidgetCat.touch(ctx)   // widget do gatinho estendido: o toque adia o recolher
                 slot(ctx, i.getIntExtra(EXTRA_M, -1))
             }
             ACT_REFRESH -> refresh(ctx, i.getLongExtra(EXTRA_WAIT, 0))
@@ -102,20 +104,20 @@ open class SlotWidget : AppWidgetProvider() {
         const val ACT_REFRESH = "com.madcataudiolab.madcateq.WIDGET_REFRESH"
         const val EXTRA_M = "m"
         const val EXTRA_WAIT = "wait"
-        private const val PREFS = "slotWidget"
+        internal const val PREFS = "slotWidget"
 
-        private val io = Executors.newSingleThreadExecutor()   // um comando USB por vez
-        private val main = Handler(Looper.getMainLooper())
-        private val DOT = intArrayOf(R.id.dot_a, R.id.dot_b, R.id.dot_c, R.id.dot_d)
-        private val PLAIN = intArrayOf(R.drawable.wdot_a, R.drawable.wdot_b, R.drawable.wdot_c, R.drawable.wdot_d)
-        private val ON = intArrayOf(R.drawable.wdot_a_on, R.drawable.wdot_b_on, R.drawable.wdot_c_on, R.drawable.wdot_d_on)
-        private val OFF = intArrayOf(R.drawable.wdot_a_off, R.drawable.wdot_b_off, R.drawable.wdot_c_off, R.drawable.wdot_d_off)
+        internal val io = Executors.newSingleThreadExecutor()   // um comando USB por vez
+        internal val main = Handler(Looper.getMainLooper())
+        internal val DOT = intArrayOf(R.id.dot_a, R.id.dot_b, R.id.dot_c, R.id.dot_d)
+        internal val PLAIN = intArrayOf(R.drawable.wdot_a, R.drawable.wdot_b, R.drawable.wdot_c, R.drawable.wdot_d)
+        internal val ON = intArrayOf(R.drawable.wdot_a_on, R.drawable.wdot_b_on, R.drawable.wdot_c_on, R.drawable.wdot_d_on)
+        internal val OFF = intArrayOf(R.drawable.wdot_a_off, R.drawable.wdot_b_off, R.drawable.wdot_c_off, R.drawable.wdot_d_off)
 
         private fun um(ctx: Context) = ctx.getSystemService(Context.USB_SERVICE) as UsbManager
 
         private fun toast(ctx: Context, s: String) = main.post { Toast.makeText(ctx.applicationContext, s, Toast.LENGTH_LONG).show() }
 
-        private fun slotIntent(ctx: Context, m: Int) =
+        internal fun slotIntent(ctx: Context, m: Int) =
             Intent(ctx, SlotWidget::class.java).setAction(ACT_SLOT).putExtra(EXTRA_M, m)
 
         /** Slot ativo (0..3) ou -1 (sem DAC de 4 slots com firmware MadCat). */
@@ -143,6 +145,7 @@ open class SlotWidget : AppWidgetProvider() {
                 }
                 awm.updateAppWidget(ids, v)
             }
+            SlotWidgetCat.paint(ctx)
         }
     }
 }

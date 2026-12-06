@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- widget do gatinho, estendido: gatinho (2º toque abre o app) + 4 bolinhas + seta para recolher -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="56dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/widget_bg"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingBottom="4dp">
+
+        <ImageView
+            android:id="@+id/cat"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:scaleType="center"
+            android:src="@drawable/widget_cat"
+            android:contentDescription="Abrir o MadCatEQ" />
+
+        <ImageView
+            android:layout_width="32dp"
+            android:layout_height="1dp"
+            android:layout_marginBottom="4dp"
+            android:src="@drawable/widget_sep"
+            android:scaleType="fitXY"
+            android:importantForAccessibility="no" />
+
+        <ImageView
+            android:id="@+id/dot_a"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:scaleType="center"
+            android:src="@drawable/wdot_a_off"
+            android:contentDescription="Slot A" />
+
+        <ImageView
+            android:id="@+id/dot_b"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:scaleType="center"
+            android:src="@drawable/wdot_b_off"
+            android:contentDescription="Slot B" />
+
+        <ImageView
+            android:id="@+id/dot_c"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:scaleType="center"
+            android:src="@drawable/wdot_c_off"
+            android:contentDescription="Slot C" />
+
+        <ImageView
+            android:id="@+id/dot_d"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:scaleType="center"
+            android:src="@drawable/wdot_d_off"
+            android:contentDescription="Slot D" />
+
+        <ImageView
+            android:id="@+id/collapse"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:scaleType="center"
+            android:src="@drawable/widget_chevron_up"
+            android:contentDescription="Recolher" />
+    </LinearLayout>
+</FrameLayout>

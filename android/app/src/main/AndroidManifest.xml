@@ -45,6 +45,16 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_slots_v_info" />
         </receiver>
+        <!-- Widget do gatinho que estende (recolhido: só o gatinho; 1º toque mostra os slots) -->
+        <receiver
+            android:name=".SlotWidgetCat"
+            android:exported="true"
+            android:label="MadCatEQ Slots (gatinho)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_slots_cat_info" />
+        </receiver>
         <!-- DAC de 4 slots ligada: o Android oferece o MadCatEQ ("Sempre" = permissão USB automática); não mostra tela -->
         <activity
             android:name=".UsbAttachActivity"
