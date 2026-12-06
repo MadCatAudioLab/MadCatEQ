@@ -12,8 +12,9 @@ import android.os.Bundle
 class UsbAttachActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (MainActivity.live?.get() == null)
-            sendBroadcast(Intent(this, SlotWidget::class.java).setAction(SlotWidget.ACT_REFRESH).putExtra(SlotWidget.EXTRA_WAIT, 800L))
+        val app = MainActivity.live?.get()
+        if (app != null) app.usbAttached()   // o OK desta caixa deu a permissão: o app reconecta (ex.: depois do Salvar)
+        else sendBroadcast(Intent(this, SlotWidget::class.java).setAction(SlotWidget.ACT_REFRESH).putExtra(SlotWidget.EXTRA_WAIT, 800L))
         finish()
         overridePendingTransition(0, 0)
     }

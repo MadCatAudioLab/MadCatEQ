@@ -281,6 +281,9 @@ class UsbHid(private val ctx: Context, private val js: (String) -> Unit) {
     private fun onAttach(d: UsbDevice) {
         if (hidNums(d).isEmpty()) return
         if (um.hasPermission(d)) { js("__mcHid.attach()"); return }
+        // DAC do filtro USB (res/xml/usb_slots.xml): quem pergunta é a caixa do próprio Android ("Abrir o app MadCatEQ…",
+        // com "Sempre"); o OK abre o UsbAttachActivity, que chama permitted(). Pedir aqui também empilhava duas caixas.
+        if (inFilter(d)) return
         // DAC usada nesta sessão que voltou (ex.: reiniciou depois do Salvar): o Android esquece a permissão; pede de novo
         if (synchronized(lock) { key(d) in wanted }) {
             main.postDelayed({
@@ -288,6 +291,11 @@ class UsbHid(private val ctx: Context, private val js: (String) -> Unit) {
                     withPermission(d) { if (it) js("__mcHid.attach()") }
             }, 600)
         }
+    }
+
+    /** A caixa do Android liberou uma DAC (UsbAttachActivity): avisa a página. */
+    fun permitted() {
+        if (um.deviceList.values.any { um.hasPermission(it) && hidNums(it).isNotEmpty() }) js("__mcHid.attach()")
     }
 
     private fun onDetach(d: UsbDevice) {
@@ -324,6 +332,14 @@ class UsbHid(private val ctx: Context, private val js: (String) -> Unit) {
 
     companion object {
         private val HEX = "0123456789abcdef".toCharArray()
+        /** As mesmas DACs de res/xml/usb_slots.xml (vid, pid). */
+        private val FILTER = setOf(0x31B2 to 0x0313, 0x31B2 to 0x2003, 0x31B2 to 0x0111, 0x31B2 to 0x1132, 0x2972 to 0x0102)
+        fun inFilter(d: UsbDevice) = (d.vendorId to d.productId) in FILTER
+        /** DAC com entrada de áudio (microfone): o Android só oferece "Sempre" se o app tiver a permissão de microfone. */
+        fun hasMic(d: UsbDevice): Boolean = (0 until d.interfaceCount).map { d.getInterface(it) }.any { f ->
+            f.interfaceClass == UsbConstants.USB_CLASS_AUDIO &&
+                (0 until f.endpointCount).any { f.getEndpoint(it).direction == UsbConstants.USB_DIR_IN && f.getEndpoint(it).type == UsbConstants.USB_ENDPOINT_XFER_ISOC }
+        }
         fun hex(b: ByteArray, n: Int = b.size): String {
             val o = CharArray(2 * n)
             for (i in 0 until n) { val v = b[i].toInt() and 0xFF; o[2 * i] = HEX[v ushr 4]; o[2 * i + 1] = HEX[v and 15] }

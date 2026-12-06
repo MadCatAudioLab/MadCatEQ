@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DACs de 4 slots (KT, firmware MadCat): ao ligar, o Android oferece abrir o MadCatEQ ("Sempre" = permissão USB automática) -->
+<!-- DACs KT (as de 4 slots com firmware MadCat e as outras): ao ligar, o Android oferece abrir o MadCatEQ ("Sempre" = permissão USB automática) -->
 <resources>
     <usb-device vendor-id="12722" product-id="787" />   <!-- 31B2:0313 KZ AM02 / QKZ TC Max MadCat -->
     <usb-device vendor-id="12722" product-id="8195" />  <!-- 31B2:2003 JCALLY JM12 MadCat -->
+    <!-- outras DACs KT (também reiniciam depois do Salvar): "Sempre" evita o pedido de permissão a cada Salvar -->
+    <usb-device vendor-id="12722" product-id="273" />   <!-- 31B2:0111 QKZ TC Max / JCALLY JM12 -->
+    <usb-device vendor-id="12722" product-id="4402" />  <!-- 31B2:1132 JCALLY PJ3 -->
+    <usb-device vendor-id="10610" product-id="258" />   <!-- 2972:0102 FiiO JA11 -->
 </resources>

@@ -1,6 +1,8 @@
 package com.madcataudiolab.madcateq
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
@@ -57,6 +59,11 @@ class MainActivity : AppCompatActivity() {
         }
         fileCb?.onReceiveValue(uris)
         fileCb = null
+    }
+
+    private var afterMic: (() -> Unit)? = null
+    private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+        afterMic?.invoke(); afterMic = null   // negada ou não, a conexão segue (só a caixa "Sempre" depende dela)
     }
 
     private val createDoc = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -180,8 +187,39 @@ class MainActivity : AppCompatActivity() {
 
     private fun toast(s: String) = runOnUiThread { Toast.makeText(this, s, Toast.LENGTH_LONG).show() }
 
+    /** UsbAttachActivity: a caixa do Android liberou a DAC com o app aberto. */
+    fun usbAttached() { hid.permitted(); runOnUiThread { micCheck() } }
+
+    /** Ao voltar ao app ou ao ligar a DAC: se há DAC do filtro com microfone ligada, pede a permissão (uma vez só). */
+    private fun micCheck() {
+        val um = getSystemService(USB_SERVICE) as android.hardware.usb.UsbManager
+        val d = um.deviceList.values.firstOrNull { UsbHid.inFilter(it) && UsbHid.hasMic(it) } ?: return
+        micThen(d) {}
+    }
+
+    override fun onResume() { super.onResume(); micCheck() }
+
+    /**
+     * DAC com microfone: sem a permissão de microfone o Android não mostra "Sempre" na permissão USB e volta a pedir a cada
+     * religamento (cada Salvar reinicia as DACs KT). Explica e pede uma vez só; a resposta não impede a conexão.
+     */
+    private fun micThen(d: android.hardware.usb.UsbDevice, go: () -> Unit) {
+        val sp = getSharedPreferences("app", MODE_PRIVATE)
+        if (!UsbHid.hasMic(d) || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED ||
+            sp.getBoolean("micAsked", false)) { go(); return }
+        sp.edit().putBoolean("micAsked", true).apply()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.mic_title)
+            .setMessage(R.string.mic_msg)
+            .setPositiveButton(R.string.mic_ok) { _, _ -> afterMic = go; askMic.launch(Manifest.permission.RECORD_AUDIO) }
+            .setNegativeButton(R.string.mic_no) { _, _ -> go() }
+            .setCancelable(false)
+            .show()
+    }
+
     /** Escolha da DAC quando há mais de uma ligada (o seletor do Chrome no PC). */
-    private fun pickDevice(L: List<android.hardware.usb.UsbDevice>, done: (android.hardware.usb.UsbDevice?) -> Unit) {
+    private fun pickDevice(L: List<android.hardware.usb.UsbDevice>, done0: (android.hardware.usb.UsbDevice?) -> Unit) {
+        val done: (android.hardware.usb.UsbDevice?) -> Unit = { d -> if (d == null) done0(null) else micThen(d) { done0(d) } }
         runOnUiThread {
             when (L.size) {
                 0 -> { toast(getString(R.string.no_dac)); done(null) }

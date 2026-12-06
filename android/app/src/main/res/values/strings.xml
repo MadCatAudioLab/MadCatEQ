@@ -12,6 +12,10 @@
     <string name="upd_downloading">Baixando a atualização…</string>
     <string name="upd_failed">Não foi possível baixar a atualização: %1$s</string>
     <string name="widget_desc">Troca o slot da DAC de 4 slots (KZ AM02, QKZ TC Max e JCALLY JM12 com firmware MadCat)</string>
+    <string name="mic_title">Lembrar a DAC</string>
+    <string name="mic_msg">Depois de cada Salvar a DAC reinicia e o Android pede de novo a permissão USB. Para ele oferecer a opção \"Sempre\" e parar de pedir, o Android exige que o app tenha a permissão de microfone (a DAC tem microfone).\n\nO MadCatEQ nunca grava nem ouve áudio.</string>
+    <string name="mic_ok">Continuar</string>
+    <string name="mic_no">Agora não</string>
     <string name="w_no_dac">Conecte a DAC</string>
     <string name="w_stock">Esta DAC está com o firmware de fábrica: o widget só troca o slot com o firmware MadCat.</string>
     <string name="w_fail">A DAC não respondeu: %1$s</string>
