@@ -19,8 +19,8 @@ import java.util.concurrent.Executors
  * Widget de slots (tela inicial), em pílula como a barra do Google: gatinho à esquerda (abre o app) + 4 bolinhas nas cores dos slots (lilás, azul, verde,
  * vermelho). Tocar numa bolinha troca o slot da DAC de 4 slots com firmware MadCat; a do slot ativo tem um anel.
  *
- * Há também o vertical (SlotWidgetV, gatinho no topo) e o do gatinho que estende (SlotWidgetCat), com o mesmo
- * funcionamento das bolinhas.
+ * Há também o vertical (SlotWidgetV, gatinho no topo) e o do gatinho 1×1 (SlotWidgetCat), cuja bandeja
+ * (CatTrayActivity) manda os toques das bolinhas para cá.
  *
  * Quem faz a troca:
  *  - app aberto e conectado à DAC: o próprio index.html (MCWidgetSlot → pickSlot), para a tela acompanhar;
@@ -36,7 +36,6 @@ open class SlotWidget : AppWidgetProvider() {
             ACT_SLOT -> {
                 // volta do pedido de permissão USB: só repete o toque se o usuário tocou em OK
                 if (i.hasExtra(UsbManager.EXTRA_PERMISSION_GRANTED) && !i.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) return
-                SlotWidgetCat.touch(ctx)   // widget do gatinho estendido: o toque adia o recolher
                 slot(ctx, i.getIntExtra(EXTRA_M, -1))
             }
             ACT_REFRESH -> refresh(ctx, i.getLongExtra(EXTRA_WAIT, 0))

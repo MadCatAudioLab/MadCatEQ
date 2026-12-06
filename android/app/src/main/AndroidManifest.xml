@@ -45,7 +45,15 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_slots_v_info" />
         </receiver>
-        <!-- Widget do gatinho que estende (recolhido: só o gatinho; 1º toque mostra os slots) -->
+        <!-- Bandeja do widget do gatinho: janela transparente por cima da tela inicial -->
+        <activity
+            android:name=".CatTrayActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.madcataudiolab.madcateq.tray"
+            android:theme="@style/Theme.MadCatEQ.Tray" />
+        <!-- Widget do gatinho (1×1): o toque abre a bandeja dos slots -->
         <receiver
             android:name=".SlotWidgetCat"
             android:exported="true"

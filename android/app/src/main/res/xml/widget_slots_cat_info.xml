@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- widget do gatinho: 1×4; recolhido mostra só o gatinho no topo, estendido mostra os slots -->
+<!-- widget do gatinho: 1×1; a bandeja dos slots abre por cima da tela, sem ocupar células -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="56dp"
-    android:minHeight="250dp"
-    android:minResizeHeight="200dp"
+    android:minWidth="40dp"
+    android:minHeight="40dp"
     android:targetCellWidth="1"
-    android:targetCellHeight="4"
-    android:resizeMode="vertical"
+    android:targetCellHeight="1"
+    android:resizeMode="none"
     android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_slots_cat_closed"
-    android:previewLayout="@layout/widget_slots_cat_open"
+    android:initialLayout="@layout/widget_slots_cat"
+    android:previewLayout="@layout/widget_slots_cat"
     android:description="@string/widget_desc"
     android:widgetCategory="home_screen" />

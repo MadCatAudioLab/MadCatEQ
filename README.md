@@ -102,37 +102,18 @@ Widget para a tela inicial que troca o slot da DAC sem abrir o app. Tem o format
 
 - **MadCatEQ Slots** (horizontal, 4×1): o gatinho do MadCatEQ à esquerda e, ao lado, quatro bolinhas com as cores dos slots (lilás, azul, verde e vermelho).
 - **MadCatEQ Slots (vertical)** (1×4): o gatinho no topo e as quatro bolinhas embaixo dele.
-- **MadCatEQ Slots (gatinho)** (1×4): recolhido, mostra só o gatinho. Veja abaixo.
+- **MadCatEQ Slots (gatinho)** (1×1): só o gatinho; o toque abre a bandeja dos slots. Veja abaixo.
 
 As bolinhas funcionam do mesmo jeito nas três, e elas podem ficar na tela ao mesmo tempo.
 
-**Gatinho que estende:**
+**Gatinho (1×1):**
 
-- **Primeiro toque no gatinho:** a barra estende para baixo e mostra as quatro bolinhas (o slot ativo com o anel) e uma seta no pé.
-- **Toque numa bolinha:** troca o slot.
-- **Com a barra estendida, outro toque no gatinho:** abre o app.
-- **Para recolher:** toque na seta. A barra também recolhe sozinha depois de 4 segundos sem toques.
-- **Abre para cima ou para baixo sozinho:** se o widget estiver na metade de baixo da tela, o gatinho fica no pé e a barra abre para cima (com o lilás junto do gatinho e a seta no alto); na metade de cima, o gatinho fica no topo e a barra abre para baixo. O widget descobre onde está no primeiro toque no gatinho (e de novo a cada toque, se você mudá-lo de lugar).
-- O widget ocupa sempre 1×4 células: recolhido, a parte de baixo fica transparente (o Android não deixa o widget mudar de tamanho). Segurar o gatinho não abre o app: o toque longo é da tela inicial, para mover ou remover o widget. Para abrir o app direto, use o ícone do MadCatEQ.
-
-**Funciona com as DACs de 4 slots com firmware MadCat:**
-
-| DAC | Chip | VID:PID |
-|---|---|---|
-| KZ AM02 MadCat | KT02F20B | 31B2:0313 |
-| QKZ TC Max MadCat | KT02F20B | 31B2:0313 |
-| JCALLY JM12 MadCat | KT02H20B | 31B2:2003 |
-
-Com as outras DACs, e com a KZ AM02 de firmware de fábrica, as bolinhas ficam apagadas.
-
-**Como funciona:**
-
-- **Tocar numa bolinha** troca o slot ativo da DAC, com o mesmo efeito do botão físico. A bolinha do slot ativo tem um anel em volta.
-- **Tocar no gatinho** abre o MadCatEQ, com ou sem DAC conectada.
-- O widget acompanha o slot ativo: quando o app está aberto, ele avisa o widget a cada troca, inclusive pelo botão físico da DAC. Com o app fechado, o widget lê o slot ao ligar a DAC e a cada toque.
-- Sem DAC ligada, as bolinhas ficam apagadas e o toque mostra "Conecte a DAC".
-- Antes de enviar o comando, o widget confere o firmware MadCat (como o app e o Seletor de Slots). Com o firmware de fábrica, não envia nada e avisa.
-- Com o app aberto e conectado, quem troca o slot é o próprio app, e a tela dele acompanha. Edições não salvas ficam no slot em que foram feitas, como ao trocar pelas bolinhas do título.
+- Ocupa uma célula só, como o ícone de um app, e não empurra nada ao ser movido.
+- **Toque no gatinho:** a bandeja dos slots abre por cima da tela, saindo do lado do gatinho. Os ícones embaixo dela não se mexem.
+- **Direção:** a bandeja abre para longe da borda. Com o gatinho na coluna da direita, abre para a esquerda; na da esquerda, para a direita; no terço de baixo da tela, para cima; no terço de cima, para baixo.
+- **Nos cantos** (quando duas direções servem), aparecem duas setinhas ao lado do gatinho para você escolher. A escolha fica guardada: das próximas vezes a bandeja já abre direto. Para escolher de novo, segure o gatinho com a bandeja aberta.
+- **Na bandeja:** toque numa bolinha para trocar o slot (o lilás fica junto do gatinho; o anel marca o slot ativo). Toque no gatinho para abrir o app. A seta, ou um toque fora da bandeja, fecha. Ela também fecha sozinha depois de 4 segundos sem toques.
+- Segurar o gatinho do widget (fora da bandeja) é da tela inicial: serve para mover ou remover o widget.
 
 **Para adicionar:** toque e segure num espaço vazio da tela inicial, escolha **Widgets**, procure o **MadCatEQ** e arraste o **MadCatEQ Slots** (horizontal), o **MadCatEQ Slots (vertical)** ou o **MadCatEQ Slots (gatinho)** para a tela.
 
