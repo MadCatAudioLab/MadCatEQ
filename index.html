@@ -999,6 +999,10 @@ let tt;
 const toast=(s,w)=>{const t=$('toast');t.textContent=s;t.className='on'+(w?' w':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',w?4500:2500)};
 const log=(s,w)=>{console.log('[MadCat]',s);if(w)toast(s,1)};
 const setConn=on=>{$('cl').textContent=on?'Conectado':'Conectar'};
+// app Android: widget de slots na tela inicial (MCAndroid.slotState só existe no app; no PC nada muda)
+let wSlot=null;
+function tellWidget(){const A=window.MCAndroid;if(!A||!A.slotState)return;const m=D&&D.multi&&dev&&dac&&!D.noRead&&!ro?D.mode:-1;if(m!==wSlot){wSlot=m;try{A.slotState(m)}catch(e){}}}
+window.MCWidgetSlot=m=>{if(!(D&&D.multi&&dev&&dac&&!D.noRead&&!ro))return false;pickSlot(m);return true};
 const hasR=(d,id)=>d.collections.some(c=>c.outputReports.some(r=>r.reportId===id));
 const outIds=d=>{const o=new Set();d.collections.forEach(c=>c.outputReports.forEach(r=>o.add(r.reportId)));return[...o]};
 // salvar arquivo de texto: no app Android pela ponte (o WebView não baixa blobs); no navegador, download normal
@@ -1894,6 +1898,7 @@ function paintSave(){
  const on=!!(D&&D.multi&&dev&&dac&&!D.noRead);
  $('sv').hidden=on;$('svs').hidden=!on;$('sv').disabled=saving;
  $('svs').querySelectorAll('button').forEach(b=>{b.disabled=saving;if(b.dataset.m!=='all')b.classList.toggle('on',on&&+b.dataset.m===D.mode)});
+ tellWidget();
 }
 
 // =====================================================================
@@ -3225,7 +3230,7 @@ function init(){
  select(-1,false);
  ensurePEQ();
  if(!navigator.hid){log('WebHID indisponível: use Chrome ou Edge no computador, ou o app MadCatEQ para Android.',1);return}
- navigator.hid.addEventListener('disconnect',e=>{if(e.device===dev){discN++;dev=null;polling=false;setConn(false);render();paintTools();ensurePEQ();waitReconnect()}});
+ navigator.hid.addEventListener('disconnect',e=>{if(e.device===dev){discN++;dev=null;polling=false;setConn(false);render();paintTools();ensurePEQ();tellWidget();waitReconnect()}});
  navigator.hid.addEventListener('connect',()=>setTimeout(autoConnect,300));
  addEventListener('pagehide',()=>{try{dev&&dev.close()}catch(e){}});
 }

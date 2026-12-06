@@ -11,4 +11,8 @@
     <string name="choose_dac">Escolha a DAC</string>
     <string name="upd_downloading">Baixando a atualização…</string>
     <string name="upd_failed">Não foi possível baixar a atualização: %1$s</string>
+    <string name="widget_desc">Troca o slot da DAC de 4 slots (KZ AM02, QKZ TC Max e JCALLY JM12 com firmware MadCat)</string>
+    <string name="w_no_dac">Conecte a DAC</string>
+    <string name="w_stock">Esta DAC está com o firmware de fábrica: o widget só troca o slot com o firmware MadCat.</string>
+    <string name="w_fail">A DAC não respondeu: %1$s</string>
 </resources>

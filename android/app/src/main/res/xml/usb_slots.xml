@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DACs de 4 slots (KT, firmware MadCat): ao ligar, o Android oferece abrir o MadCatEQ ("Sempre" = permissão USB automática) -->
+<resources>
+    <usb-device vendor-id="12722" product-id="787" />   <!-- 31B2:0313 KZ AM02 / QKZ TC Max MadCat -->
+    <usb-device vendor-id="12722" product-id="8195" />  <!-- 31B2:2003 JCALLY JM12 MadCat -->
+</resources>

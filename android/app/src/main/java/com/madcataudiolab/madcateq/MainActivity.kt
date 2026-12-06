@@ -25,6 +25,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.lang.ref.WeakReference
 import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
@@ -137,9 +138,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         web.loadUrl("https://$HOST/app/index.html")
+        live = WeakReference(this)
     }
 
     override fun onDestroy() {
+        if (live?.get() === this) live = null
         hid.closeAll()
         web.destroy()
         super.onDestroy()
@@ -156,6 +159,15 @@ class MainActivity : AppCompatActivity() {
         val out = if (m != null) html.substring(0, m.range.last + 1) + tag + html.substring(m.range.last + 1) else tag + html
         return WebResourceResponse("text/html", "utf-8", ByteArrayInputStream(out.toByteArray(Charsets.UTF_8)))
     }
+
+    /** Widget: o index.html troca o slot se estiver com uma DAC de 4 slots aberta (true); senão (false) o widget troca direto. */
+    fun widgetSlot(m: Int, done: (Boolean) -> Unit) = runOnUiThread {
+        try { web.evaluateJavascript("(window.MCWidgetSlot?MCWidgetSlot($m):false)") { r -> done(r == "true") } }
+        catch (e: Exception) { done(false) }
+    }
+
+    /** Widget vai falar direto com a DAC: o app solta as interfaces HID dela (o index.html reconecta depois). */
+    fun releaseUsb() = hid.releaseSlotDacs()
 
     private fun toast(s: String) = runOnUiThread { Toast.makeText(this, s, Toast.LENGTH_LONG).show() }
 
@@ -197,6 +209,8 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun useBundledHtml() = runOnUiThread { customHtml.delete(); web.reload(); toast(getString(R.string.html_bundled)) }
         @JavascriptInterface fun isCustomHtml(): Boolean = customHtml.exists()
         @JavascriptInterface fun appVersion(): String = BuildConfig.VERSION_NAME
+        /** Slot ativo da DAC de 4 slots (0..3) ou -1, para o widget da tela inicial. */
+        @JavascriptInterface fun slotState(m: Int) = SlotWidget.setMode(applicationContext, m)
 
         /** Consulta o último release no GitHub e responde em window.MCUpdResult({ok, newer, latest, current, url}). */
         @JavascriptInterface fun checkUpdate() { thread {
@@ -258,6 +272,9 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val HOST = "appassets.androidplatform.net"
         const val LATEST = "https://github.com/MadCatAudioLab/MadCatEQ/releases/latest"
+
+        /** Activity viva (o widget pergunta ao index.html antes de falar direto com a DAC). */
+        @Volatile var live: WeakReference<MainActivity>? = null
 
         /** "1.0.11" > "1.0.10"? (compara número a número) */
         fun newer(a: String, b: String): Boolean {

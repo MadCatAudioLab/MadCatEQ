@@ -305,6 +305,14 @@ class UsbHid(private val ctx: Context, private val js: (String) -> Unit) {
         }.start()
     }
 
+    /** Solta as DACs de 4 slots (o widget vai usá-las direto); o index.html vê a desconexão e reconecta depois. */
+    fun releaseSlotDacs() {
+        val names = synchronized(lock) {
+            conns.values.filter { c -> KtSlots.PROFS.any { it.vid == c.dev.vendorId && it.pid == c.dev.productId } }.map { it.dev.deviceName }
+        }
+        names.forEach(::drop)
+    }
+
     fun closeAll() {
         try { ctx.unregisterReceiver(receiver) } catch (_: Exception) {}
         synchronized(lock) { conns.keys.toList() }.forEach(::drop)

@@ -10,7 +10,7 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 
 - Reconhece a DAC pelo VID/PID e usa os comandos próprios de cada uma.
 - Edição das bandas em tempo real no gráfico. Filtros PK, LS/HS e LP/HP nas DACs que os suportam.
-- Gravação permanente na DAC. Nas DACs com 4 slots, leitura e gravação por slot.
+- Gravação permanente na DAC. Nas DACs com 4 slots, leitura e gravação por slot, e troca de slot pelo [widget do app Android](#widget-de-slots).
 - Carregamento da FR do seu fone (.txt/.csv) e **Auto EQ** no próprio navegador, com o motor do squiglink.
 - Presets por marca e presets gerados por Auto EQ a partir de curvas-alvo.
 - Importação e exportação de PEQ em .txt (formato squiglink/Equalizer APO).
@@ -88,13 +88,40 @@ O Chrome do Android ainda não tem WebHID. O app MadCatEQ para Android é o mesm
 2. Toque em **Conectar**. O Android pergunta se o app pode acessar o dispositivo USB: toque em **OK**. Com mais de uma DAC ligada, o app mostra uma lista para escolher.
 3. Daí em diante é igual ao computador: presets, edição no gráfico ou na tabela e **Salvar** para gravar na DAC.
 
-- Quando a DAC reinicia depois de Salvar (ou é desligada e religada), o Android pede a permissão USB de novo: é só tocar em OK, e o app reconecta.
+- Quando a DAC reinicia depois de Salvar (ou é desligada e religada), o Android pede a permissão USB de novo: é só tocar em OK, e o app reconecta. Nas DACs de 4 slots, marcar **Sempre** no aviso do Android ao ligar a DAC deixa a permissão automática (veja [Widget de slots](#widget-de-slots)).
 - O som continua tocando normalmente. Enquanto o app estiver conectado, botões físicos de controle da DAC, se houver, podem não responder.
 - No gráfico, arraste um ponto para mudar frequência e ganho; a **pinça com dois dedos** muda o Q da banda selecionada. Toque longo num botão mostra a ajuda dele.
 - **Carregar FR**, **Importar** e as imagens abrem o seletor de arquivos do Android. **Exportar** e os downloads da engrenagem perguntam onde salvar.
 - Customs, FR e presets calculados ficam guardados no próprio app (o HTML do fone continua disponível na engrenagem, como cópia).
 - Na engrenagem, **Abrir HTML no app…** carrega outro `MadCatEQ.html` do celular (por exemplo, o HTML gerado para um fone no computador). **Usar o HTML do app** volta à versão embutida.
 - O app usa a internet só para verificar e baixar atualizações dele mesmo (releases deste repositório no GitHub). A DAC continua sendo controlada só pelo USB.
+
+### Widget de slots
+
+Widget para a tela inicial que troca o slot da DAC sem abrir o app. Ocupa 4×1: à esquerda o gatinho do MadCatEQ e, ao lado, quatro bolinhas com as cores dos slots (lilás, azul, verde e vermelho).
+
+**Funciona com as DACs de 4 slots com firmware MadCat:**
+
+| DAC | Chip | VID:PID |
+|---|---|---|
+| KZ AM02 MadCat | KT02F20B | 31B2:0313 |
+| QKZ TC Max MadCat | KT02F20B | 31B2:0313 |
+| JCALLY JM12 MadCat | KT02H20B | 31B2:2003 |
+
+Com as outras DACs, e com a KZ AM02 de firmware de fábrica, as bolinhas ficam apagadas.
+
+**Como funciona:**
+
+- **Tocar numa bolinha** troca o slot ativo da DAC, com o mesmo efeito do botão físico. A bolinha do slot ativo tem um anel em volta.
+- **Tocar no gatinho** abre o MadCatEQ, com ou sem DAC conectada.
+- O widget acompanha o slot ativo: quando o app está aberto, ele avisa o widget a cada troca, inclusive pelo botão físico da DAC. Com o app fechado, o widget lê o slot ao ligar a DAC e a cada toque.
+- Sem DAC ligada, as bolinhas ficam apagadas e o toque mostra "Conecte a DAC".
+- Antes de enviar o comando, o widget confere o firmware MadCat (como o app e o Seletor de Slots). Com o firmware de fábrica, não envia nada e avisa.
+- Com o app aberto e conectado, quem troca o slot é o próprio app, e a tela dele acompanha. Edições não salvas ficam no slot em que foram feitas, como ao trocar pelas bolinhas do título.
+
+**Para adicionar:** toque e segure num espaço vazio da tela inicial, escolha **Widgets**, procure o **MadCatEQ** e arraste o **MadCatEQ Slots** para a tela.
+
+**Permissão USB automática:** ao ligar uma dessas DACs, o Android pergunta se deve abrir o MadCatEQ quando ela for conectada. Marque **Sempre** e toque em **OK**: a permissão USB passa a ser dada sozinha, e o widget funciona direto ao ligar a DAC (nada se abre na tela). Sem isso, o primeiro toque numa bolinha pede a permissão, e depois de tocar em OK o slot é trocado.
 
 ### Verificação de atualizações
 
