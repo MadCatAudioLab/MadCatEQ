@@ -3026,7 +3026,7 @@ function updDlg(t,p,yes){$('updT').textContent=t;$('updP').innerHTML=p;$('updY')
 // resposta da ponte: {ok, newer, latest, current, url}
 window.MCUpdResult=r=>{
  const man=updManual;updManual=false;
- if(!r||!r.ok){if(man)updDlg('Não foi possível verificar','Sem conexão com o GitHub agora. Tente de novo mais tarde.');return}
+ if(!r||!r.ok){if(man)updDlg('Não foi possível verificar','Sem conexão com o GitHub agora. Tente de novo mais tarde.'+(r&&r.err?'<br><small>Detalhe: '+String(r.err).replace(/[<>&]/g,'')+'</small>':''));return}
  const c=updCfg();c.last=Date.now();lsSet(UPD_K,c);
  if(r.newer){updUrl=r.url;updDlg('Nova versão disponível','MadCatEQ '+r.latest+' (você tem a '+r.current+').<br>Customs, FR e presets continuam guardados.','Atualizar')}
  else if(man)updDlg('Tudo certo','Você já está na versão mais recente ('+r.current+').');

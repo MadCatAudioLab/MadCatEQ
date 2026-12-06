@@ -207,6 +207,8 @@ class MainActivity : AppCompatActivity() {
                     setRequestProperty("Accept", "application/vnd.github+json")
                     setRequestProperty("User-Agent", "MadCatEQ-Android")
                 }
+                val code = c.responseCode
+                if (code != 200) throw Exception("GitHub respondeu HTTP $code")
                 val j = JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
                 val latest = j.getString("tag_name").removePrefix("android-v")
                 var url = ""
@@ -217,7 +219,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 r.put("ok", url.isNotEmpty()).put("latest", latest).put("url", url)
                     .put("newer", newer(latest, BuildConfig.VERSION_NAME))
-            } catch (_: Exception) {}
+            } catch (e: Exception) { r.put("err", e.toString()) }
             web.post { web.evaluateJavascript("window.MCUpdResult&&MCUpdResult($r)", null) }
         } }
 
