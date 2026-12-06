@@ -67,5 +67,5 @@ jobs:
           V="1.0.${{ github.run_number }}"
           gh release create "android-v$V" MadCatEQ.apk \
             --title "MadCatEQ para Android $V" \
-            --notes "Ainda não testado em aparelho. APK gerado do index.html do commit ${GITHUB_SHA::7}. Instale por cima da versão anterior: Customs, FR e presets continuam. Instruções no README." \
+            --notes "APK gerado do index.html do commit ${GITHUB_SHA::7}. Instale por cima da versão anterior: Customs, FR e presets continuam. Instruções no README." \
             --latest

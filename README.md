@@ -69,7 +69,7 @@ Para editar o EQ, use o MadCatEQ no navegador. O atalho "Editar no app" do progr
 
 ## App para Android
 
-> **Ainda não testado em aparelho.** O app compila e a parte em JavaScript foi testada no Chrome com uma DAC simulada, mas ainda não foi usado com uma DAC de verdade num celular. Use com cuidado e comece com volume baixo.
+> **Testado e funcionando** com DAC de verdade num celular (Samsung Galaxy S24).
 
 O Chrome do Android ainda não tem WebHID. O app MadCatEQ para Android é o mesmo `index.html` do site, dentro do próprio app, com a comunicação USB feita pelo Android. Não precisa de root e não mexe na DAC além do que o MadCatEQ já faz no computador.
 
