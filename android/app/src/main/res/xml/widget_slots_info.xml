@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- widget de slots: 4×1, redimensionável na horizontal -->
+<!-- widget de slots horizontal: 4×1, redimensionável na horizontal -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="56dp"

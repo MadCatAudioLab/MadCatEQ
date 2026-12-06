@@ -16,15 +16,17 @@ import android.widget.Toast
 import java.util.concurrent.Executors
 
 /**
- * Widget de slots (tela inicial): gatinho à esquerda (abre o app) + 4 bolinhas nas cores dos slots (lilás, azul, verde,
+ * Widget de slots (tela inicial), em pílula como a barra do Google: gatinho à esquerda (abre o app) + 4 bolinhas nas cores dos slots (lilás, azul, verde,
  * vermelho). Tocar numa bolinha troca o slot da DAC de 4 slots com firmware MadCat; a do slot ativo tem um anel.
+ *
+ * Há também o vertical (SlotWidgetV, gatinho no topo), com o mesmo funcionamento.
  *
  * Quem faz a troca:
  *  - app aberto e conectado à DAC: o próprio index.html (MCWidgetSlot → pickSlot), para a tela acompanhar;
  *  - senão: KtSlots, direto pelo USB, e a interface HID é solta logo depois.
  * O app informa o slot ativo ao widget (MCAndroid.slotState) sempre que ele muda, inclusive pelo botão físico.
  */
-class SlotWidget : AppWidgetProvider() {
+open class SlotWidget : AppWidgetProvider() {
 
     override fun onUpdate(ctx: Context, awm: AppWidgetManager, ids: IntArray) = paint(ctx)
 
@@ -123,19 +125,27 @@ class SlotWidget : AppWidgetProvider() {
             paint(ctx)
         }
 
+        /** Os dois widgets: horizontal e vertical (gatinho no topo). */
+        private val KINDS = listOf(SlotWidget::class.java to R.layout.widget_slots, SlotWidgetV::class.java to R.layout.widget_slots_v)
+
         fun paint(ctx: Context) {
             val awm = AppWidgetManager.getInstance(ctx)
-            val ids = awm.getAppWidgetIds(ComponentName(ctx, SlotWidget::class.java))
-            if (ids.isEmpty()) return
             val m = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("mode", -1)
-            val v = RemoteViews(ctx.packageName, R.layout.widget_slots)
-            val open = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            v.setOnClickPendingIntent(R.id.cat, PendingIntent.getActivity(ctx, 1, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-            for (k in 0 until 4) {
-                v.setImageViewResource(DOT[k], if (m < 0) OFF[k] else if (k == m) ON[k] else PLAIN[k])
-                v.setOnClickPendingIntent(DOT[k], PendingIntent.getBroadcast(ctx, 10 + k, slotIntent(ctx, k), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            for ((cls, layout) in KINDS) {
+                val ids = awm.getAppWidgetIds(ComponentName(ctx, cls))
+                if (ids.isEmpty()) continue
+                val v = RemoteViews(ctx.packageName, layout)
+                val open = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                v.setOnClickPendingIntent(R.id.cat, PendingIntent.getActivity(ctx, 1, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                for (k in 0 until 4) {
+                    v.setImageViewResource(DOT[k], if (m < 0) OFF[k] else if (k == m) ON[k] else PLAIN[k])
+                    v.setOnClickPendingIntent(DOT[k], PendingIntent.getBroadcast(ctx, 10 + k, slotIntent(ctx, k), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                }
+                awm.updateAppWidget(ids, v)
             }
-            awm.updateAppWidget(ids, v)
         }
     }
 }
+
+/** Widget de slots vertical: gatinho no topo e as 4 bolinhas embaixo (toques tratados pelo SlotWidget). */
+class SlotWidgetV : SlotWidget()

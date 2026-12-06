@@ -98,7 +98,12 @@ O Chrome do Android ainda não tem WebHID. O app MadCatEQ para Android é o mesm
 
 ### Widget de slots
 
-Widget para a tela inicial que troca o slot da DAC sem abrir o app. Ocupa 4×1: à esquerda o gatinho do MadCatEQ e, ao lado, quatro bolinhas com as cores dos slots (lilás, azul, verde e vermelho).
+Widget para a tela inicial que troca o slot da DAC sem abrir o app. Tem o formato de pílula da barra do Google, com as pontas totalmente redondas, e vem em duas opções:
+
+- **MadCatEQ Slots** (horizontal, 4×1): o gatinho do MadCatEQ à esquerda e, ao lado, quatro bolinhas com as cores dos slots (lilás, azul, verde e vermelho).
+- **MadCatEQ Slots (vertical)** (1×4): o gatinho no topo e as quatro bolinhas embaixo dele.
+
+As duas funcionam do mesmo jeito e podem ficar na tela ao mesmo tempo.
 
 **Funciona com as DACs de 4 slots com firmware MadCat:**
 
@@ -119,7 +124,7 @@ Com as outras DACs, e com a KZ AM02 de firmware de fábrica, as bolinhas ficam a
 - Antes de enviar o comando, o widget confere o firmware MadCat (como o app e o Seletor de Slots). Com o firmware de fábrica, não envia nada e avisa.
 - Com o app aberto e conectado, quem troca o slot é o próprio app, e a tela dele acompanha. Edições não salvas ficam no slot em que foram feitas, como ao trocar pelas bolinhas do título.
 
-**Para adicionar:** toque e segure num espaço vazio da tela inicial, escolha **Widgets**, procure o **MadCatEQ** e arraste o **MadCatEQ Slots** para a tela.
+**Para adicionar:** toque e segure num espaço vazio da tela inicial, escolha **Widgets**, procure o **MadCatEQ** e arraste o **MadCatEQ Slots** (horizontal) ou o **MadCatEQ Slots (vertical)** para a tela.
 
 **Permissão USB automática:** ao ligar uma dessas DACs, o Android pergunta se deve abrir o MadCatEQ quando ela for conectada. Marque **Sempre** e toque em **OK**: a permissão USB passa a ser dada sozinha, e o widget funciona direto ao ligar a DAC (nada se abre na tela). Sem isso, o primeiro toque numa bolinha pede a permissão, e depois de tocar em OK o slot é trocado.
 
