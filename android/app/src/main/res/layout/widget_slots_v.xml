@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- widget de slots, vertical: pílula de 56 dp de largura centralizada na célula; gatinho no topo + 4 bolinhas -->
+<!-- widget de slots, vertical: pílula de 48 dp de largura centralizada na célula; gatinho no topo + 4 bolinhas -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <LinearLayout
         android:id="@+id/widget_root"
-        android:layout_width="56dp"
+        android:layout_width="48dp"
         android:layout_height="match_parent"
         android:layout_gravity="center_horizontal"
         android:background="@drawable/widget_bg"

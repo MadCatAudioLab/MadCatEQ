@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- widget de slots, horizontal: pílula de 56 dp (altura da barra do Google) centralizada na célula;
+<!-- widget de slots, horizontal: pílula de 48 dp (altura da barra do Google) centralizada na célula;
      gatinho (abre o app) + 4 bolinhas (trocam o slot) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -8,7 +8,7 @@
     <LinearLayout
         android:id="@+id/widget_root"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="48dp"
         android:layout_gravity="center_vertical"
         android:background="@drawable/widget_bg"
         android:gravity="center_vertical"

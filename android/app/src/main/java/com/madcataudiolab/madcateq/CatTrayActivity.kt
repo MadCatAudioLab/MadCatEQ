@@ -125,7 +125,7 @@ class CatTrayActivity : Activity() {
 
     private fun arrows(hor: Dir, ver: Dir) {
         val (x, y) = center()
-        val s = dp(56f); val gap = dp(10f)
+        val s = dp(THICK); val gap = dp(10f)
         addCat(x, y)
         for ((d, axis) in listOf(hor to "h", ver to "v")) {
             val b = ImageView(this).apply {
@@ -144,9 +144,16 @@ class CatTrayActivity : Activity() {
 
     // ---------------------------------------------------------------- bandeja
 
+    /**
+     * Pílula do tamanho da barra do Google: 48 dp de espessura e comprimento = largura da tela menos 24 dp de cada
+     * lado (a largura da barra do Google). Na horizontal ela ocupa exatamente o lugar da barra do Google na linha do
+     * gatinho; o gatinho fica sobre o do widget (o espaço até a ponta vira margem interna). As bolinhas dividem o
+     * resto por igual.
+     */
     private fun tray(d: Dir) {
         val (x, y) = center()
-        val thick = dp(56f)
+        val thick = dp(THICK)
+        val edge = dp(MARGIN)
         val vertical = d == Dir.UP || d == Dir.DOWN
         val box = LinearLayout(this).apply {
             orientation = if (vertical) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
@@ -172,16 +179,17 @@ class CatTrayActivity : Activity() {
         cells.add(catV)
         val toCat = d == Dir.UP || d == Dir.LEFT
         val order = if (toCat) cells else cells.reversed()
-        val lens = mapOf(0 to dp(40f), 5 to dp(1f))   // seta e filete; bolinhas 46 dp; gatinho 56 dp
-        var len = 0
         for (v in order) {
             val i = cells.indexOf(v)
-            val l = when (i) { 0 -> lens[0]!!; 5 -> lens[5]!!; 6 -> thick; else -> dp(46f) }
-            val lp = if (vertical) LinearLayout.LayoutParams(if (i == 5) dp(32f) else thick, l)
-            else LinearLayout.LayoutParams(l, if (i == 5) dp(32f) else thick)
-            if (i == 5) { if (vertical) { lp.topMargin = dp(4f); lp.bottomMargin = dp(4f) } else { lp.leftMargin = dp(4f); lp.rightMargin = dp(4f) } }
+            val lp = when (i) {
+                0 -> if (vertical) LinearLayout.LayoutParams(thick, dp(44f)) else LinearLayout.LayoutParams(dp(44f), thick)   // seta
+                5 -> (if (vertical) LinearLayout.LayoutParams(dp(28f), dp(1f)) else LinearLayout.LayoutParams(dp(1f), dp(28f))).apply {
+                    if (vertical) { topMargin = dp(4f); bottomMargin = dp(4f) } else { leftMargin = dp(4f); rightMargin = dp(4f) }
+                }
+                6 -> LinearLayout.LayoutParams(thick, thick)   // gatinho
+                else -> if (vertical) LinearLayout.LayoutParams(thick, 0, 1f) else LinearLayout.LayoutParams(0, thick, 1f)   // bolinhas
+            }
             box.addView(v, lp)
-            len += l + if (i == 5) dp(8f) else 0
         }
         catV.setImageResource(R.drawable.widget_cat)
         catV.scaleType = ImageView.ScaleType.CENTER
@@ -190,21 +198,29 @@ class CatTrayActivity : Activity() {
         catV.setOnLongClickListener { show(true); true }   // escolher a direção de novo (só faz diferença num canto)
         paintDots()
 
-        // posição: o gatinho da bandeja sobre o do widget; se faltar espaço, a pílula encosta na borda
-        val w = if (vertical) thick else len
-        val hh = if (vertical) len else thick
-        var left = when (d) { Dir.LEFT -> x + thick / 2 - w; Dir.RIGHT -> x - thick / 2; else -> x - thick / 2 }
-        var top = when (d) { Dir.UP -> y + thick / 2 - hh; Dir.DOWN -> y - thick / 2; else -> y - thick / 2 }
-        left = left.coerceIn(0, maxOf(0, root.width - w))
-        top = top.coerceIn(0, maxOf(0, root.height - hh))
-        val lp = FrameLayout.LayoutParams(w, hh)
-        lp.leftMargin = left; lp.topMargin = top
+        val len = maxOf(thick * 4, root.width - 2 * edge)   // comprimento da barra do Google
+        val lp: FrameLayout.LayoutParams
+        if (!vertical) {
+            // mesma faixa da barra do Google; o gatinho continua sobre o do widget
+            lp = FrameLayout.LayoutParams(len, thick)
+            lp.leftMargin = edge
+            lp.topMargin = (y - thick / 2).coerceIn(0, maxOf(0, root.height - thick))
+            if (d == Dir.RIGHT) box.setPadding(maxOf(0, x - thick / 2 - edge), 0, 0, 0)
+            else box.setPadding(0, 0, maxOf(0, edge + len - (x + thick / 2)), 0)
+        } else {
+            // mesmo comprimento, em pé, saindo do gatinho; se não couber, encolhe até a borda
+            val room = if (d == Dir.UP) y + thick / 2 - edge else root.height - edge - (y - thick / 2)
+            val hh = minOf(len, maxOf(thick * 4, room))
+            lp = FrameLayout.LayoutParams(thick, hh)
+            lp.leftMargin = (x - thick / 2).coerceIn(0, maxOf(0, root.width - thick))
+            lp.topMargin = (if (d == Dir.UP) y + thick / 2 - hh else y - thick / 2).coerceIn(0, maxOf(0, root.height - hh))
+        }
         root.addView(box, lp)
     }
 
     /** Gatinho solto (tela das setinhas), sobre o do widget. */
     private fun addCat(x: Int, y: Int) {
-        val s = dp(56f)
+        val s = dp(THICK)
         val v = ImageView(this).apply {
             background = pill(); setImageResource(R.drawable.widget_cat); scaleType = ImageView.ScaleType.CENTER
             contentDescription = "Abrir o MadCatEQ"; setOnClickListener { openApp() }
@@ -241,5 +257,8 @@ class CatTrayActivity : Activity() {
         const val KEY_AXIS = "catAxis_"
         /** Tempo sem toques até a bandeja fechar sozinha. */
         const val RECOLHER = 4000L
+        /** Espessura da barra do Google (e do círculo do widget) e margem dela até a borda da tela, em dp. */
+        const val THICK = 48f
+        const val MARGIN = 24f
     }
 }
