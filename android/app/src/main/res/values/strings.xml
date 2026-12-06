@@ -9,4 +9,6 @@
     <string name="html_bundled">Usando o HTML que veio com o app.</string>
     <string name="no_dac">Nenhuma DAC compatível ligada no USB.</string>
     <string name="choose_dac">Escolha a DAC</string>
+    <string name="upd_downloading">Baixando a atualização…</string>
+    <string name="upd_failed">Não foi possível baixar a atualização: %1$s</string>
 </resources>

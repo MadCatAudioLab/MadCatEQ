@@ -18,12 +18,17 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import org.json.JSONObject
+import kotlin.concurrent.thread
 
 /**
  * MadCatEQ para Android: o mesmo index.html do site, num WebView, com o navigator.hid (WebHID) feito pela ponte USB.
@@ -192,9 +197,76 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun useBundledHtml() = runOnUiThread { customHtml.delete(); web.reload(); toast(getString(R.string.html_bundled)) }
         @JavascriptInterface fun isCustomHtml(): Boolean = customHtml.exists()
         @JavascriptInterface fun appVersion(): String = BuildConfig.VERSION_NAME
+
+        /** Consulta o último release no GitHub e responde em window.MCUpdResult({ok, newer, latest, current, url}). */
+        @JavascriptInterface fun checkUpdate() { thread {
+            val r = JSONObject().put("ok", false).put("current", BuildConfig.VERSION_NAME)
+            try {
+                val c = (URL(RELEASES).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10000; readTimeout = 10000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("User-Agent", "MadCatEQ-Android")
+                }
+                val j = JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
+                val latest = j.getString("tag_name").removePrefix("android-v")
+                var url = ""
+                val a = j.optJSONArray("assets")
+                if (a != null) for (i in 0 until a.length()) {
+                    val o = a.getJSONObject(i)
+                    if (o.optString("name").endsWith(".apk")) { url = o.optString("browser_download_url"); break }
+                }
+                r.put("ok", url.isNotEmpty()).put("latest", latest).put("url", url)
+                    .put("newer", newer(latest, BuildConfig.VERSION_NAME))
+            } catch (_: Exception) {}
+            web.post { web.evaluateJavascript("window.MCUpdResult&&MCUpdResult($r)", null) }
+        } }
+
+        /** Baixa o APK do release e abre o instalador do Android (o usuário confirma em "Instalar"). */
+        @JavascriptInterface fun installUpdate(url: String) {
+            if (!url.startsWith("https://github.com/MadCatAudioLab/")) return
+            toast(getString(R.string.upd_downloading))
+            thread {
+                try {
+                    val dir = File(cacheDir, "update").apply { mkdirs() }
+                    val f = File(dir, "MadCatEQ.apk")
+                    var u = URL(url)
+                    var c: HttpURLConnection
+                    var hops = 0
+                    while (true) {   // GitHub redireciona para outro host
+                        c = (u.openConnection() as HttpURLConnection).apply {
+                            instanceFollowRedirects = false; connectTimeout = 15000; readTimeout = 30000
+                            setRequestProperty("User-Agent", "MadCatEQ-Android")
+                        }
+                        val code = c.responseCode
+                        if (code in 300..399 && hops++ < 5) { u = URL(u, c.getHeaderField("Location")); c.disconnect(); continue }
+                        if (code != 200) throw Exception("HTTP $code")
+                        break
+                    }
+                    c.inputStream.use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", f)
+                    val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runOnUiThread { startActivity(i) }
+                } catch (e: Exception) {
+                    toast(getString(R.string.upd_failed, e.message ?: ""))
+                }
+            }
+        }
     }
 
     companion object {
         const val HOST = "appassets.androidplatform.net"
+        const val RELEASES = "https://api.github.com/repos/MadCatAudioLab/MadCatEQ/releases/latest"
+
+        /** "1.0.11" > "1.0.10"? (compara número a número) */
+        fun newer(a: String, b: String): Boolean {
+            val x = a.split('.').map { it.toIntOrNull() ?: 0 }
+            val y = b.split('.').map { it.toIntOrNull() ?: 0 }
+            for (i in 0 until maxOf(x.size, y.size)) {
+                val d = x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }
+                if (d != 0) return d > 0
+            }
+            return false
+        }
     }
 }
