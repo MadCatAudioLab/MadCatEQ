@@ -101,8 +101,19 @@ html.apk #svs .all{width:40px;height:40px}
 html.apk #svs button:not(:disabled):hover{transform:none}
 html.apk #im,html.apk #ex{flex:none;width:40px;height:40px;padding:0;border-radius:50%;font-size:0;display:inline-flex;align-items:center;justify-content:center}
 html.apk #im::before,html.apk #ex::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
-html.apk #im{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v12M6 10l6 6 6-6M5 20h14'/%3E%3C/svg%3E")}
-html.apk #ex{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M6 10l6-6 6 6M5 20h14'/%3E%3C/svg%3E")}
+html.apk #im{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M6 10l6-6 6 6M5 20h14'/%3E%3C/svg%3E")}
+html.apk #ex{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v12M6 10l6 6 6-6M5 20h14'/%3E%3C/svg%3E")}
+/* app Android: nome embaixo de cada ícone. Exportar (seta para baixo, como o download do gráfico) antes de Importar
+   (seta para cima); nas DACs de 4 slots, uma chave sob as 5 bolinhas com "salvar" */
+html.apk .bar:has(#sv){padding-bottom:30px;column-gap:22px}
+html.apk #ex{order:1}html.apk #im{order:2}
+html.apk #im,html.apk #ex{position:relative;overflow:visible}
+html.apk #im::after,html.apk #ex::after{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);font-size:11px;line-height:14px;font-weight:600;color:var(--mut);white-space:nowrap;pointer-events:none}
+html.apk #im::after{content:"importar"}html.apk #ex::after{content:"exportar"}
+html.apk .bar:has(#svs:not([hidden])){display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;align-items:center;row-gap:4px;column-gap:0;padding-bottom:0}
+html.apk .bar:has(#svs:not([hidden]))::after{content:"salvar";grid-column:1/6;grid-row:2;justify-self:stretch;margin:0 calc(10% - 20px);padding-top:12px;text-align:center;font-size:11px;line-height:14px;font-weight:600;color:var(--mut);
+ background:linear-gradient(var(--mut),var(--mut)) left top/1.5px 8px no-repeat,linear-gradient(var(--mut),var(--mut)) right top/1.5px 8px no-repeat,linear-gradient(var(--mut),var(--mut)) left 6.5px/100% 1.5px no-repeat;opacity:.9}
+html.apk .bar:has(#svs:not([hidden])) #im::after,html.apk .bar:has(#svs:not([hidden])) #ex::after{top:calc(100% + 16px)}
 /* barra do gráfico: escala, normalização e suavização */
 .nvgr{width:28px;height:28px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;align-self:flex-end}.nvgr.on{background:var(--ac);border-color:var(--ac);color:var(--acf)}.nvgr.set{box-shadow:0 0 0 2px var(--ac)}
 #aqmT{display:flex;align-items:center;justify-content:space-between;gap:8px}
