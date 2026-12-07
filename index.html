@@ -73,10 +73,9 @@ html.apk .lay{flex-direction:column;align-items:stretch;gap:8px}
 html.apk #side,html.apk #main{display:contents}
 html.apk #imgw{order:0;align-self:center;width:min(160px,50%)}
 /* bandeja da imagem do fone: fechada ao abrir o app. Tocar em "Carregar FR" a abre com a opção de carregar a imagem
-   (e ela segue aberta sem imagem). Com imagem carregada, tocar no nome do fone abre e fecha */
+   até a FR ser carregada; sem imagem, ela some de vez. Com imagem carregada, tocar no nome do fone abre e fecha */
 html.apk #imgw{overflow:hidden;max-height:0;opacity:0;margin-top:-8px;pointer-events:none;transition:max-height .28s ease,opacity .2s ease,margin .28s ease}
-html.apk.frc:not(:has(#hpb)) #imgw,html.apk:has(#crow #frl[hidden]):not(:has(#hpb)) #imgw,
-html.apk.frc:has(#hpb):has(#crow #frl:not([hidden])) #imgw,html.apk.imgo:has(#hpb):has(#crow #frl[hidden]) #imgw{max-height:420px;opacity:1;margin-top:0;pointer-events:auto}
+html.apk.frc:has(#crow #frl:not([hidden])) #imgw,html.apk.imgo:has(#hpb):has(#crow #frl[hidden]) #imgw{max-height:420px;opacity:1;margin-top:0;pointer-events:auto}
 html.apk #crow{flex-wrap:nowrap;align-items:center;gap:12px}html.apk #con{flex:none}
 /* "Carregar FR" na linha do Conectar; depois de carregada, o nome do fone (com o fone de ouvido) toma o lugar dele */
 html.apk #crow #frl{order:1;flex:0 1 auto;width:auto;min-width:0;height:38px;min-height:38px;padding:0 18px;margin-left:auto;white-space:nowrap}
