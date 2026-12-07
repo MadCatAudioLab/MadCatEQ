@@ -101,6 +101,12 @@ html.apk .dots{gap:10px;margin-left:14px;vertical-align:1px}
 html.apk .dot{width:18px;height:18px}
 html.apk .dot.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px currentColor}
 html.apk .dmx{width:24px;height:24px;margin-left:6px;vertical-align:-4px}html.apk .dmx svg{width:13px;height:13px}
+/* app Android: bolinhas dos slots no centro da tela, na altura do tema e da engrenagem; a setinha logo abaixo, no meio
+   delas (entre o azul e o verde) */
+html.apk .top{position:relative}
+html.apk #dn .dots{position:absolute;left:50%;top:14px;transform:translate(-50%,-50%);margin:0;display:flex;align-items:center}
+html.apk #dn .dmx{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin:4px 0 0}
+html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 html.apk .bar:has(#sv){justify-content:space-between;align-items:center}
 html.apk #svs{display:contents}html.apk #svs .sep,html.apk #svs svg{display:none}
 html.apk #svs button{width:40px;height:40px}
