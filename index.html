@@ -72,11 +72,19 @@ tr.sel td{background:var(--gr)}
 html.apk .lay{flex-direction:column;align-items:stretch;gap:8px}
 html.apk #side,html.apk #main{display:contents}
 html.apk #imgw{order:0;align-self:center;width:min(160px,50%)}
-html.apk:has(#hp):not(.imgo) #imgw{display:none}   /* com o nome do fone ao lado do Conectar: a imagem só aparece tocando no nome */
-html.apk #crow{flex-wrap:nowrap;align-items:center}html.apk #con{flex:none}
-html.apk #hp{position:static;left:auto;top:auto;transform:none;order:0;flex:0 1 auto;min-width:0;margin-left:auto;width:auto;display:block}
-html.apk #hpn{max-width:100%;cursor:pointer}html.apk #hpb{display:none}
-html.apk #frl,html.apk #prog{order:1}
+/* bandeja da imagem do fone: retrátil só depois de carregar FR e imagem (tocar no nome abre e fecha);
+   sem imagem, o quadro "Carregar imagem do fone" fica sempre à vista */
+html.apk #imgw{overflow:hidden;max-height:420px;transition:max-height .28s ease,opacity .2s ease,margin .28s ease}
+html.apk:has(#crow #frl[hidden]):has(#hpb):not(.imgo) #imgw{max-height:0;opacity:0;margin-top:-8px;pointer-events:none}
+html.apk #crow{flex-wrap:nowrap;align-items:center;gap:12px}html.apk #con{flex:none}
+/* "Carregar FR" na linha do Conectar; depois de carregada, o nome do fone (com o fone de ouvido) toma o lugar dele */
+html.apk #crow #frl{order:1;flex:0 1 auto;width:auto;min-width:0;height:38px;min-height:38px;padding:0 18px;margin-left:auto;white-space:nowrap}
+html.apk #crow:has(#frl:not([hidden])) #hp{display:none}
+html.apk #hp{position:static;left:auto;top:auto;transform:none;order:1;flex:0 1 auto;min-width:0;margin-left:auto;width:auto;display:block}
+html.apk #hpn{max-width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px}
+html.apk #hpn svg{flex:none}html.apk #hpn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.apk #hpn.img{cursor:pointer}html.apk #hpb{display:none}
+html.apk #prog{order:1}
 html.apk .gw{order:2;flex-direction:column;gap:6px;margin-top:8px}
 html.apk table{order:3}html.apk:not(.ed) table{display:none}
 html.apk .bar:has(#sv){order:4}
@@ -2349,7 +2357,8 @@ function fitAll(){
  if(hp&&hn){
   const row=hp.parentNode;let m=row.clientWidth;
   if(getComputedStyle(hp).position==='absolute')m=2*(row.clientWidth/2-(con.offsetLeft+con.offsetWidth)-12);
-  hn.style.maxWidth=Math.max(80,m)+'px';fit(hn,9,0);
+  hn.style.maxWidth=Math.max(80,m)+'px';
+  const ic=hn.querySelector('svg');fit(hn,9,ic?ic.getBoundingClientRect().width+8:0);   // no app, desconta o ícone do fone
  }
 }
 
@@ -2590,9 +2599,13 @@ function setupHp(){
  if(!nm&&!CFG.img)return;
  const hp=document.createElement('div');hp.id='hp';
  const hn=document.createElement('div');hn.id='hpn';hn.textContent=nm||'Fone';if(CFG.img)hn.tabIndex=0;hp.appendChild(hn);
+ if(window.MCAndroid){   // app: o fone de ouvido do "Carregar FR" fica ao lado do nome
+  const ic=$('frl').querySelector('svg'),t=document.createElement('span');t.textContent=hn.textContent;hn.textContent='';
+  if(ic)hn.appendChild(ic.cloneNode(true));hn.appendChild(t);hn.classList.toggle('img',!!CFG.img);
+ }
  if(CFG.img){const b=document.createElement('div');b.id='hpb';b.setAttribute('aria-hidden','true');const im=document.createElement('img');im.alt='';im.src=CFG.img;b.appendChild(im);hp.appendChild(b)}
  $('crow').appendChild(hp);
- if(window.MCAndroid)hn.onclick=()=>document.documentElement.classList.toggle('imgo');   // app: o nome mostra/esconde a imagem do fone
+ if(window.MCAndroid&&CFG.img)hn.onclick=()=>{if($('frl').hidden)document.documentElement.classList.toggle('imgo')};   // app: com imagem carregada, o nome abre/fecha a bandeja da imagem
 }
 // =====================================================================
 // FR do fone e Auto EQ (motor do squiglink) dos presets Device e Game EQ
@@ -3217,6 +3230,7 @@ function init(){
  GENERIC=!CFG.fr;
  if(!FR){const g=lsGet('mcFRgen');if(g&&Array.isArray(g.v)){if(!fone())CFG.name=String(g.name||'Fone');FR=fromCfg(g,fone());FRRIG=rigNorm(g.rig)}}
  {const im=lsGet(imgKey());if(typeof im==='string')CFG.img=im}
+ if(window.MCAndroid){const b=$('frl'),t=[...b.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent='Carregar FR';$('crow').appendChild(b)}   // app: "Carregar FR" na linha do Conectar
  setupHp();buildFix();loadCus();rebuild();loadPEQ();setupSide();
  $('frl').onclick=()=>$('frf').click();
  $('frf').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)loadFR(f)};
