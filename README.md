@@ -77,7 +77,7 @@ O Chrome do Android ainda não tem WebHID. O app MadCatEQ para Android é o mesm
 
 ### Instalar
 
-1. No celular, abra o link do APK: [MadCatEQ.apk](https://github.com/MadCatAudioLab/MadCatEQ/releases/latest/download/MadCatEQ.apk) (sempre a última versão). Todas as versões ficam em [Releases](https://github.com/MadCatAudioLab/MadCatEQ/releases).
+1. No celular, abra o link do APK: [MadCatEQ.apk](https://github.com/MadCatAudioLab/MadCatEQ/releases/latest/download/MadCatEQ.apk) (sempre a última versão). Em [Releases](https://github.com/MadCatAudioLab/MadCatEQ/releases) fica só a versão mais recente.
 2. Quando o download terminar, toque no arquivo. O Android avisa que o navegador (ou o gerenciador de arquivos) não tem permissão para instalar apps: toque em **Configurações**, ative **Permitir desta fonte** e volte.
 3. Toque em **Instalar**. Se o Play Protect perguntar, escolha **Instalar mesmo assim**: o app não vem da Play Store, por isso o aviso.
 4. O MadCatEQ aparece na lista de apps com o ícone do gato.
