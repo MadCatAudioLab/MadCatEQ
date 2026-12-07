@@ -28,6 +28,8 @@ import android.widget.LinearLayout
  * setinhas de novo (aqui o toque longo é do app, não da tela inicial).
  *
  * Toque no gatinho: abre o app. Bolinha: troca o slot (SlotWidget). Seta ou toque fora: fecha.
+ * Sem DAC de 4 slots com firmware MadCat (nenhuma ligada, firmware de fábrica ou DAC sem slots), a bandeja não abre:
+ * o toque no widget abre o app direto (SlotWidget.trayOk).
  * Fecha sozinha depois de RECOLHER ms sem toques.
  */
 class CatTrayActivity : Activity() {
@@ -66,7 +68,17 @@ class CatTrayActivity : Activity() {
     private fun start(i: Intent) {
         wid = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         cat = i.sourceBounds
-        root.post { show(false) }
+        // DAC que não troca slot (ou nenhuma DAC de 4 slots ligada): sem bandeja, o gatinho abre o app
+        root.visibility = View.INVISIBLE
+        Thread {
+            val ok = SlotWidget.trayOk(this)
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                if (!ok) { openApp(); return@runOnUiThread }
+                root.visibility = View.VISIBLE
+                root.post { show(false) }
+            }
+        }.start()
     }
 
     override fun onResume() { super.onResume(); sp.registerOnSharedPreferenceChangeListener(spl); poke() }

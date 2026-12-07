@@ -73,7 +73,7 @@ open class SlotWidget : AppWidgetProvider() {
             }
             setMode(ctx, KtSlots.run(um, d, p, m))
         } catch (e: KtSlots.NotMadCat) {
-            setMode(ctx, -1); toast(ctx, ctx.getString(R.string.w_stock))
+            setMode(ctx, NO_SLOTS); toast(ctx, ctx.getString(R.string.w_stock))
         } catch (e: Exception) {
             toast(ctx, ctx.getString(R.string.w_fail, e.message ?: ""))
         } finally { pr.finish() }
@@ -92,6 +92,8 @@ open class SlotWidget : AppWidgetProvider() {
                 if (f == null) { setMode(app, -1); return@execute }
                 if (!um.hasPermission(f.first)) return@execute
                 setMode(app, KtSlots.run(um, f.first, f.second, null))
+            } catch (e: KtSlots.NotMadCat) {
+                setMode(app, NO_SLOTS)
             } catch (e: Exception) {
                 setMode(app, -1)
             } finally { pr.finish() }
@@ -104,6 +106,8 @@ open class SlotWidget : AppWidgetProvider() {
         const val EXTRA_M = "m"
         const val EXTRA_WAIT = "wait"
         internal const val PREFS = "slotWidget"
+        /** Valor de "mode": DAC ligada que não troca slot (firmware de fábrica ou DAC sem slots). -1 = sem DAC/não lido. */
+        const val NO_SLOTS = -2
 
         internal val io = Executors.newSingleThreadExecutor()   // um comando USB por vez
         internal val main = Handler(Looper.getMainLooper())
@@ -112,18 +116,37 @@ open class SlotWidget : AppWidgetProvider() {
         internal val ON = intArrayOf(R.drawable.wdot_a_on, R.drawable.wdot_b_on, R.drawable.wdot_c_on, R.drawable.wdot_d_on)
         internal val OFF = intArrayOf(R.drawable.wdot_a_off, R.drawable.wdot_b_off, R.drawable.wdot_c_off, R.drawable.wdot_d_off)
 
-        private fun um(ctx: Context) = ctx.getSystemService(Context.USB_SERVICE) as UsbManager
+        internal fun um(ctx: Context) = ctx.getSystemService(Context.USB_SERVICE) as UsbManager
 
         private fun toast(ctx: Context, s: String) = main.post { Toast.makeText(ctx.applicationContext, s, Toast.LENGTH_LONG).show() }
 
         internal fun slotIntent(ctx: Context, m: Int) =
             Intent(ctx, SlotWidget::class.java).setAction(ACT_SLOT).putExtra(EXTRA_M, m)
 
-        /** Slot ativo (0..3) ou -1 (sem DAC de 4 slots com firmware MadCat). */
+        /** Slot ativo (0..3), -1 (sem DAC de 4 slots / ainda não lida) ou NO_SLOTS (a DAC ligada não troca slot). */
         fun setMode(ctx: Context, m: Int) {
             val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             if (sp.getInt("mode", -1) != m || !sp.contains("mode")) sp.edit().putInt("mode", m).apply()
             paint(ctx)
+        }
+
+        /**
+         * O gatinho 1×1 deve abrir a bandeja? true = DAC de 4 slots com firmware MadCat (ou ainda não dá para saber
+         * sem pedir permissão USB: a bandeja abre e o toque na bolinha pede); false = nenhuma DAC de 4 slots ligada ou
+         * a DAC ligada não troca slot (firmware de fábrica, DAC sem slots). Roda fora da thread principal.
+         */
+        fun trayOk(ctx: Context): Boolean {
+            val app = ctx.applicationContext
+            val m = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("mode", -1)
+            val f = KtSlots.find(um(app)) ?: return false
+            if (m in 0..3) return true
+            if (m == NO_SLOTS) return false
+            if (MainActivity.live?.get() != null || !um(app).hasPermission(f.first)) return true
+            return try {
+                io.submit<Int> { KtSlots.run(um(app), f.first, f.second, null) }.get().also { setMode(app, it) }; true
+            } catch (e: Exception) {
+                if (e.cause is KtSlots.NotMadCat) { setMode(app, NO_SLOTS); false } else true
+            }
         }
 
         /** Os dois widgets: horizontal e vertical (gatinho no topo). */

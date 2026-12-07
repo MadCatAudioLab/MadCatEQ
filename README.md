@@ -110,6 +110,7 @@ As bolinhas funcionam do mesmo jeito nas três, e elas podem ficar na tela ao me
 
 - Ocupa uma célula só, como o ícone de um app, e não empurra nada ao ser movido.
 - **Toque no gatinho:** a bandeja dos slots abre por cima da tela, saindo do lado do gatinho. Os ícones embaixo dela não se mexem.
+- **Sem DAC de 4 slots com firmware MadCat** (nenhuma ligada, firmware de fábrica ou uma DAC sem slots), a bandeja não abre: o toque no gatinho abre o app.
 - **Direção:** a bandeja abre para longe da borda. Com o gatinho na coluna da direita, abre para a esquerda; na da esquerda, para a direita; no terço de baixo da tela, para cima; no terço de cima, para baixo.
 - **Nos cantos** (quando duas direções servem), aparecem duas setinhas ao lado do gatinho para você escolher. A escolha fica guardada: das próximas vezes a bandeja já abre direto. Para escolher de novo, segure o gatinho com a bandeja aberta.
 - **Na bandeja:** toque numa bolinha para trocar o slot (o lilás fica junto do gatinho; o anel marca o slot ativo). Toque no gatinho para abrir o app. A seta, ou um toque fora da bandeja, fecha. Ela também fecha sozinha depois de 4 segundos sem toques.

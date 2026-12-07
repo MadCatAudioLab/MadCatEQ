@@ -103,10 +103,10 @@ html.apk #im,html.apk #ex{flex:none;width:40px;height:40px;padding:0;border-radi
 html.apk #im::before,html.apk #ex::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 html.apk #im{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M6 10l6-6 6 6M5 20h14'/%3E%3C/svg%3E")}
 html.apk #ex{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v12M6 10l6 6 6-6M5 20h14'/%3E%3C/svg%3E")}
-/* app Android: nome embaixo de cada ícone. Exportar (seta para baixo, como o download do gráfico) antes de Importar
-   (seta para cima); nas DACs de 4 slots, uma chave sob as 5 bolinhas com "salvar" */
+/* app Android: nome embaixo de cada ícone. Importar (seta para cima) e depois Exportar (seta para baixo, como o download
+   do gráfico); nas DACs de 4 slots, uma chave sob as 5 bolinhas com "salvar" */
 html.apk .bar:has(#sv){padding-bottom:30px;column-gap:22px}
-html.apk #ex{order:1}html.apk #im{order:2}
+html.apk #im{order:1}html.apk #ex{order:2}
 html.apk #im,html.apk #ex{position:relative;overflow:visible}
 html.apk #im::after,html.apk #ex::after{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);font-size:11px;line-height:14px;font-weight:600;color:var(--mut);white-space:nowrap;pointer-events:none}
 html.apk #im::after{content:"importar"}html.apk #ex::after{content:"exportar"}
@@ -1016,7 +1016,7 @@ const log=(s,w)=>{console.log('[MadCat]',s);if(w)toast(s,1)};
 const setConn=on=>{$('cl').textContent=on?'Conectado':'Conectar'};
 // app Android: widget de slots na tela inicial (MCAndroid.slotState só existe no app; no PC nada muda)
 let wSlot=null;
-function tellWidget(){const A=window.MCAndroid;if(!A||!A.slotState)return;const m=D&&D.multi&&dev&&dac&&!D.noRead&&!ro?D.mode:-1;if(m!==wSlot){wSlot=m;try{A.slotState(m)}catch(e){}}}
+function tellWidget(){const A=window.MCAndroid;if(!A||!A.slotState)return;const m=D&&D.multi&&dev&&dac&&!D.noRead&&!ro?D.mode:(D&&dev&&dac&&!D.multi?-2:-1);   /* -2: DAC conectada que não troca slot (o gatinho do widget não abre a bandeja) */if(m!==wSlot){wSlot=m;try{A.slotState(m)}catch(e){}}}
 window.MCWidgetSlot=m=>{if(!(D&&D.multi&&dev&&dac&&!D.noRead&&!ro))return false;pickSlot(m);return true};
 const hasR=(d,id)=>d.collections.some(c=>c.outputReports.some(r=>r.reportId===id));
 const outIds=d=>{const o=new Set();d.collections.forEach(c=>c.outputReports.forEach(r=>o.add(r.reportId)));return[...o]};
