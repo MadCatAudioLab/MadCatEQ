@@ -69,3 +69,22 @@ jobs:
             --title "MadCatEQ para Android $V" \
             --notes "APK gerado do index.html do commit ${GITHUB_SHA::7}. Instale por cima da versão anterior: Customs, FR e presets continuam. Instruções no README." \
             --latest
+
+      # Em Releases fica só a versão recém-publicada: apaga as releases android-v* anteriores e todas as tags
+      # android-v* que não sejam a dela (inclusive tags que sobraram de releases apagadas à mão).
+      - name: Apagar versões anteriores
+        if: github.ref == 'refs/heads/main' && env.MC_SIGNED == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          ATUAL="android-v1.0.${{ github.run_number }}"
+          gh api "repos/$REPO/releases?per_page=100" --paginate \
+            --jq '.[] | select(.tag_name | startswith("android-v")) | .tag_name' |
+          while read -r TAG; do
+            [ "$TAG" = "$ATUAL" ] || gh release delete "$TAG" --yes --cleanup-tag -R "$REPO" || true
+          done
+          gh api "repos/$REPO/git/matching-refs/tags/android-v" --jq '.[].ref' |
+          while read -r REF; do
+            [ "$REF" = "refs/tags/$ATUAL" ] || gh api -X DELETE "repos/$REPO/git/$REF" || true
+          done
