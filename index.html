@@ -72,10 +72,10 @@ tr.sel td{background:var(--gr)}
 html.apk .lay{flex-direction:column;align-items:stretch;gap:8px}
 html.apk #side,html.apk #main{display:contents}
 html.apk #imgw{order:0;align-self:center;width:min(160px,50%)}
-/* bandeja da imagem do fone: fechada ao abrir o app. Tocar em "Carregar FR" a abre com a opção de carregar a imagem
-   até a FR ser carregada; sem imagem, ela some de vez. Com imagem carregada, tocar no nome do fone abre e fecha */
+/* bandeja da imagem do fone: nunca aparece vazia. Depois de carregar a FR o app pergunta "Carregar imagem do fone?";
+   com imagem carregada, tocar no nome do fone abre e fecha a bandeja */
 html.apk #imgw{overflow:hidden;max-height:0;opacity:0;margin-top:-8px;pointer-events:none;transition:max-height .28s ease,opacity .2s ease,margin .28s ease}
-html.apk.frc:has(#crow #frl:not([hidden])) #imgw,html.apk.imgo:has(#hpb):has(#crow #frl[hidden]) #imgw{max-height:420px;opacity:1;margin-top:0;pointer-events:auto}
+html.apk.imgo:has(#hpb):has(#crow #frl[hidden]) #imgw{max-height:420px;opacity:1;margin-top:0;pointer-events:auto}
 html.apk #crow{flex-wrap:nowrap;align-items:center;gap:12px}html.apk #con{flex:none}
 /* "Carregar FR" na linha do Conectar; depois de carregada, o nome do fone (com o fone de ouvido) toma o lugar dele */
 html.apk #crow #frl{order:1;flex:0 1 auto;width:auto;min-width:0;height:38px;min-height:38px;padding:0 18px;margin-left:auto;white-space:nowrap}
@@ -183,10 +183,10 @@ html.apk .bar:has(#svs:not([hidden])) #im::after,html.apk .bar:has(#svs:not([hid
 #gm #gmUpS button{flex:1 1 0;border:0;border-radius:0;text-align:center;padding:7px 6px;font-size:13.5px}
 #gm #gmUpS button.on{background:var(--ac);color:var(--acf)}
 #gmUpI{font-size:12px}
-#upd{position:fixed;inset:0;z-index:57;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
-#updB{width:min(340px,100%);border:1px solid var(--bd);border-radius:14px;padding:18px;background:var(--bg);color:var(--fg);box-shadow:0 10px 30px #0006}
-#updB h2{font-size:17px;margin:0 0 8px}#updB p{margin:0;font-size:14px;line-height:1.45;color:var(--mut)}
-#updB .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}#updB .bt button{padding:8px 16px;border-radius:18px;font-weight:600}
+#upd,#imq{position:fixed;inset:0;z-index:57;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
+#updB,#imqB{width:min(340px,100%);border:1px solid var(--bd);border-radius:14px;padding:18px;background:var(--bg);color:var(--fg);box-shadow:0 10px 30px #0006}
+#updB h2,#imqB h2{font-size:17px;margin:0 0 8px}#updB p{margin:0;font-size:14px;line-height:1.45;color:var(--mut)}
+#updB .bt,#imqB .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}#updB .bt button,#imqB .bt button{padding:8px 16px;border-radius:18px;font-weight:600}
 /* Auto EQ (painel no modelo do squiglink) */
 #aq{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 #aq.on{background:var(--ac);border-color:var(--ac);color:var(--acf)}
@@ -338,6 +338,7 @@ html.apk .bar:has(#svs:not([hidden])) #im::after,html.apk .bar:has(#svs:not([hid
  <p class="nt">Bandas: com DAC conectada, já vem com o máximo dela; sem DAC, 5, ou até 20 com o cadeado aberto. Se a DAC tiver menos, valem as dela. Q máximo: o menor entre o daqui e o da DAC. As DACs aceitam até ±10 dB por banda; um ganho além disso é limitado no envio.</p>
  <div class="bt"><button id="aqmD" class="l">Padrão</button><button id="aqmC">Cancelar</button><button class="p" id="aqmOk">OK</button></div>
 </div></div>
+<div id="imq" hidden><div id="imqB" role="dialog" aria-modal="true" aria-labelledby="imqT"><h2 id="imqT">Carregar imagem do fone?</h2><div class="bt"><button id="imqN">Não</button><button class="p" id="imqY">Sim</button></div></div></div>
 <div id="upd" hidden><div id="updB" role="dialog" aria-modal="true" aria-labelledby="updT"><h2 id="updT"></h2><p id="updP"></p><div class="bt"><button id="updN">Agora não</button><button class="p" id="updY">Atualizar</button></div></div></div>
 <div id="busy" hidden>Gerando Auto EQ…</div>
 <div id="toast"></div>
@@ -2918,6 +2919,7 @@ async function loadFR(files){
   draw();paintGear();
   toast('FR carregada: '+FR.name+(files.length>1?' (média de '+files.length+' arquivos)':'')+'. Calculando os presets ('+nbUse()+' bandas, '+AQC.f[0]+'–'+AQC.f[1]+' Hz, '+AQC.g[0]+' a '+AQC.g[1]+' dB, Q '+AQC.q[0]+' a '+AQC.q[1]+')…');
   ensurePEQ(window.MCAndroid?null:downloadHtml);   // no app Android tudo já fica guardado no app: o HTML do fone fica só na engrenagem
+  if(window.MCAndroid&&!CFG.img)$('imq').hidden=false;   // app: pergunta pela imagem do fone (Não = a bandeja não aparece)
  }catch(x){toast(x.message,1)}
 }
 
@@ -3215,6 +3217,8 @@ async function setImg(file){   // arquivo novo (File) ou reajuste da imagem atua
 function setupImg(){
  const b=$('imgb');
  b.onclick=()=>$('imgf').click();
+ $('imqN').onclick=()=>{$('imq').hidden=true};
+ $('imqY').onclick=()=>{$('imq').hidden=true;$('imgf').click()};
  $('imgf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)setImg(f)};
  $('imge').onclick=()=>{if(CFG.img)setImg(CFG.img)};
  $('imgx').onclick=()=>{CFG.img='';try{localStorage.setItem(imgKey(),JSON.stringify(''))}catch(e){}paintImg();setupHp();fitAll()};
@@ -3233,7 +3237,7 @@ function init(){
  {const im=lsGet(imgKey());if(typeof im==='string')CFG.img=im}
  if(window.MCAndroid){const b=$('frl'),t=[...b.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent='Carregar FR';$('crow').appendChild(b)}   // app: "Carregar FR" na linha do Conectar
  setupHp();buildFix();loadCus();rebuild();loadPEQ();setupSide();
- $('frl').onclick=()=>{if(window.MCAndroid)document.documentElement.classList.add('frc');$('frf').click()};   // app: abre também a bandeja da imagem
+ $('frl').onclick=()=>$('frf').click();
  $('frf').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)loadFR(f)};
  $('cx').onclick=downloadResCsv;
  $('ed').onclick=()=>{if(view==='dac'?!dac:!slots[sel])return;edit=!edit;paintTools()};
