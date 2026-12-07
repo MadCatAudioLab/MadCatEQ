@@ -72,10 +72,11 @@ tr.sel td{background:var(--gr)}
 html.apk .lay{flex-direction:column;align-items:stretch;gap:8px}
 html.apk #side,html.apk #main{display:contents}
 html.apk #imgw{order:0;align-self:center;width:min(160px,50%)}
-/* bandeja da imagem do fone: retrátil só depois de carregar FR e imagem (tocar no nome abre e fecha);
-   sem imagem, o quadro "Carregar imagem do fone" fica sempre à vista */
-html.apk #imgw{overflow:hidden;max-height:420px;transition:max-height .28s ease,opacity .2s ease,margin .28s ease}
-html.apk:has(#crow #frl[hidden]):has(#hpb):not(.imgo) #imgw{max-height:0;opacity:0;margin-top:-8px;pointer-events:none}
+/* bandeja da imagem do fone: fechada ao abrir o app. Tocar em "Carregar FR" a abre com a opção de carregar a imagem
+   (e ela segue aberta sem imagem). Com imagem carregada, tocar no nome do fone abre e fecha */
+html.apk #imgw{overflow:hidden;max-height:0;opacity:0;margin-top:-8px;pointer-events:none;transition:max-height .28s ease,opacity .2s ease,margin .28s ease}
+html.apk.frc:not(:has(#hpb)) #imgw,html.apk:has(#crow #frl[hidden]):not(:has(#hpb)) #imgw,
+html.apk.frc:has(#hpb):has(#crow #frl:not([hidden])) #imgw,html.apk.imgo:has(#hpb):has(#crow #frl[hidden]) #imgw{max-height:420px;opacity:1;margin-top:0;pointer-events:auto}
 html.apk #crow{flex-wrap:nowrap;align-items:center;gap:12px}html.apk #con{flex:none}
 /* "Carregar FR" na linha do Conectar; depois de carregada, o nome do fone (com o fone de ouvido) toma o lugar dele */
 html.apk #crow #frl{order:1;flex:0 1 auto;width:auto;min-width:0;height:38px;min-height:38px;padding:0 18px;margin-left:auto;white-space:nowrap}
@@ -3207,6 +3208,7 @@ async function setImg(file){   // arquivo novo (File) ou reajuste da imagem atua
   const r=await imgCrop(a);if(!r)return;
   CFG.img=imgRender(a,r);
   try{localStorage.setItem(imgKey(),JSON.stringify(CFG.img))}catch(e){}
+  if(window.MCAndroid)document.documentElement.classList.add('imgo');   // app: a bandeja continua aberta mostrando a imagem
   paintImg();setupHp();fitAll();
   toast(FR&&!job?'Imagem carregada. Para levá-la ao HTML do fone: engrenagem → Baixar HTML do fone.':'Imagem carregada.');
  }catch(x){if(isFile)URL.revokeObjectURL(u);toast(x.message,1)}
@@ -3232,7 +3234,7 @@ function init(){
  {const im=lsGet(imgKey());if(typeof im==='string')CFG.img=im}
  if(window.MCAndroid){const b=$('frl'),t=[...b.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent='Carregar FR';$('crow').appendChild(b)}   // app: "Carregar FR" na linha do Conectar
  setupHp();buildFix();loadCus();rebuild();loadPEQ();setupSide();
- $('frl').onclick=()=>$('frf').click();
+ $('frl').onclick=()=>{if(window.MCAndroid)document.documentElement.classList.add('frc');$('frf').click()};   // app: abre também a bandeja da imagem
  $('frf').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)loadFR(f)};
  $('cx').onclick=downloadResCsv;
  $('ed').onclick=()=>{if(view==='dac'?!dac:!slots[sel])return;edit=!edit;paintTools()};
