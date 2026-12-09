@@ -43,12 +43,15 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 | NiceHCK Tears | CB1200au (Walkplay) | 3302:129E |
 | TRN Black Pearl | Walkplay | 3302:43E8 |
 | Moondrop Position | Walkplay | 35D8:0123 |
+| JCALLY JM98 Max ⁵ | Walkplay (3 slots) | 0666:0881 |
 
 ² Preamp de −12 a 0 dB (ganho digital da própria DAC), gravado pelo Salvar junto com as bandas; filtros até ±10 dB.
 
 ³ Edita e grava as bandas; o ganho da DAC não é alterado.
 
 ⁴ **Ainda não testada com o firmware de fábrica.** Comportamento esperado: o app trata a DAC como um slot só, o vermelho. Ao conectar, se ela estiver em outro slot, o app a leva ao vermelho com os valores que ele já tem (o mesmo acontece se o botão trocar de slot com o app aberto). Edição em tempo real, ganho de −12 a 0 dB, filtros PK/LS/HS/LP/HP e Salvar gravam sempre no vermelho; os outros 3 slots ficam como estão. Sem troca de slot pelo app, sem escolha do slot de início e sem restaurar fábrica (essas funções exigem o firmware MadCat).
+
+⁵ **Ainda não testada com o app.** A DAC tem 3 slots no botão de EQ (amarelo, ciano e rosa). O app acompanha o botão: lê, edita e salva o slot em uso (10 bandas PK). Clicar numa bolinha edita outro slot e o som passa a ser o dele, mas o LED continua onde o botão está; o próximo toque no botão volta ao slot dele. Como o Salvar grava todos os slots de uma vez, os outros dois voltam antes ao que está gravado (o círculo colorido do Salvar grava os 3 como estão). Se algum slot estiver vazio, o app pergunta e o preenche com Flat. Sem preamp e sem filtros LS/HS/LP/HP por enquanto. O app não troca o slot do botão nem escolhe o slot de início.
 
 ## MadCatEQ Seletor de Slots (Windows)
 

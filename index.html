@@ -203,7 +203,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 .sw:disabled{opacity:.4;cursor:not-allowed}
 #busy{position:fixed;inset:0;z-index:50;background:#0009;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:16px}
 </style></head><body>
-<div id="sm" hidden role="menu"><span class="m">Ligar a DAC no slot</span><div id="smB"></div><button id="smFr" class="dz" role="menuitem" data-tip="Volta os 4 slots (bandas e preamp) aos presets de fábrica gravados no firmware e grava na DAC.&#10;A DAC reinicia no slot A (lilás) e o app reconecta sozinho.">Restaurar fábrica (4 slots)</button></div>
+<div id="sm" hidden role="menu"><span class="m" id="smT">Ligar a DAC no slot</span><div id="smB"></div><button id="smFr" class="dz" role="menuitem" data-tip="Volta os 4 slots (bandas e preamp) aos presets de fábrica gravados no firmware e grava na DAC.&#10;A DAC reinicia no slot A (lilás) e o app reconecta sozinho.">Restaurar fábrica (4 slots)</button></div>
 <div class="top"><h1>MadCatEQ<span class="m" id="dn"></span></h1><div class="tr"><div id="th"><button id="thl" data-k="light" data-tip="Modo claro." aria-label="Modo claro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.930 4.930l1.410 1.410M17.660 17.660l1.410 1.410M2 12h2M20 12h2M4.930 19.070l1.410-1.410M17.660 6.340l1.410-1.410"/></svg></button><button id="thd" data-k="dark" data-tip="Modo escuro." aria-label="Modo escuro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div><button id="gear" data-tip="Configurações." aria-label="Configurações" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
  <div id="gm" hidden>
   <span class="m" id="gmf"></span>
@@ -220,7 +220,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 </div></div>
 
 <div class="r" id="crow">
- <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, QKZ TC Max, JCALLY JM12, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears e Moondrop Position.&#10;KZ AM02 de fábrica: edita e grava só o slot vermelho.&#10;Nas DACs de 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
+ <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, JCALLY JM98 Max, QKZ TC Max, JCALLY JM12, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears e Moondrop Position.&#10;KZ AM02 de fábrica: edita e grava só o slot vermelho.&#10;Nas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
 </div>
 
 <div class="lay">
@@ -980,6 +980,7 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 //   KZ AM02 MadCat (F20B)      31B2:0313  4 slots, firmware MadCat (V01.03, git 78fed0b): lê e salva só o slot ativo; a QKZ TC Max MadCat usa o
 //                                         mesmo firmware (só muda o nome USB). KZ AM02 de fábrica ("Acoustics C04"): um slot só, o vermelho
 //   JCALLY JM12 MadCat (H20B)  31B2:2003  4 slots, patch JM12 MadCat v2: lê e salva só o slot ativo
+//   JCALLY JM98 Max (Walkplay) 0666:0881  3 slots do botão de EQ (amarelo, ciano, rosa), 10 bandas PK; protocolo Walkplay (report 0x4B) com o slot no byte [3]
 // Nenhum driver envia 0x43. Cada driver só escreve nos registradores/comandos do arquivo original dele.
 // Tipos LS/HS/LP/HP: cada driver traduz o tipo para o código do firmware dele (KT: campo tipo do registrador B; Walkplay: byte [33] pelo TYPEMAP).
 const $=id=>document.getElementById(id);
@@ -1007,8 +1008,8 @@ const log=(s,w)=>{console.log('[MadCat]',s);if(w)toast(s,1)};
 const setConn=on=>{$('cl').textContent=on?'Conectado':'Conectar'};
 // app Android: widget de slots na tela inicial (MCAndroid.slotState só existe no app; no PC nada muda)
 let wSlot=null;
-function tellWidget(){const A=window.MCAndroid;if(!A||!A.slotState)return;const m=D&&D.multi&&dev&&dac&&!D.noRead&&!ro?D.mode:(D&&dev&&dac&&!D.multi?-2:-1);   /* -2: DAC conectada que não troca slot (o gatinho do widget não abre a bandeja) */if(m!==wSlot){wSlot=m;try{A.slotState(m)}catch(e){}}}
-window.MCWidgetSlot=m=>{if(!(D&&D.multi&&dev&&dac&&!D.noRead&&!ro))return false;pickSlot(m);return true};
+function tellWidget(){const A=window.MCAndroid;if(!A||!A.slotState)return;const m=D&&D.multi&&!D.NOBOOT&&dev&&dac&&!D.noRead&&!ro?D.mode:(D&&dev&&dac&&(!D.multi||D.NOBOOT)?-2:-1);   /* -2: DAC conectada que não troca slot (o gatinho do widget não abre a bandeja) */if(m!==wSlot){wSlot=m;try{A.slotState(m)}catch(e){}}}
+window.MCWidgetSlot=m=>{if(!(D&&D.multi&&!D.NOBOOT&&dev&&dac&&!D.noRead&&!ro))return false;pickSlot(m);return true};
 const hasR=(d,id)=>d.collections.some(c=>c.outputReports.some(r=>r.reportId===id));
 const outIds=d=>{const o=new Set();d.collections.forEach(c=>c.outputReports.forEach(r=>o.add(r.reportId)));return[...o]};
 // salvar arquivo de texto: no app Android pela ponte (o WebView não baixa blobs); no navegador, download normal
@@ -1309,6 +1310,7 @@ const JA11=Object.assign({},ktBase,{
 // O app lê e grava sempre o modo em que a DAC está (botão físico). O comando 0x53 grava os 4 slots e o modo:
 // antes de gravar, os outros slots voltam ao que está na flash (desfaz edições soltas neles), como no app original.
 const SLOT_INFO=[{k:'A',n:'lilás',c:'#9466d4'},{k:'B',n:'azul',c:'#2f6fdb'},{k:'C',n:'verde',c:'#2e9d5b'},{k:'D',n:'vermelho',c:'#d6403a'}];
+const SI=()=>(D&&D.SLOTS)||SLOT_INFO;   // slots do driver (JM98 Max: 3; KT MadCat: 4)
 const MAG_MCQ=0x3151434D,MAG_REG=0x3A474552;   // "MCQ1", "REG:"
 const multiBase=Object.assign({},ktBase,{
  multi:true,RG:0x66,rmwGain:true,TYPES:['PK','LS','HS','LP','HP'],   // firmware MadCat (sem o patch a DAC fica só leitura)
@@ -1833,7 +1835,149 @@ const POSITION=mkWP({
    '00 00 00 40 98 36 8E 96 41 06 2A 2D 68 C9 71 69 BF F9 D5 D2 A0 0F C0 00 00 00 02 00 00']
 },'mcPOSITION');
 
-const DRV=[TCMAX,JM12S,JA11,PJ3,CB1200,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZC04,JM12];
+// ---------- JCALLY JM98 Max (Walkplay, VID:PID 0666:0881, nome USB "JM98MAX", firmware "V0.1") ----------
+// Fonte: relatório de implementação de 09/12 (testes na DAC). Report 0x4B, mesmo registro de banda da Black Pearl, mas:
+//  - o byte [3] do registro é o SLOT (0–2 = amarelo, ciano, rosa, os do botão físico de EQ); o byte [34] é o preamp do slot (fica em 0); [35] = TagId (ecoado);
+//  - gravar uma banda já muda o som (sem 01 0A); gravar QUALQUER slot muda o som, mesmo que o botão esteja em outro;
+//  - 01 01 00 grava todos os slots de uma vez na flash (sem reiniciar);
+//  - o app NÃO consegue trocar o slot ativo: ele só lê o slot do botão (80 00 08 AC 64 10 00 → payload[8] = 1..3) e acompanha o botão;
+//  - clicar numa bolinha = ler as 10 bandas do slot e regravá-las nele (a DAC passa a tocar essa curva; o LED não muda);
+//  - nunca enviar: 01 00, 01 FF, 01 05, 01 17, 01 0A, 01 03 (só 01 09 18 e 01 01 00 passam pela trava); 80 00 só no endereço 0x1064AC;
+//  - leitura "sem resposta" ocasional: repetida até 3 vezes (sem risco). Só PK (type 2) até os outros códigos serem testados.
+const JM98_SLOTS=[{k:'1',n:'amarelo',c:'#e0b400'},{k:'2',n:'ciano',c:'#1fb5c9'},{k:'3',n:'rosa',c:'#ec5fa6'}];
+const JM98=mkWP({
+  id:'jm98',name:'JCALLY JM98 Max',vid:0x0666,pid:0x0881,
+  NB:10,NEU:[31,62,125,250,500,1000,2000,4000,8000,16000],LIVE_MS:150,RECALC:true,VIEW_FS:48000,   // o firmware calcula o próprio filtro (Q28) e ignora os coeficientes enviados
+  multi:true,NOBOOT:true,SLOTS:JM98_SLOTS,FW_OK:'V0.1',RD_X:[0x00],GAPW:30,
+  mode:0,btn:0,snap:null,hear:false,tagB:0,preB:0,snapBad:false,
+  // trava de escrita: só banda (01 09 18, slots 0–2) e gravar na flash (01 01 00)
+  wsend(bytes){
+   if(ro)return Promise.resolve();
+   const ok=bytes[0]===0x01&&((bytes[1]===0x09&&bytes[2]===0x18&&bytes.length===36&&bytes[3]<3&&bytes[4]<10)||(bytes[1]===0x01&&bytes.length===3&&bytes[2]===0));
+   if(!ok)return Promise.reject(new Error('comando '+hx(bytes[0],2)+' '+hx(bytes[1],2)+' bloqueado'));
+   const p=this.chain.then(()=>this.send(bytes)).then(()=>sleep(this.GAPW));
+   this.chain=p.catch(()=>{});return p;
+  },
+  invalidate(){this.sent=null},
+  // leitura com até 3 tentativas ("sem resposta" ocasional é normal nesta DAC)
+  async rdR(cmd,args,ms=800,tries=3){let e;for(let t=0;t<tries;t++){try{return await this.rd(cmd,args,ms)}catch(x){e=x;await sleep(25)}}throw e},
+  // slot do botão: 80 00 08 AC 64 10 00 → payload[8] = 1..3 (0 = EQ desligado)
+  async rdMode(){const d=await this.rdR(0x00,[0x08,0xAC,0x64,0x10,0x00]);const m=d[8];return m>=1&&m<=3?m-1:null},
+  isEmpty(r){return r.b.fc===0xFFFF||r.b.type===0xFF},
+  async readSlot(sl){
+   const out=[];
+   for(let i=0;i<10;i++){const d=await this.rdR(0x09,[0,sl,i,0]);const b=this.parseB(d);if(!b)throw new Error('registro inválido (slot '+sl+', banda '+i+')');out.push({raw:Array.from(d.slice(7,36)),b})}
+   for(const r of out)r.empty=this.isEmpty(r);
+   return out;
+  },
+  slotEmpty:r=>r.some(x=>x.empty),
+  sameSlot(a,b){return a.every((r,i)=>(r.empty&&b[i].empty)||(!r.empty&&!b[i].empty&&r.raw.length===b[i].raw.length&&r.raw.every((v,k)=>v===b[i].raw[k])))},
+  // registro de banda pronto para a DAC (slot no [3], preamp 0 no [34], TagId ecoado no [35])
+  encSlot(b,i,sl,cf){const e=this.enc(b,i,this.tagB,cf);e.d[3]=sl;e.d[34]=this.preB;return e},
+  wantOf(bs,sl){const pl=this.plan(bs);return bs.map((b,i)=>this.encSlot(b,i,sl,pl.C[i]))},
+  recOf(d){return{raw:d.slice(7,36),empty:false}},
+  async putRaw(sl,rec){for(let i=0;i<10;i++)await this.wsend([0x01,0x09,0x18,sl,i,0x00,0x00,...rec[i].raw])},
+  async putBands(sl,bs){const w=this.wantOf(bs,sl);for(let i=0;i<10;i++)await this.wsend(w[i].d);return w.map(x=>this.recOf(x.d))},
+  async open(){
+   this.snap=null;this.snapBad=false;this.sent=null;this.hear=false;this.tagB=0;this.preB=0;
+   let fw=null;
+   for(let t=0;t<3&&fw===null;t++){try{const d=await this.rd(0x0C,[],900);let s='';for(let i=3;i<d.length&&d[i];i++)s+=String.fromCharCode(d[i]);fw=s}catch(x){}}
+   this.fw=fw;this.TYPES=['PK'];
+   if(fw===null){ro=true;log('A DAC não respondeu à leitura de firmware (0x0C). Modo só leitura: nada será escrito.',1)}
+   else if(fw!==this.FW_OK){ro=true;log('Firmware '+fw+' ainda não analisado (só o '+this.FW_OK+'). Modo só leitura: nada será escrito.',1)}
+   else console.log('[MadCat] firmware JM98 Max: '+fw);
+   try{const m=await this.rdMode();this.btn=m===null?0:m}catch(x){this.btn=0;log('Não consegui ler o slot do botão; assumindo o amarelo.',1)}
+   this.mode=this.btn;
+   // fotografia dos slots do botão (0–2) = o que está na flash: o Salvar devolve os outros slots a ela
+   const sn=[null,null,null];
+   try{for(let t=0;t<3;t++)sn[t]=await this.readSlot(t);this.snap=sn}catch(x){this.snapBad=true;log('Não consegui ler os slots 0–2 ao conectar ('+x.message+'): o Salvar fica indisponível; reconecte.',1)}
+   if(this.snap)for(const r of this.snap.flat()){if(!r.empty){this.tagB=r.raw[28];break}}
+  },
+  async read(){
+   const sl=this.mode,I=JM98_SLOTS[sl],rec=await this.readSlot(sl),emp=this.slotEmpty(rec);
+   if(!this.hear&&!emp)for(const r of rec)if(!r.b.t){toast('Atenção: o slot tem filtros de um tipo que este app não usa nele; foram tratados como PK.',1);break}
+   const bands=emp?flat():rec.map(r=>({type:'PK',fc:r.b.fc,gain:+r.b.g.toFixed(2),q:+r.b.q.toFixed(3)}));
+   let msg;
+   // "ouvir": regrava a receita lida no próprio slot, e a DAC passa a tocar a curva dele (o LED continua no slot do botão)
+   if(this.hear&&!ro){
+    this.hear=false;this.sent=null;
+    if(emp)await this.putBands(sl,flat());else await this.putRaw(sl,rec);
+    msg='Slot '+I.k+' ('+I.n+') '+(emp?'vazio: tocando Flat.':'lido e tocando agora.')+(sl!==this.btn?' O botão físico está no '+JM98_SLOTS[this.btn].n+': no próximo toque a DAC volta ao slot dele.':'');
+   }else msg='Slot '+I.k+' ('+I.n+') '+(emp?'vazio (sem EQ): partindo de Flat.':'lido da DAC.')+' Nada foi escrito.';
+   if(this.fw!==null&&this.fw!==this.FW_OK)msg+=' Firmware '+this.fw+' ainda não analisado.';
+   return{bands,pre:0,known:!emp,slot:sl,msg,warn:false};
+  },
+  // clique numa bolinha: o slot em edição passa a ser o clicado (o app não troca o slot do botão)
+  async setMode(m){this.mode=m;this.hear=true},
+  // acompanha o botão físico: o slot em edição segue o do botão
+  async poll(){const b=await this.rdMode();if(b===null||b===this.btn)return false;this.btn=b;this.mode=b;this.hear=false;this.sent=null;return true},
+  // grava as 10 bandas (sempre as 10, de 0 a 9) no slot em edição, só se algo mudou
+  async core(bs){
+   const sl=this.mode,w=this.wantOf(bs,sl),k=w.map(x=>x.d.join(','));
+   if(!this.sent||this.sent.s!==sl)this.sent={s:sl,a:new Array(10).fill(null)};
+   if(k.every((x,i)=>x===this.sent.a[i]))return w;
+   for(let i=0;i<10;i++){await this.wsend(w[i].d);this.sent.a[i]=k[i]}
+   return w;
+  },
+  async sync(bs,pre){await this.core(bs)},
+  // slots vazios entre os do botão (o slot em edição conta como preenchido); pergunta e preenche com Flat
+  async fillEmpty(sl){
+   const em=[0,1,2].filter(t=>t!==sl&&this.snap[t]&&this.slotEmpty(this.snap[t]));
+   if(!em.length)return;
+   const nm=em.map(t=>JM98_SLOTS[t].n).join(' e ');
+   if(!confirm('O slot '+nm+' está vazio (sem EQ).\n\nPreencher com Flat e salvar? Sem isso, o botão da DAC cairia em um slot sem EQ.'))throw new Error('Salvar cancelado.');
+   for(const t of em)this.snap[t]=await this.putBands(t,flat());
+  },
+  async flashNow(){await sleep(300);await this.wsend([0x01,0x01,0x00]);await sleep(300)},
+  // confere o slot gravado relendo as 10 bandas (freq, Q e ganho) antes de mandar para a flash
+  async verify(sl,bs){
+   const r=await this.readSlot(sl);
+   for(let i=0;i<10;i++){const b=bs[i],x=r[i].b;if(Math.abs(Math.round(b.fc)-x.fc)>1||Math.abs(b.q-x.q)>0.011||Math.abs(b.gain-x.g)>0.011)throw new Error('a DAC não ficou com a banda '+(i+1)+' do slot '+JM98_SLOTS[sl].n+'; nada foi gravado');if(r[i].empty)throw new Error('slot sem EQ depois da gravação; nada foi gravado')}
+  },
+  // Salvar no slot em edição. O 01 01 00 grava todos os slots: os outros voltam antes ao que está na flash
+  async save(bs,pre){
+   if(!this.snap||this.snapBad)throw new Error('os slots não foram lidos ao conectar; nada foi gravado. Reconecte a DAC.');
+   const sl=this.mode;
+   await this.fillEmpty(sl);
+   for(const o of [0,1,2].filter(t=>t!==sl)){
+    const ram=await this.readSlot(o);
+    if(this.sameSlot(ram,this.snap[o]))continue;
+    if(this.slotEmpty(this.snap[o]))await this.putBands(o,flat());else await this.putRaw(o,this.snap[o]);
+   }
+   this.sent=null;
+   const w=await this.core(bs);   // o slot em edição por último: é o que fica tocando
+   await this.verify(sl,sendList(bs));
+   await this.flashNow();
+   this.snap[sl]=w.map(x=>this.recOf(x.d));
+   return{msg:'Gravado no slot '+JM98_SLOTS[sl].k+' ('+JM98_SLOTS[sl].n+')'};
+  },
+  // Salvar todos: grava os 3 slots como estão na RAM (inclui edições soltas)
+  async saveAll(bs,pre){
+   if(!this.snap||this.snapBad)throw new Error('os slots não foram lidos ao conectar; nada foi gravado. Reconecte a DAC.');
+   const sl=this.mode;
+   await this.fillEmpty(sl);
+   this.sent=null;
+   const w=await this.core(bs);
+   await this.verify(sl,sendList(bs));
+   const ram=[];for(let t=0;t<3;t++)ram.push(t===sl?w.map(x=>this.recOf(x.d)):await this.readSlot(t));
+   if(ram.every((r,t)=>this.sameSlot(r,this.snap[t])))return{same:true};
+   await this.flashNow();
+   this.snap=ram;
+   return{};
+  },
+  // fábrica da JCALLY: slot 0 plano, slot 1 PK 100 Hz +5 dB Q0,7, slot 2 PK 6 kHz +5 dB Q1 (o resto neutro)
+  async factory(){
+   if(ro||this.snapBad)throw new Error('modo só leitura');
+   const F=[[],[{i:1,fc:100,g:5,q:0.7}],[{i:6,fc:6000,g:5,q:1}]].map(L=>{const a=flat();for(const x of L)a[x.i]={type:'PK',fc:x.fc,gain:x.g,q:x.q};return a});
+   const order=[0,1,2].filter(t=>t!==this.btn).concat([this.btn]);   // o slot do botão por último: é o que toca
+   const sn=[null,null,null];
+   for(const t of order)sn[t]=await this.putBands(t,F[t]);
+   await this.flashNow();
+   this.snap=sn;this.mode=this.btn;this.hear=false;this.sent=null;
+  }
+},'mcJM98');
+
+const DRV=[TCMAX,JM12S,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZC04,JM12];
 // mesmo VID:PID em mais de um driver (Bunny e 12 a.m. MadCat): vale o driver cujo PN casa com o nome do produto USB; senão, o que não tem PN
 // restaurar fábrica só se o nome USB da DAC aberta casa com o da tabela FACT do driver (FPN)
 const factOk=()=>!!(dev&&D&&D.factory&&(!D.FPN||D.FPN.test(dev.productName||'')));
@@ -1899,8 +2043,8 @@ function applyDriver(){
 // DACs de 4 slots: quatro bolinhas com as cores dos slots (a do slot ativo acesa) e o nome do app na cor do slot ativo
 function paintHead(){
  const h1=document.querySelector('h1'),on=D&&D.multi&&dac&&!D.noRead;
- h1.style.color=on?SLOT_INFO[D.mode].c:'';
- $('dn').innerHTML=on?'<span class="dots">'+SLOT_INFO.map((s,m)=>'<button class="dot'+(m===D.mode?' on':'')+'" data-m="'+m+'" style="background:'+s.c+';color:'+s.c+'" aria-label="Slot '+s.k+'"'+(ro?' disabled':'')+'></button>').join('')+'<button class="dmx" id="dmx" aria-label="Opções dos slots" aria-haspopup="menu" aria-expanded="false" data-tip="Opções dos slots (ex.: restaurar fábrica)."'+(ro||saving?' disabled':'')+'><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>':'';
+ h1.style.color=on?SI()[D.mode].c:'';
+ $('dn').innerHTML=on?'<span class="dots">'+SI().map((s,m)=>'<button class="dot'+(m===D.mode?' on':'')+'" data-m="'+m+'" style="background:'+s.c+';color:'+s.c+'" aria-label="Slot '+s.k+'"'+(ro?' disabled':'')+'></button>').join('')+'<button class="dmx" id="dmx" aria-label="Opções dos slots" aria-haspopup="menu" aria-expanded="false" data-tip="Opções dos slots (ex.: restaurar fábrica)."'+(ro||saving?' disabled':'')+'><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>':'';
  $('dn').querySelectorAll('.dot').forEach(b=>b.onclick=()=>pickSlot(+b.dataset.m));
  const mx=$('dmx');if(mx)mx.onclick=e=>{e.stopPropagation();$('sm').hidden?openSlotMenu():closeSlotMenu()};
  if(!on)closeSlotMenu();
@@ -1914,7 +2058,9 @@ function paintSave(){
  if(SV_TIP===null)SV_TIP=sv.dataset.tip;
  sa.hidden=!on;sv.parentNode.classList.toggle('all',on);
  sv.disabled=saving;sa.disabled=saving;
- sv.dataset.tip=on?'Salvar no slot ativo ('+SLOT_INFO[D.mode].k+', '+SLOT_INFO[D.mode].n+').\nGera um Custom (ou atualiza o Custom selecionado) e grava a tela nesse slot.\nOs outros slots ficam como estão gravados.\nO círculo de 4 cores, à direita, salva os 4 slots.':SV_TIP;
+ const nS=SI().length;
+ sv.dataset.tip=on?'Salvar no slot '+(D.NOBOOT?'em edição':'ativo')+' ('+SI()[D.mode].k+', '+SI()[D.mode].n+').\nGera um Custom (ou atualiza o Custom selecionado) e grava a tela nesse slot.\nOs outros slots ficam como estão gravados.\nO círculo de '+nS+' cores, à direita, salva os '+nS+' slots.':SV_TIP;
+ sa.style.background=on&&D.SLOTS?'conic-gradient(from 270deg,'+SI().map((x,i)=>i<nS-1?x.c+' 0 '+((i+1)*100/nS)+'%':x.c+' 0').join(',')+')':'';
  tellWidget();
 }
 
@@ -1966,7 +2112,7 @@ async function pushLive(){
 let warnX=false,warnT=false,discN=0;
 // troca de slot pelo app (clique na bolinha): termina o que estava pendente no slot atual, troca e lê o novo
 async function pickSlot(m){
- if(!D||!D.multi||!dev||ro||saving||!dac||m===D.mode)return;
+ if(!D||!D.multi||!dev||ro||saving||!dac||m===D.mode||!(m>=0&&m<SI().length))return;
  const pend=!!liveT;clearTimeout(liveT);liveT=0;
  while(busy||polling)await sleep(10);
  polling=true;
@@ -1980,16 +2126,18 @@ async function pickSlot(m){
 // setinha ao lado das bolinhas: menu dos slots (por ora só Restaurar fábrica)
 function closeSlotMenu(){const m=$('sm');if(!m||m.hidden)return;m.hidden=true;const b=$('dmx');if(b){b.classList.remove('on');b.setAttribute('aria-expanded','false')}}
 // slot em que a DAC liga: ao abrir a DAC ela está no slot de início; atualizado quando o app grava (a gravação guarda o modo)
-const bootOf=()=>{try{const v=localStorage.getItem('mcBoot:'+D.id);return v!==null&&/^[0-3]$/.test(v)?+v:null}catch(e){return null}};
-function bootKnown(m){if(!D||!D.multi||!(m>=0&&m<4))return;try{localStorage.setItem('mcBoot:'+D.id,String(m))}catch(e){}}
+const bootOf=()=>{if(D&&D.NOBOOT)return D.mode;try{const v=localStorage.getItem('mcBoot:'+D.id);return v!==null&&/^[0-3]$/.test(v)?+v:null}catch(e){return null}};
+function bootKnown(m){if(!D||!D.multi||D.NOBOOT||!(m>=0&&m<4))return;try{localStorage.setItem('mcBoot:'+D.id,String(m))}catch(e){}}
 function paintBoot(){
  const bs=bootOf(),dis=ro||saving||!dev;
- $('smB').innerHTML=SLOT_INFO.map((s,m)=>'<button data-m="'+m+'" class="'+(m===bs?'on':'')+'" style="--c:'+s.c+'" role="menuitemradio" aria-checked="'+(m===bs)+'" title="Ligar a DAC sempre no slot '+s.k+' ('+s.n+')'+(m===bs?' — atual':'')+'" aria-label="Ligar a DAC no slot '+s.k+'"'+(dis?' disabled':'')+'><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M18.36 6.64a9 9 0 1 1-12.72 0"/></svg></button>').join('');
+ $('smB').innerHTML=SI().map((s,m)=>'<button data-m="'+m+'" class="'+(m===bs?'on':'')+'" style="--c:'+s.c+'" role="menuitemradio" aria-checked="'+(m===bs)+'" title="Ligar a DAC sempre no slot '+s.k+' ('+s.n+')'+(m===bs?' — atual':'')+'" aria-label="Ligar a DAC no slot '+s.k+'"'+(dis?' disabled':'')+'><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M18.36 6.64a9 9 0 1 1-12.72 0"/></svg></button>').join('');
  $('smB').querySelectorAll('button').forEach(b=>b.onclick=()=>{closeSlotMenu();setBootSlot(+b.dataset.m)});
 }
 function openSlotMenu(){
  const b=$('dmx');if(!b||!D||!D.multi)return;
- paintBoot();
+ const nb=!!D.NOBOOT;$('smT').hidden=nb;$('smB').hidden=nb;   // DAC com botão físico: não há slot de início para escolher
+ $('smFr').textContent='Restaurar fábrica ('+SI().length+' slots)';
+ if(!nb)paintBoot();
  $('smFr').disabled=ro||saving||!dev;
  const m=$('sm');m.hidden=false;b.classList.add('on');b.setAttribute('aria-expanded','true');
  const r=b.getBoundingClientRect(),w=m.offsetWidth;
@@ -2008,26 +2156,28 @@ async function multiOp(start,fn,done){
   while(busy||polling)await sleep(20);
   busy=true;let r;
   try{toast(start);r=await fn()||{}}finally{busy=false}
-  if(r.same)return toast(r.same===true?'Nada mudou: os 4 slots já estão gravados assim.':r.same);
+  if(r.same)return toast(r.same===true?'Nada mudou: os '+SI().length+' slots já estão gravados assim.':r.same);
   if(r.boot!==undefined)bootKnown(r.boot);
   expectAfter=null;select(-1,false);
+  if(!D.reboot){try{await readDac()}catch(x){}}   // sem reinício: relê já
   toast(done);
   const d0=dev,n0=discN;
-  setTimeout(()=>{if(dev===d0&&dev&&!opening&&discN===n0){toast('Relendo a DAC…');readDac().catch(()=>{})}},4000);
+  if(D.reboot)setTimeout(()=>{if(dev===d0&&dev&&!opening&&discN===n0){toast('Relendo a DAC…');readDac().catch(()=>{})}},4000);
  }catch(x){D.invalidate();log('Erro: '+x.message,1)}
  finally{saving=false;$('sv').disabled=false;paintHead()}
 }
 const multiOk=()=>{if(!D||!D.multi||!dev||saving)return false;if(ro){toast('Modo só leitura: nada foi gravado na DAC.',1);return false}return true};
 function factoryReset(){
  if(!multiOk())return;
- if(!confirm('Restaurar fábrica da '+D.name+'?\n\nOs 4 slots (bandas e preamp) voltam aos presets de fábrica do firmware e isso é gravado na DAC. Alterações não salvas nos slots se perdem; os Customs do app não são afetados.\n\nA DAC reinicia no slot A (lilás).'))return;
- multiOp('Restaurando os valores de fábrica…',async()=>{await D.factory();return{boot:0}},'Valores de fábrica restaurados e gravados. A DAC reinicia no slot A e reconecta sozinha.');
+ const nS=SI().length;
+ if(!confirm('Restaurar fábrica da '+D.name+'?\n\nOs '+nS+' slots ('+(D.NOBOOT?'bandas':'bandas e preamp')+') voltam aos presets de fábrica'+(D.NOBOOT?' da DAC':' do firmware')+' e isso é gravado na DAC. Alterações não salvas nos slots se perdem; os Customs do app não são afetados.'+(D.reboot?'\n\nA DAC reinicia no slot A (lilás).':'')))return;
+ multiOp('Restaurando os valores de fábrica…',async()=>{await D.factory();return{boot:0}},D.reboot?'Valores de fábrica restaurados e gravados. A DAC reinicia no slot A e reconecta sozinha.':'Valores de fábrica restaurados e gravados.');
 }
 function saveAllSlots(){
  if(!multiOk())return;
- const s=SLOT_INFO[D.mode];
- if(!confirm('Salvar todos?\n\nGrava na DAC os 4 slots exatamente como estão agora, inclusive o que foi editado em cada slot e ainda não foi salvo. O slot '+s.k+' ('+s.n+') fica igual à tela.\n\nA DAC reinicia no slot '+s.k+' e passa a ligar nele.'))return;
- multiOp('Gravando os 4 slots…',async()=>{const r=await D.saveAll(sendList(cur),preamp);if(!r.same)r.boot=D.mode;return r},'Os 4 slots foram gravados. A DAC reinicia no slot '+s.k+' e reconecta sozinha.');
+ const s=SI()[D.mode],nS=SI().length;
+ if(!confirm('Salvar todos?\n\nGrava na DAC os '+nS+' slots exatamente como estão agora, inclusive o que foi editado em cada slot e ainda não foi salvo. O slot '+s.k+' ('+s.n+') fica igual à tela.'+(D.reboot?'\n\nA DAC reinicia no slot '+s.k+' e passa a ligar nele.':'')))return;
+ multiOp('Gravando os '+nS+' slots…',async()=>{const r=await D.saveAll(sendList(cur),preamp);if(!r.same)r.boot=D.mode;return r},'Os '+nS+' slots foram gravados.'+(D.reboot?' A DAC reinicia no slot '+s.k+' e reconecta sozinha.':''));
 }
 function setBootSlot(X){
  if(!multiOk())return;
@@ -2088,7 +2238,7 @@ async function writeDac(s,slot){
    if(D.multi)bootKnown(D.mode);
    if(here){dac={bands:clone(cur),pre:preamp,known:true};dw=clone(dac);if(D.reboot)expectAfter={bands:clone(cur),pre:preamp}}
    D.invalidate();
-   const back=!D.reboot?'':!here?' A DAC reinicia no slot '+SLOT_INFO[D.mode].k+' ('+SLOT_INFO[D.mode].n+'), o de início, e reconecta sozinha.':' A DAC reinicia e reconecta sozinha.';
+   const back=!D.reboot?'':!here?' A DAC reinicia no slot '+SI()[D.mode].k+' ('+SI()[D.mode].n+'), o de início, e reconecta sozinha.':' A DAC reinicia e reconecta sozinha.';
    toast((res.msg||'Gravado na DAC')+': '+s.name+(P().PRE?' (ganho '+fmt(preamp)+')':'')+'.'+back+(ov?' '+ov+' banda(s) além de '+P().NB+' ignorada(s).':'')+(ut?' '+ut+' banda(s) LS/HS/LP/HP não enviada(s): esta DAC só toca PK.':''),!!ut);
   }finally{busy=false}
   if(D.reboot){
@@ -2394,7 +2544,7 @@ function draw(){
  x.textAlign='center';x.textBaseline='top';
  for(const f of[20,50,100,200,500,1000,2000,5000,10000,20000]){const px=Math.round(gx(f,W))+.5;x.strokeStyle=bd;x.globalAlpha=.45;x.beginPath();x.moveTo(px,PT);x.lineTo(px,H-PB);x.stroke();x.globalAlpha=1;x.fillStyle=mut;x.fillText(f>=1000?(f/1000)+'k':f,px,H-PB+4)}
  const N=Math.max(120,Math.round(W/2));
- const dc=D&&D.multi&&dac&&!D.noRead?SLOT_INFO[D.mode].c:ac,mc=view==='dac'?dc:ac,gc=view==='pre'?dc:ac,mf=mc===ac?acf:'#fff';
+ const dc=D&&D.multi&&dac&&!D.noRead?SI()[D.mode].c:ac,mc=view==='dac'?dc:ac,gc=view==='pre'?dc:ac,mf=mc===ac?acf:'#fff';
  // curva = o que vai para a DAC (bandas enviadas, ganho dentro do limite da DAC); com FR carregada, somada à FR do fone
  const vf=VFS(),eqk=bs=>eqList(bs).map(b=>coefs({...b,gain:gCl(b)},vf));
  const val=(ks,f)=>{let d=frm?frAt(f):0;for(const k of ks)d+=magDb(k,f,vf);return d};
