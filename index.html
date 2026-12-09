@@ -997,10 +997,7 @@ const active=b=>b.gain!==0||b.type==='LP'||b.type==='HP';
 const sup=()=>dev&&D?(D.TYPES||['PK']):null;
 const tyOk=b=>{const s=sup();return!s||s.includes(b.type||'PK')};
 const tyUI=()=>!!(dev&&D&&D.TYPES&&D.TYPES.length>1);
-// LP/HP: o ganho é editável em todas as DACs. Onde o app calcula os coeficientes (Walkplay) ele escala o filtro; nas KT e na Black Pearl (NOLPG/RECALC)
-// o valor vai no campo de ganho e o firmware decide (nas KT foi visto ignorá-lo), e o gráfico não o aplica.
-const isLPHP=t=>t==='LP'||t==='HP';   // arrasto do gráfico (só frequência) e exportação Equalizer APO (LPQ/HPQ sem Gain)
-const lpGain=b=>{const p=P();return p.NOLPG||p.RECALC?1:Math.pow(10,(+b.gain||0)/20)};
+const noGain=t=>t==='LP'||t==='HP';
 // limite de ganho por tipo: prateleiras (LS/HS) usam SGMAX quando o driver define (nenhum por ora), o resto usa GMAX
 const gLim=(t,p)=>{p=p||P();return(t==='LS'||t==='HS')&&p.SGMAX!=null?p.SGMAX:p.GMAX};
 const gCl=(b,p)=>{const m=gLim(b.type||'PK',p);return cl(b.gain,-m,m)};
@@ -1023,7 +1020,7 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 let D=null;   // driver da DAC conectada (antes de conectar: GEN)
-const GEN={NB:5,NEU:[80,250,1000,4000,12000],GMAX:10,QMIN:0.1,QMAX:10,FS:48000,PRE:{min:-12,max:0,step:0.5},IMP_MAX:0,byRow:false};
+const GEN={NB:5,NEU:[80,250,1000,4000,12000],GMAX:10,QMIN:0.1,QMAX:5,FS:48000,PRE:{min:-12,max:0,step:0.5},IMP_MAX:0,byRow:false};
 const P=()=>D||GEN;
 const neutral=i=>({type:'PK',fc:P().NEU[i%P().NEU.length],gain:0,q:0.7});
 const flat=()=>{const a=[];for(let i=0;i<P().NB;i++)a.push(neutral(i));return a};
@@ -1076,10 +1073,10 @@ const KT={
 
 // Base dos drivers KT (bandas em pares de registradores: A = fc<<16 | ganho×10, B = tipo<<16 | Q×1000)
 // Tipo no registrador B (código KT, o mesmo TY do app): 0 = PK, 1 = LP, 2 = HP, 3 = LS, 4 = HS. O firmware calcula o filtro a partir de
-// tipo/fc/Q/ganho (o app não manda coeficientes). O ganho de LP/HP vai no campo (o firmware KT o ignora). Códigos confirmados na KZ C04 (KT02F20B) em 27/11 pelo KT Tool.
+// tipo/fc/Q/ganho (o app não manda coeficientes). LP/HP vão com ganho 0. Códigos confirmados na KZ C04 (KT02F20B) em 27/11 pelo KT Tool.
 // Tipos em todas as DACs KT (firmware KT de fábrica ou MadCat); só o JA11 (firmware FiiO) fica só PK.
 const ktBase={
- kind:'kt',RID:0x4B,NB:5,EN:0x24,BASE:0x26,RG:null,NEU:[80,250,1000,4000,12000],GMAX:10,QMIN:0.1,QMAX:10,FS:48000,reboot:true,NOLPG:true,
+ kind:'kt',RID:0x4B,NB:5,EN:0x24,BASE:0x26,RG:null,NEU:[80,250,1000,4000,12000],GMAX:10,QMIN:0.1,QMAX:5,FS:48000,reboot:true,
  TYPES:['PK','LS','HS','LP','HP'],   // firmware KT: PK/LS/HS/LP/HP (o JA11, firmware FiiO, sobrescreve com só PK)
  regs:null,enOn:false,preSent:null,gHi:0,hits:null,
  onRep(e){KT.onRep(e)},
@@ -1089,7 +1086,7 @@ const ktBase={
  writable(r){return r===this.EN||(r>=this.BASE&&r<this.BASE+2*this.NB)||(this.RG!==null&&r===this.RG)},
  enc(b){
   const t=this.TYPES.includes(b.type)?b.type:'PK';   // tipo fora da lista desta DAC: nunca vai (sendList), mas por segurança vira PK
-  const f=Math.round(cl(b.fc,20,20000)),g=Math.round(gCl({type:t,gain:b.gain},this)*10),q=Math.round(cl(b.q,this.QMIN,this.QMAX)*1000);
+  const f=Math.round(cl(b.fc,20,20000)),g=noGain(t)?0:Math.round(gCl({type:t,gain:b.gain},this)*10),q=Math.round(cl(b.q,this.QMIN,this.QMAX)*1000);
   return[((f<<16)|(g&0xFFFF))>>>0,((TY[t]<<16)|q)>>>0];
  },
  dec(A,B){return{type:TN[B>>>16]||'PK',fc:A>>>16,gain:s16(A)/10,q:(B&0xFFFF)/1000||0.7}},
@@ -1574,9 +1571,9 @@ function mkWP(o,pre){
    const o=[0x01,0x09,0x18,0x00,i,0x00,0x00];let ovf=false;
    const ty=this.tcode(b.type),t=ty===0x02?'PK':b.type;
    for(const x of(cf||this.bq(b))){let v=Math.round(x*Q30);if(v>2147483647){v=2147483647;ovf=true}else if(v<-2147483648){v=-2147483648;ovf=true}o.push(v&255,v>>8&255,v>>16&255,v>>>24&255)}
-   // Black Pearl 0.6: o firmware recalcula a prateleira com Q/√2 (bug do firmware) -> o campo Q leva Q×√2
+   // Black Pearl 0.6: o firmware recalcula a prateleira com Q/√2 (bug do firmware) -> o campo Q leva Q×√2; LP/HP vão com ganho 0
    const qf=cl(b.q,this.QMIN,this.QMAX)*(this.isShelf(t)&&this.SHELF_Q?this.SHELF_Q:1);
-   const f=Math.round(cl(b.fc,20,20000)),q=Math.round(qf*256),g=Math.round(cl(b.gain,-this.GMAX,this.GMAX)*256);
+   const f=Math.round(cl(b.fc,20,20000)),q=Math.round(qf*256),g=t==='LP'||t==='HP'?0:Math.round(cl(b.gain,-this.GMAX,this.GMAX)*256);
    o.push(f&255,f>>8&255,q&255,q>>8&255,g&255,g>>8&255,ty,0x00,n);
    return{d:o,ovf};
   },
@@ -2321,11 +2318,11 @@ function render(){
  rendering=true;try{$('tb').innerHTML=''}finally{rendering=false}
  cur.forEach((b,i)=>{
   const tr=document.createElement('tr');
-  const t=b.type||'PK',ty=tyUI(),lk=false;
-  tr.innerHTML='<td>'+(i+1)+(!ty&&t!=='PK'?' '+t:'')+'</td>'+(ty?'<td><select aria-label="Tipo da banda '+(i+1)+'">'+[...new Set([...D.TYPES,t])].map(x=>'<option value="'+x+'"'+(x===t?' selected':'')+'>'+x+'</option>').join('')+'</select></td>':'')+'<td><input type="number" value="'+b.fc+'"></td><td><input type="number" step="0.1" value="'+b.gain+'"'+(isLPHP(t)&&(P().NOLPG||P().RECALC)?' title="Esta DAC pode ignorar o ganho em LP/HP"':'')+'></td><td><input type="number" step="0.05" value="'+b.q+'"></td>';
+  const t=b.type||'PK',ty=tyUI(),lk=noGain(t);
+  tr.innerHTML='<td>'+(i+1)+(!ty&&t!=='PK'?' '+t:'')+'</td>'+(ty?'<td><select aria-label="Tipo da banda '+(i+1)+'">'+[...new Set([...D.TYPES,t])].map(x=>'<option value="'+x+'"'+(x===t?' selected':'')+'>'+x+'</option>').join('')+'</select></td>':'')+'<td><input type="number" value="'+b.fc+'"></td><td><input type="number" step="0.1" value="'+(lk?0:b.gain)+'"'+(lk?' data-lk="1" title="LP/HP não têm ganho"':'')+'></td><td><input type="number" step="0.05" value="'+b.q+'"></td>';
   tr.querySelectorAll('input').forEach(el=>{el.disabled=!canEdit()||el.dataset.lk==='1';el.onchange=el.oninput=collect;el.onfocus=()=>{si=i;markSel();draw()}});
   const sl=tr.querySelector('select');
-  if(sl){sl.disabled=!canEdit();sl.onfocus=()=>{si=i;markSel();draw()};sl.onchange=()=>{if(rendering)return;const v=sl.value;cur[i].type=v;cur[i].gain=gCl(cur[i]);si=i;commit();render();live()}}
+  if(sl){sl.disabled=!canEdit();sl.onfocus=()=>{si=i;markSel();draw()};sl.onchange=()=>{if(rendering)return;const v=sl.value;cur[i].type=v;cur[i].gain=noGain(v)?0:gCl(cur[i]);si=i;commit();render();live()}}
   $('tb').appendChild(tr);
  });
  markSel();draw();
@@ -2333,7 +2330,7 @@ function render(){
 function collect(e){
  if(rendering)return;
  const fix=!!e&&e.type==='change';   // ao confirmar o campo, ganho acima do limite do tipo volta ao máximo (ex.: LS/HS ±10 na PJ3)
- cur=[...$('tb').rows].map(r=>{const c=r.querySelectorAll('input'),sl=r.querySelector('select'),t=sl?sl.value:(cur[r.rowIndex-1]||{}).type||'PK',v=+c[1].value||0,g=gCl({type:t,gain:v});if(fix&&g!==v)c[1].value=g;return{type:t,fc:+c[0].value||0,gain:g,q:+c[2].value||0.7}});
+ cur=[...$('tb').rows].map(r=>{const c=r.querySelectorAll('input'),sl=r.querySelector('select'),t=sl?sl.value:(cur[r.rowIndex-1]||{}).type||'PK',v=+c[1].value||0,g=noGain(t)?0:gCl({type:t,gain:v});if(fix&&g!==v&&!noGain(t))c[1].value=g;return{type:t,fc:+c[0].value||0,gain:g,q:+c[2].value||0.7}});
  commit();draw();live();
 }
 function syncRow(i){const r=$('tb').rows[i];if(!r)return;const b=cur[i],c=r.querySelectorAll('input');c[0].value=b.fc;c[1].value=b.gain;c[2].value=b.q}
@@ -2365,8 +2362,8 @@ function coefs(b,fs=P().FS){
  switch(b.type){
   case 'LS':return[A*((A+1)-(A-1)*c+r),2*A*((A-1)-(A+1)*c),A*((A+1)-(A-1)*c-r),(A+1)+(A-1)*c+r,-2*((A-1)+(A+1)*c),(A+1)+(A-1)*c-r];
   case 'HS':return[A*((A+1)+(A-1)*c+r),-2*A*((A-1)+(A+1)*c),A*((A+1)+(A-1)*c-r),(A+1)-(A-1)*c+r,2*((A-1)-(A+1)*c),(A+1)-(A-1)*c-r];
-  case 'LP':{const G=lpGain(b);return[G*(1-c)/2,G*(1-c),G*(1-c)/2,1+al,-2*c,1-al]}
-  case 'HP':{const G=lpGain(b);return[G*(1+c)/2,-G*(1+c),G*(1+c)/2,1+al,-2*c,1-al]}
+  case 'LP':return[(1-c)/2,1-c,(1-c)/2,1+al,-2*c,1-al];
+  case 'HP':return[(1+c)/2,-(1+c),(1+c)/2,1+al,-2*c,1-al];
  }
  return[1+al*A,-2*c,1-al*A,1+al/A,-2*c,1-al/A];
 }
@@ -2431,7 +2428,7 @@ function draw(){
  const b=cur[si];
  x.textAlign='left';x.textBaseline='top';x.fillStyle=mut;
  const t1=view==='dac'?(dac?(dac.known?'DAC (o que está gravado nela)':'DAC (Flat: leitura indisponível)'):'Conecte a DAC'):(sl?sl.name:'');
- let t2='';if(b){const t=b.type||'PK';t2=(si+1)+': '+(t!=='PK'?t+'  ':'')+Math.round(b.fc)+' Hz  '+(isLPHP(t)&&!b.gain?'':(b.gain>0?'+':'')+b.gain.toFixed(1)+' dB  ')+'Q '+b.q.toFixed(2)+(tyOk(b)?'':'  (não vai para esta DAC)')}
+ let t2='';if(b){const t=b.type||'PK';t2=(si+1)+': '+(t!=='PK'?t+'  ':'')+Math.round(b.fc)+' Hz  '+(noGain(t)?'':(b.gain>0?'+':'')+b.gain.toFixed(1)+' dB  ')+'Q '+b.q.toFixed(2)+(tyOk(b)?'':'  (não vai para esta DAC)')}
  // os botões sobre o gráfico (DAC/Preset, âncora, ↺...) não cobrem o texto: se não couber ao lado deles, desce para baixo deles
  let ty=PT+3;{const ov=$('ov'),cr=c.getBoundingClientRect(),orc=ov?ov.getBoundingClientRect():null;
   if(orc&&orc.width){const tw=Math.max(x.measureText(t1).width,t2?x.measureText(t2).width:0);
@@ -2471,7 +2468,7 @@ function setupCanvas(){
   c.style.cursor='grabbing';const b=cur[drag];
   b.fc=Math.round(cl(ix(cl(px,PL,W-PR),W),FMIN,FMAX));
   const t=b.type||'PK',sh=t==='LS'||t==='HS';   // LP/HP: só frequência; prateleira por deslocamento (o ponto fica na metade do ganho)
-  if(!isLPHP(t))b.gain=cl(Math.round(((FR||sh)?dragG0+(sh?2:1)*(iy(cl(py,PT,H-PB),H)-iy(dragY0,H)):iy(cl(py,PT,H-PB),H))*10)/10,-gLim(t),gLim(t));
+  if(!noGain(t))b.gain=cl(Math.round(((FR||sh)?dragG0+(sh?2:1)*(iy(cl(py,PT,H-PB),H)-iy(dragY0,H)):iy(cl(py,PT,H-PB),H))*10)/10,-gLim(t),gLim(t));
   syncRow(drag);draw();live();
  });
  const end=e=>{tp.delete(e.pointerId);if(pin){if(tp.size<2){pin=null;commit();live()}return}if(drag!==null){drag=null;c.style.cursor='default';commit();live()}};
@@ -2500,7 +2497,7 @@ function parseAPO(t){
   // LSC/LSQ/LS -> LS, HSC/HSQ/HS -> HS, LPQ/LP -> LP, HPQ/HP -> HP; sem Q: 0,7 no PK, 0,707 nos demais. skip = quantos não são PK
   const k=m[1].toUpperCase(),t={PK:'PK',PEQ:'PK',LSC:'LS',LSQ:'LS',LS:'LS',HSC:'HS',HSQ:'HS',HS:'HS',LPQ:'LP',LP:'LP',HPQ:'HP',HP:'HP'}[k];
   if(t!=='PK')skip++;
-  o.push({type:t,fc:+m[2],gain:+(m[3]||0),q:+(m[4]||(t==='PK'?0.7:0.707))});
+  o.push({type:t,fc:+m[2],gain:noGain(t)?0:+(m[3]||0),q:+(m[4]||(t==='PK'?0.7:0.707))});
  }
  return o;
 }
@@ -2521,7 +2518,7 @@ async function importFiles(files){
  const nt=!!(sup()&&sup().length<2);toast(ok+' arquivo(s) importado(s) como Custom.'+(sk?' '+sk+' filtro(s) LS/HS/LP/HP'+(nt?': esta DAC só toca PK, eles não serão enviados.':' importado(s).'):'')+(pos?(P().PRE?' Preamp do arquivo limitado a '+fmt(impMax())+'.':' Preamp do arquivo ignorado (esta DAC não tem ganho digital no app).'):'')+(over?' '+over+' arquivo(s) com mais de '+P().NB+' filtros: só '+P().NB+' vão para a DAC.':'')+(bad.length?' Sem filtros: '+bad.join(', ')+'.':''),!!((sk&&nt)||bad.length||pos||over));
 }
 function exportCur(){
- const s=slots[sel],t=(preamp?'Preamp: '+preamp.toFixed(1)+' dB\n':'')+cur.filter(active).map((b,i)=>{const t=b.type||'PK',n={PK:'PK',LS:'LSC',HS:'HSC',LP:'LPQ',HP:'HPQ'}[t]||'PK';return'Filter '+(i+1)+': ON '+n+' Fc '+b.fc+' Hz'+(isLPHP(t)?'':' Gain '+b.gain+' dB')+' Q '+b.q}).join('\n');   // formato do Equalizer APO
+ const s=slots[sel],t=(preamp?'Preamp: '+preamp.toFixed(1)+' dB\n':'')+cur.filter(active).map((b,i)=>{const t=b.type||'PK',n={PK:'PK',LS:'LSC',HS:'HSC',LP:'LPQ',HP:'HPQ'}[t]||'PK';return'Filter '+(i+1)+': ON '+n+' Fc '+b.fc+' Hz'+(noGain(t)?'':' Gain '+b.gain+' dB')+' Q '+b.q}).join('\n');   // formato do Equalizer APO
  saveFile((s?s.name:'preset')+'.txt','text/plain',t);
 }
 // ---- ganho: controles ----
