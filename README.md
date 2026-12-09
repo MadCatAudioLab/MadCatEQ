@@ -51,7 +51,7 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 
 ⁴ **Ainda não testada com o firmware de fábrica.** Comportamento esperado: o app trata a DAC como um slot só, o vermelho. Ao conectar, se ela estiver em outro slot, o app a leva ao vermelho com os valores que ele já tem (o mesmo acontece se o botão trocar de slot com o app aberto). Edição em tempo real, ganho de −12 a 0 dB, filtros PK/LS/HS/LP/HP e Salvar gravam sempre no vermelho; os outros 3 slots ficam como estão. Sem troca de slot pelo app, sem escolha do slot de início e sem restaurar fábrica (essas funções exigem o firmware MadCat).
 
-⁵ **Ainda não testada com o app.** A DAC tem 3 slots no botão de EQ (amarelo, ciano e rosa). O app acompanha o botão: lê, edita e salva o slot em uso (10 bandas PK). Clicar numa bolinha edita outro slot e o som passa a ser o dele, mas o LED continua onde o botão está; o próximo toque no botão volta ao slot dele. Como o Salvar grava todos os slots de uma vez, os outros dois voltam antes ao que está gravado (o círculo colorido do Salvar grava os 3 como estão). Se algum slot estiver vazio, o app pergunta e o preenche com Flat. Sem preamp e sem filtros LS/HS/LP/HP por enquanto. O app não troca o slot do botão nem escolhe o slot de início.
+⁵ **Ainda não testada com o app.** A DAC tem 3 slots no botão de EQ (amarelo, ciano e rosa). O app acompanha o botão: lê, edita e salva o slot em uso (10 bandas PK). Clicar numa bolinha edita outro slot e o som passa a ser o dele, mas o LED continua onde o botão está; o próximo toque no botão volta ao slot dele. Como o Salvar grava todos os slots de uma vez, os outros dois voltam antes ao que está gravado (o círculo colorido do Salvar grava os 3 como estão). Se algum slot estiver vazio, o app pergunta e o preenche com Flat. Preamp global de −16 a +6 dB (comando da própria DAC, igual ao da TRN Black Pearl; vale para a DAC toda, não por slot). Sem filtros LS/HS/LP/HP por enquanto. O app não troca o slot do botão nem escolhe o slot de início.
 
 ## MadCatEQ Seletor de Slots (Windows)
 
@@ -144,6 +144,10 @@ O APK é gerado pelo GitHub Actions a cada mudança no `index.html` ou na pasta 
 3. Ajuste o EQ e use **Salvar** para gravar na DAC.
 
 Também dá para baixar o `index.html` e abrir localmente.
+
+## English
+
+The app starts in Portuguese. To switch to English, click the **gear** icon (top right) and choose **English** (globe icon) at the bottom of the menu. The choice is remembered; use the same button (now **Português**) to switch back. This works in the website, the Android app and the headphone HTML.
 
 ## Aviso
 

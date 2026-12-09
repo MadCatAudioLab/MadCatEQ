@@ -215,6 +215,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
   <div id="gmUp" hidden><span class="m uh">Atualizações do app</span>
    <div id="gmUpS" role="radiogroup"><button data-v="auto" role="radio" data-tip="Ao abrir, o app verifica sozinho uma vez a cada 7 dias.">A cada 7 dias</button><button data-v="manual" role="radio" data-tip="O app só verifica quando você tocar em Verificar atualização.">Só manual</button></div>
    <button id="gmUpN">Verificar atualização</button><span class="m" id="gmUpI"></span></div>
+  <button id="gmLang" data-tip="Switch the app language to English." aria-label="Switch to English"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.300 15.300 0 0 1 4 10 15.300 15.300 0 0 1-4 10 15.300 15.300 0 0 1-4-10 15.300 15.300 0 0 1 4-10z"/></svg>English</button>
   <button id="gmRst" class="dz">Resetar (trocar de fone)</button>
  </div>
 </div></div>
@@ -1842,23 +1843,26 @@ const POSITION=mkWP({
 //  - 01 01 00 grava todos os slots de uma vez na flash (sem reiniciar);
 //  - o app NÃO consegue trocar o slot ativo: ele só lê o slot do botão (80 00 08 AC 64 10 00 → payload[8] = 1..3) e acompanha o botão;
 //  - clicar numa bolinha = ler as 10 bandas do slot e regravá-las nele (a DAC passa a tocar essa curva; o LED não muda);
-//  - nunca enviar: 01 00, 01 FF, 01 05, 01 17, 01 0A, 01 03 (só 01 09 18 e 01 01 00 passam pela trava); 80 00 só no endereço 0x1064AC;
+//  - ganho global: 01 03 02 00 <int8, −16 a +6> (lido no 80 03), igual à Black Pearl; vale na hora, age depois dos filtros;
+//  - nunca enviar: 01 00, 01 FF, 01 05, 01 17, 01 0A (só 01 09 18, 01 03 e 01 01 00 passam pela trava); 80 00 só no endereço 0x1064AC;
 //  - leitura "sem resposta" ocasional: repetida até 3 vezes (sem risco). Só PK (type 2) até os outros códigos serem testados.
 const JM98_SLOTS=[{k:'1',n:'amarelo',c:'#e0b400'},{k:'2',n:'ciano',c:'#1fb5c9'},{k:'3',n:'rosa',c:'#ec5fa6'}];
 const JM98=mkWP({
   id:'jm98',name:'JCALLY JM98 Max',vid:0x0666,pid:0x0881,
   NB:10,NEU:[31,62,125,250,500,1000,2000,4000,8000,16000],LIVE_MS:150,RECALC:true,VIEW_FS:48000,   // o firmware calcula o próprio filtro (Q28) e ignora os coeficientes enviados
   multi:true,NOBOOT:true,SLOTS:JM98_SLOTS,FW_OK:'V0.1',RD_X:[0x00],GAPW:30,
+  PRE:{min:-16,max:6,step:1},   // ganho global = 01 03 02 00 <int8>, como na Black Pearl (confirmado: a DAC devolve o valor no 80 03; age depois dos filtros, os coeficientes não mudam)
+  preTip:'Ganho digital da DAC (comando 01 03 da Walkplay), de −16 a +6 dB, em passos de 1.\nÉ da DAC toda, não de um slot.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.',
   mode:0,btn:0,snap:null,hear:false,tagB:0,preB:0,snapBad:false,
   // trava de escrita: só banda (01 09 18, slots 0–2) e gravar na flash (01 01 00)
   wsend(bytes){
    if(ro)return Promise.resolve();
-   const ok=bytes[0]===0x01&&((bytes[1]===0x09&&bytes[2]===0x18&&bytes.length===36&&bytes[3]<3&&bytes[4]<10)||(bytes[1]===0x01&&bytes.length===3&&bytes[2]===0));
+   const ok=bytes[0]===0x01&&((bytes[1]===0x09&&bytes[2]===0x18&&bytes.length===36&&bytes[3]<3&&bytes[4]<10)||(bytes[1]===0x01&&bytes.length===3&&bytes[2]===0)||(bytes[1]===0x03&&bytes.length===5&&bytes[2]===0x02&&bytes[3]===0&&s8(bytes[4])>=-16&&s8(bytes[4])<=6));
    if(!ok)return Promise.reject(new Error('comando '+hx(bytes[0],2)+' '+hx(bytes[1],2)+' bloqueado'));
    const p=this.chain.then(()=>this.send(bytes)).then(()=>sleep(this.GAPW));
    this.chain=p.catch(()=>{});return p;
   },
-  invalidate(){this.sent=null},
+  invalidate(){this.sent=null;this.preSent=null},
   // leitura com até 3 tentativas ("sem resposta" ocasional é normal nesta DAC)
   async rdR(cmd,args,ms=800,tries=3){let e;for(let t=0;t<tries;t++){try{return await this.rd(cmd,args,ms)}catch(x){e=x;await sleep(25)}}throw e},
   // slot do botão: 80 00 08 AC 64 10 00 → payload[8] = 1..3 (0 = EQ desligado)
@@ -1879,7 +1883,7 @@ const JM98=mkWP({
   async putRaw(sl,rec){for(let i=0;i<10;i++)await this.wsend([0x01,0x09,0x18,sl,i,0x00,0x00,...rec[i].raw])},
   async putBands(sl,bs){const w=this.wantOf(bs,sl);for(let i=0;i<10;i++)await this.wsend(w[i].d);return w.map(x=>this.recOf(x.d))},
   async open(){
-   this.snap=null;this.snapBad=false;this.sent=null;this.hear=false;this.tagB=0;this.preB=0;
+   this.snap=null;this.snapBad=false;this.sent=null;this.preSent=null;this.hear=false;this.tagB=0;this.preB=0;
    let fw=null;
    for(let t=0;t<3&&fw===null;t++){try{const d=await this.rd(0x0C,[],900);let s='';for(let i=3;i<d.length&&d[i];i++)s+=String.fromCharCode(d[i]);fw=s}catch(x){}}
    this.fw=fw;this.TYPES=['PK'];
@@ -1895,6 +1899,8 @@ const JM98=mkWP({
   },
   async read(){
    const sl=this.mode,I=JM98_SLOTS[sl],rec=await this.readSlot(sl),emp=this.slotEmpty(rec);
+   let pre=0,gOk=false;try{pre=cl(await this.rdGain(),this.PRE.min,this.PRE.max);gOk=true}catch(x){}
+   this.preSent=gOk?pre:null;
    if(!this.hear&&!emp)for(const r of rec)if(!r.b.t){toast('Atenção: o slot tem filtros de um tipo que este app não usa nele; foram tratados como PK.',1);break}
    const bands=emp?flat():rec.map(r=>({type:'PK',fc:r.b.fc,gain:+r.b.g.toFixed(2),q:+r.b.q.toFixed(3)}));
    let msg;
@@ -1905,21 +1911,36 @@ const JM98=mkWP({
     msg='Slot '+I.k+' ('+I.n+') '+(emp?'vazio: tocando Flat.':'lido e tocando agora.')+(sl!==this.btn?' O botão físico está no '+JM98_SLOTS[this.btn].n+': no próximo toque a DAC volta ao slot dele.':'');
    }else msg='Slot '+I.k+' ('+I.n+') '+(emp?'vazio (sem EQ): partindo de Flat.':'lido da DAC.')+' Nada foi escrito.';
    if(this.fw!==null&&this.fw!==this.FW_OK)msg+=' Firmware '+this.fw+' ainda não analisado.';
-   return{bands,pre:0,known:!emp,slot:sl,msg,warn:false};
+   if(!gOk)msg+=' Ganho não lido; assumido 0.';
+   return{bands,pre,known:!emp,slot:sl,msg,warn:false};
   },
   // clique numa bolinha: o slot em edição passa a ser o clicado (o app não troca o slot do botão)
   async setMode(m){this.mode=m;this.hear=true},
   // acompanha o botão físico: o slot em edição segue o do botão
   async poll(){const b=await this.rdMode();if(b===null||b===this.btn)return false;this.btn=b;this.mode=b;this.hear=false;this.sent=null;return true},
-  // grava as 10 bandas (sempre as 10, de 0 a 9) no slot em edição, só se algo mudou
-  async core(bs){
+  // ganho global (01 03): lê o valor da DAC (80 03; a DAC devolve o int8 no byte [4], com extensão de sinal depois)
+  async rdGain(){const d=await this.rdR(0x03,[0],1200);return s8(d[4])},
+  // reenvia o ganho até 3 vezes se a DAC não ficou com ele; devolve true se conferiu
+  async gainCheck(pre){
+   const want=Math.round(cl(pre,this.PRE.min,this.PRE.max));
+   for(let t=0;t<4;t++){
+    let got;try{got=await this.rdGain()}catch(x){return false}
+    if(got===want)return true;
+    if(t===3)break;
+    console.log('[MadCat] ganho não pegou (lido '+got+', esperado '+want+'): reenviando');
+    await sleep(60);await this.wsend(this.preCmd(pre));
+   }
+   toast('A DAC não aceitou o ganho de '+fmt(pre)+' dB: confira o Gain.',1);return false;
+  },
+  // grava as 10 bandas (sempre as 10, de 0 a 9) no slot em edição, só se algo mudou; o ganho vai só quando muda
+  async core(bs,pre){
    const sl=this.mode,w=this.wantOf(bs,sl),k=w.map(x=>x.d.join(','));
    if(!this.sent||this.sent.s!==sl)this.sent={s:sl,a:new Array(10).fill(null)};
-   if(k.every((x,i)=>x===this.sent.a[i]))return w;
-   for(let i=0;i<10;i++){await this.wsend(w[i].d);this.sent.a[i]=k[i]}
+   if(!k.every((x,i)=>x===this.sent.a[i])){for(let i=0;i<10;i++){await this.wsend(w[i].d);this.sent.a[i]=k[i]}}
+   if(pre!==undefined&&this.preSent!==pre){await this.wsend(this.preCmd(pre));this.preSent=pre}
    return w;
   },
-  async sync(bs,pre){await this.core(bs)},
+  async sync(bs,pre){await this.core(bs,pre)},
   // slots vazios entre os do botão (o slot em edição conta como preenchido); pergunta e preenche com Flat
   async fillEmpty(sl){
    const em=[0,1,2].filter(t=>t!==sl&&this.snap[t]&&this.slotEmpty(this.snap[t]));
@@ -1944,8 +1965,9 @@ const JM98=mkWP({
     if(this.sameSlot(ram,this.snap[o]))continue;
     if(this.slotEmpty(this.snap[o]))await this.putBands(o,flat());else await this.putRaw(o,this.snap[o]);
    }
-   this.sent=null;
-   const w=await this.core(bs);   // o slot em edição por último: é o que fica tocando
+   this.sent=null;this.preSent=null;
+   const w=await this.core(bs,pre);   // o slot em edição por último: é o que fica tocando
+   await this.gainCheck(pre);
    await this.verify(sl,sendList(bs));
    await this.flashNow();
    this.snap[sl]=w.map(x=>this.recOf(x.d));
@@ -1956,8 +1978,9 @@ const JM98=mkWP({
    if(!this.snap||this.snapBad)throw new Error('os slots não foram lidos ao conectar; nada foi gravado. Reconecte a DAC.');
    const sl=this.mode;
    await this.fillEmpty(sl);
-   this.sent=null;
-   const w=await this.core(bs);
+   this.sent=null;this.preSent=null;
+   const w=await this.core(bs,pre);
+   await this.gainCheck(pre);
    await this.verify(sl,sendList(bs));
    const ram=[];for(let t=0;t<3;t++)ram.push(t===sl?w.map(x=>this.recOf(x.d)):await this.readSlot(t));
    if(ram.every((r,t)=>this.sameSlot(r,this.snap[t])))return{same:true};
@@ -1972,6 +1995,7 @@ const JM98=mkWP({
    const order=[0,1,2].filter(t=>t!==this.btn).concat([this.btn]);   // o slot do botão por último: é o que toca
    const sn=[null,null,null];
    for(const t of order)sn[t]=await this.putBands(t,F[t]);
+   await sleep(60);await this.wsend(this.preCmd(0));this.preSent=0;await this.gainCheck(0);   // ganho de fábrica = 0 dB, conferido
    await this.flashNow();
    this.snap=sn;this.mode=this.btn;this.hear=false;this.sent=null;
   }
@@ -3231,6 +3255,7 @@ function setupGear(){
  $('gmApk').onclick=()=>{close();MCAndroid.openHtml()};
  $('gmApkB').onclick=()=>{close();if(confirm('Voltar à versão do MadCatEQ que veio com o app?\n\nCustoms, FR e presets calculados continuam guardados.'))MCAndroid.useBundledHtml()};
  setupUpd(close);
+ $('gmLang').onclick=()=>{close();I18N.set(I18N.lang==='en'?'pt':'en')};
  $('gmRst').onclick=()=>{
   close();
   if(!confirm('Resetar o MadCatEQ?\n\nApaga tudo o que o app guardou neste navegador (Customs, FR, target, presets calculados e tema: localStorage.clear()) e volta ao estado de antes de carregar a FR, para trocar de fone.\n\nAntes, se quiser, baixe a FR (.csv) pela engrenagem.'))return;
@@ -3426,6 +3451,421 @@ document.addEventListener('DOMContentLoaded',function(){
   mark();window.dispatchEvent(new Event('mcthemechange'))}});
  mq.addEventListener('change',mark);mark();
 });
+</script>
+<script id="i18n">
+/* ===== i18n (PT → EN em tempo de execução) =====
+   Idioma padrão: português. Botão no menu de configurações (#gmLang) alterna.
+   Guardado em localStorage 'mcLang' ('pt' | 'en'). Traduz nós de texto e atributos
+   (data-tip, aria-label, title, placeholder) e as mensagens (toast/log/confirm). */
+const I18N=(()=>{
+const X={ /* texto inteiro (exato) */
+'A cada 7 dias':'Every 7 days',
+'Abrir HTML no app…':'Open HTML in app…',
+'Agora não':'Not now',
+'Ajustar enquadramento':'Adjust framing',
+'Ajustar imagem':'Adjust image',
+'Atualizar':'Update',
+'Atualizações do app':'App updates',
+'Auto':'Auto',
+'Baixar .csv':'Download .csv',
+'Baixar FR do fone (.csv)':'Download headphone FR (.csv)',
+'Baixar HTML do fone (com os Customs)':'Download headphone HTML (with Customs)',
+'Baixar curva resultante (.csv)':'Download resulting curve (.csv)',
+'Bandas':'Bands',
+'Cancelar':'Cancel',
+'Carregar':'Load',
+'Carregar FR do seu fone':'Load your headphone FR',
+'Carregar imagem':'Load image',
+'Carregar imagem do fone?':'Load headphone image?',
+'Conectar':'Connect',
+'Configurações':'Settings',
+'Configurações.':'Settings.',
+'Custom':'Custom',
+'Exportar':'Export',
+'Faixas':'Ranges',
+'Fone (FR)':'Headphone (FR)',
+'Freq (Hz)':'Freq (Hz)',
+'Frequência (Hz)':'Frequency (Hz)',
+'Ganho (dB)':'Gain (dB)',
+'Gerando Auto EQ…':'Generating Auto EQ…',
+'Gerar Auto EQ':'Generate Auto EQ',
+'Importar':'Import',
+'Liberar edição':'Unlock editing',
+'Bloquear edição':'Lock editing',
+'Ligar a DAC no slot':'Boot the DAC on slot',
+'MadCat (presets)':'MadCat (presets)',
+'Max':'Max','Min':'Min','Máx.':'Max','Mín.':'Min',
+'Medição da FR':'FR measurement',
+'Modo claro':'Light mode','Modo claro.':'Light mode.',
+'Modo escuro':'Dark mode','Modo escuro.':'Dark mode.',
+'Normalizar em Hz':'Normalize at Hz','Normalizar em dB':'Normalize at dB',
+'Normalização':'Normalization',
+'Não':'No','Sim':'Yes',
+'Padrão':'Default',
+'Parâmetros dos presets':'Preset parameters',
+'Remover a imagem.':'Remove the image.',
+'Remover imagem':'Remove image',
+'Remover o target.':'Remove the target.',
+'Remover target':'Remove target',
+'Resetar (trocar de fone)':'Reset (switch headphones)',
+'Restaurar fábrica (4 slots)':'Restore factory (4 slots)',
+'Restaurar fábrica da DAC':'Restore DAC factory',
+'Salvar':'Save',
+'Salvar todos (4 slots)':'Save all (4 slots)',
+'Só manual':'Manual only',
+'Tipo':'Type',
+'Usar o HTML do app':'Use the app HTML',
+'Verificar atualização':'Check for updates',
+'Zoom':'Zoom',
+'auto':'auto','nenhum':'none',
+'do fone (JPEG)':'headphone (JPEG)',
+'Âncora da DAC':'DAC anchor',
+'Âncora do preset':'Preset anchor',
+'amarelo':'yellow','ciano':'cyan','rosa':'pink','lilás':'lilac','vermelho':'red','verde':'green','azul':'blue',
+'em edição':'editing','igual à DAC':'same as DAC','último Salvar':'last Save',
+'sem resposta':'no response','sem dispositivo':'no device','slot inválido':'invalid slot',
+'Conecte a DAC':'Connect the DAC','DAC conectada':'Connected DAC','EQ da DAC':'DAC EQ',
+'EQ gravado na DAC':'EQ saved on the DAC','Gravado na DAC':'Saved on the DAC',
+'Gravado na flash da DAC':'Saved to the DAC flash','Nova versão disponível':'New version available',
+'Preset fixo do arquivo':'Fixed preset from file','Travar em 5 bandas':'Lock at 5 bands',
+'Baixar HTML do fone':'Download headphone HTML',
+'Conversão 711 ↔ 5128 por delta':'711 ↔ 5128 conversion by delta',
+'Custom (vale para todas as DACs)':'Custom (applies to all DACs)',
+'DAC (Flat: leitura indisponível)':'DAC (Flat: reading unavailable)',
+'DAC (o que está gravado nela)':'DAC (what is saved on it)',
+'Parâmetros ainda não carregados':'Parameters not loaded yet',
+'Preamp indisponível neste firmware':'Preamp unavailable on this firmware',
+'o último EQ enviado por este app':'the last EQ sent by this app',
+'o último Salvar da DAC':"the DAC's last Save",
+'nenhum (use "Carregar FR do seu fone")':'none (use "Load your headphone FR")',
+'Não foi possível verificar':'Could not check',
+'Bandas: um número inteiro de 1 a ':'Bands: an integer from 1 to ',
+'modo só leitura':'read-only mode',
+'endereço desalinhado':'misaligned address','pixels diferentes do fundo':'pixels different from the background',
+'preamp fora da faixa':'preamp out of range','sem resposta da DAC':'no response from the DAC',
+'lido da DAC.':'read from the DAC.','DAC (Flat)':'DAC (Flat)',
+'EQ da DAC ':'DAC EQ ',
+'Flat. A âncora volta ao original.':'Flat. The anchor returns to the original.',
+'Flat e ganho 0. A âncora volta ao original.':'Flat and gain 0. The anchor returns to the original.',
+'Nenhum Custom ainda: use o + ou o Salvar.':'No Custom yet: use + or Save.'
+};
+/* frases (substituição em qualquer parte do texto; maiores primeiro) */
+const P=[
+['Abra o cadeado para editar.\nArraste um ponto: horizontal = frequência, vertical = ganho.\nRoda do mouse sobre o ponto (no toque, pinça com dois dedos) = Q.\nDuplo clique = zera o ganho.\nAs alterações soam em tempo real.','Unlock to edit.\nDrag a point: horizontal = frequency, vertical = gain.\nMouse wheel over the point (on touch, two-finger pinch) = Q.\nDouble-click = zero the gain.\nChanges sound in real time.'],
+['Abre no app um MadCatEQ.html do celular (versão mais nova ou o HTML de um fone).\nCustoms, FR e presets calculados continuam guardados no app.','Opens a MadCatEQ.html from the phone in the app (a newer version or a headphone HTML).\nCustoms, FR and calculated presets stay stored in the app.'],
+['Ajustar o enquadramento (mover e dar zoom).','Adjust the framing (move and zoom).'],
+['Altura do eixo vertical do gráfico (com a FR carregada).','Height of the graph\'s vertical axis (with the FR loaded).'],
+['Ao abrir, o app verifica sozinho uma vez a cada 7 dias.','On launch, the app checks by itself once every 7 days.'],
+['Arraste para mover. Zoom pela roda do mouse, pinça ou pelo controle. Duplo clique volta ao automático.','Drag to move. Zoom with the mouse wheel, pinch or the control. Double-click returns to automatic.'],
+['Auto EQ (o mesmo do squiglink): gera bandas a partir da FR do fone e de um target.\nO resultado vira um Custom.','Auto EQ (same as squiglink): generates bands from the headphone FR and a target.\nThe result becomes a Custom.'],
+['Baixar HTML do fone (com os Customs)','Download headphone HTML (with Customs)'],
+['Baixar a FR do fone (.csv: frequência e dB).','Download the headphone FR (.csv: frequency and dB).'],
+['Baixar a curva resultante (.csv): FR do fone + preset (a linha contínua do gráfico), sem o Gain.\nPrecisa da FR do fone carregada.','Download the resulting curve (.csv): headphone FR + preset (the solid line on the graph), without the Gain.\nNeeds the headphone FR loaded.'],
+['Bandas: com DAC conectada, já vem com o máximo dela; sem DAC, 5, ou até 20 com o cadeado aberto. Se a DAC tiver menos, valem as dela. Q máximo: o menor entre o daqui e o da DAC. As DACs aceitam até ±10 dB por banda; um ganho além disso é limitado no envio.','Bands: with a DAC connected, it starts at the DAC\'s maximum; without a DAC, 5, or up to 20 with the lock open. If the DAC has fewer, the DAC\'s limit applies. Max Q: the lower of this one and the DAC\'s. DACs accept up to ±10 dB per band; a gain beyond that is clamped when sent.'],
+['Cadeado: clique para liberar a edição da DAC e dos presets.\nFica aberto até clicar de novo.','Lock: click to unlock editing of the DAC and presets.\nStays open until you click again.'],
+['Compare o que está gravado na DAC com o preset selecionado.\nSoa em tempo real.','Compare what is saved on the DAC with the selected preset.\nSounds in real time.'],
+['Enquadramento: arraste para mover; roda do mouse ou pinça para zoom','Framing: drag to move; mouse wheel or pinch to zoom'],
+['Envie a FR (resposta em frequência) do seu fone: .txt ou .csv com frequência e dB.\nDois arquivos (L e R) viram a média.\nO app calcula o PEQ de cada preset Tanchjim (Device e Game EQ), Crinacle (5128 e 711), EPZ (Music e Game), Practiphile e Super Review e gera o HTML do seu fone.','Upload your headphone FR (frequency response): .txt or .csv with frequency and dB.\nTwo files (L and R) are averaged.\nThe app calculates the PEQ of each Tanchjim (Device and Game EQ), Crinacle (5128 and 711), EPZ (Music and Game), Practiphile and Super Review preset and generates your headphone HTML.'],
+['Equipamento em que a FR do seu fone foi medida.\nSe o preset vier do outro equipamento, o alvo é convertido antes do Auto EQ.','The rig your headphone FR was measured on.\nIf the preset comes from the other rig, the target is converted before Auto EQ.'],
+['Exportar o preset atual (.txt).','Export the current preset (.txt).'],
+['Faixas do Auto EQ, como no squiglink.\nCampo vazio ou 0 = sem limite (Gain 0 e 0 = sem limite).','Auto EQ ranges, as in squiglink.\nEmpty field or 0 = no limit (Gain 0 and 0 = no limit).'],
+['Gain da DAC (preamp do preset), de −12 a 0 dB.\nSoa em tempo real; grava só no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain (preset preamp), from −12 to 0 dB.\nSounds in real time; saved only on Save.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
+['Gain da DAC (preamp do preset), de −12 a +12 dB.\nSoa em tempo real; grava só no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain (preset preamp), from −12 to +12 dB.\nSounds in real time; saved only on Save.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
+['Ganho digital da DAC (comando 01 03 da Walkplay), de −16 a +6 dB, em passos de 1.\nÉ da DAC toda, não de um slot.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.','Digital gain of the DAC (Walkplay 01 03 command), from −16 to +6 dB, in steps of 1.\nIt applies to the whole DAC, not to one slot.\nSounds in real time.\nDouble-click the control = 0.\nEditing with the lock open.'],
+['Ganho digital da DAC (comando 01 03 da Walkplay), de −16 a +6 dB, em passos de 1.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.','Digital gain of the DAC (Walkplay 01 03 command), from −16 to +6 dB, in steps of 1.\nSounds in real time.\nDouble-click the control = 0.\nEditing with the lock open.'],
+['Ganho digital da DAC (comando "DAC gain" da Walkplay), de −16 a +6, em passos de 1.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.','Digital gain of the DAC (Walkplay "DAC gain" command), from −16 to +6, in steps of 1.\nSounds in real time.\nDouble-click the control = 0.\nEditing with the lock open.'],
+['Preamp (ganho digital da DAC), de −12 a 0 dB, em passos de 0,5.\nSoa em tempo real; grava no Salvar, junto com as bandas.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','Preamp (digital gain of the DAC), from −12 to 0 dB, in steps of 0.5.\nSounds in real time; saved on Save, together with the bands.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
+['Preamp do slot ativo (ganho digital da DAC), de −12 a 0 dB.\nSoa em tempo real; grava só no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','Active slot preamp (digital gain of the DAC), from −12 to 0 dB.\nSounds in real time; saved only on Save.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
+['Pré-ganho da DAC (comando "Pre Gain"), de −24 a 0 dB, em passos de 0,1.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.','DAC pre-gain ("Pre Gain" command), from −24 to 0 dB, in steps of 0.1.\nSounds in real time.\nDouble-click the control = 0.\nEditing with the lock open.'],
+['Gera o HTML do fone com a FR, a imagem, os presets calculados e os Customs atuais.','Generates the headphone HTML with the FR, the image, the calculated presets and the current Customs.'],
+['Imagem do fone (JPEG): aparece no balão do nome e vai junto no HTML do fone.\nClique ou arraste a imagem aqui.','Headphone image (JPEG): shown in the name bubble and included in the headphone HTML.\nClick or drag the image here.'],
+['Importar .txt (Squiglink / Equalizer APO / AutoEQ).\nCada arquivo vira um Custom.','Import .txt (Squiglink / Equalizer APO / AutoEQ).\nEach file becomes a Custom.'],
+['Normalização, como no squiglink.\ndB: mesmo volume percebido (phon).\nHz: as curvas se encontram nessa frequência.\nVazio (auto): cada preset usa os valores do squiglink de onde veio.\nPreenchido: vale para todos.','Normalization, as in squiglink.\ndB: same perceived loudness (phon).\nHz: the curves meet at that frequency.\nEmpty (auto): each preset uses the squiglink values it came from.\nFilled: applies to all.'],
+['Parear a DAC via USB.\nReconhece: ','Pair the DAC over USB.\nRecognizes: '],
+[' e Moondrop Position.\nKZ AM02 de fábrica: edita e grava só o slot vermelho.\nNas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC).',' and Moondrop Position.\nFactory KZ AM02: edits and saves only the red slot.\nOn 3- or 4-slot DACs the app always reads and saves the active slot (DAC button).'],
+['Quantas bandas o Auto EQ gera.\nVem preenchido com as bandas da DAC pareada.','How many bands Auto EQ generates.\nPrefilled with the paired DAC\'s bands.'],
+['Quantidade de bandas dos presets.\nCom DAC conectada, já vem com todas as que ela suporta (e não passa disso); sem DAC conectada, o máximo é 5 (cadeado).','Number of bands in the presets.\nWith a DAC connected, it starts with all it supports (and cannot exceed that); without a DAC, the maximum is 5 (lock).'],
+['Restrições do Auto EQ dos presets Tanchjim, Crinacle, EPZ, Practiphile e Super Review deste fone.','Auto EQ constraints for this headphone\'s Tanchjim, Crinacle, EPZ, Practiphile and Super Review presets.'],
+['Salvar grava na DAC o que está na tela e guarda como Custom.\nCom um Custom selecionado, atualiza esse Custom; senão cria Custom 1, Custom 2…\nPara renomear, use o lápis do Custom na lista.\nAs DACs reiniciam e reconectam sozinhas.','Save writes to the DAC what is on screen and stores it as a Custom.\nWith a Custom selected, it updates that Custom; otherwise it creates Custom 1, Custom 2…\nTo rename, use the pencil next to the Custom in the list.\nDACs restart and reconnect by themselves.'],
+['Salvar todos: grava na DAC os 4 slots de uma vez, exatamente como estão agora (inclui o que foi editado em cada slot e ainda não foi salvo).\nA DAC reinicia no slot ativo e o app reconecta sozinho.','Save all: writes all 4 slots to the DAC at once, exactly as they are now (including what was edited in each slot and not yet saved).\nThe DAC restarts on the active slot and the app reconnects by itself.'],
+['Sem DAC conectada: até 5 bandas.\nAbra o cadeado para usar mais (por exemplo, para exportar o .txt do Equalizer APO).','No DAC connected: up to 5 bands.\nUnlock to use more (for example, to export the Equalizer APO .txt).'],
+['Suavização das curvas, como no squiglink (0 = sem).\nEntra na normalização; mudar recalcula os presets.','Curve smoothing, as in squiglink (0 = none).\nIt feeds into normalization; changing it recalculates the presets.'],
+['O app só verifica quando você tocar em Verificar atualização.','The app only checks when you tap Check for updates.'],
+['Também dá para digitar direto na tabela (com o cadeado aberto).','You can also type directly into the table (with the lock open).'],
+['Target (.txt ou .csv: frequência e dB).','Target (.txt or .csv: frequency and dB).'],
+['Tipos: valem os que a DAC conectada tocar. O Auto EQ do squiglink só cria bandas PK. Engrenagem: Y-axis scale, Normalize e Smooth; vazios, cada preset usa os do squiglink de onde veio; preenchidos, valem para todos (ao clicar em OK).','Types: those the connected DAC plays apply. Squiglink\'s Auto EQ only creates PK bands. Gear: Y-axis scale, Normalize and Smooth; if empty, each preset uses the squiglink values it came from; if filled, they apply to all (on clicking OK).'],
+['Traz para este preset a leitura da DAC (o que ela tinha gravado ao conectar).','Brings the DAC reading (what it had saved on connect) into this preset.'],
+['Volta ao enquadramento automático.','Returns to automatic framing.'],
+['Volta as bandas da DAC ao EQ de fábrica e grava na DAC.\nOs Customs do app não são afetados.','Returns the DAC bands to the factory EQ and saves to the DAC.\nThe app\'s Customs are not affected.'],
+['Volta os 4 slots (bandas e preamp) aos presets de fábrica gravados no firmware e grava na DAC.\nA DAC reinicia no slot A (lilás) e o app reconecta sozinho.','Returns the 4 slots (bands and preamp) to the factory presets stored in the firmware and saves to the DAC.\nThe DAC restarts on slot A (lilac) and the app reconnects by itself.'],
+['Volta tudo para auto: cada preset usa os valores do squiglink de onde veio.','Back to auto: each preset uses the squiglink values it came from.'],
+['Volta à versão do MadCatEQ que veio com o app.','Returns to the MadCatEQ version that came with the app.'],
+['Y-axis scale, Normalize e Smooth.\nVazios = cada preset usa os do squiglink de onde veio; o que for preenchido vale para todos.','Y-axis scale, Normalize and Smooth.\nEmpty = each preset uses the squiglink values it came from; whatever is filled applies to all.'],
+['Opções dos slots (ex.: restaurar fábrica).','Slot options (e.g. restore factory).'],
+['Opções dos slots','Slot options'],
+['Criar um preset Custom a partir do que está na tela.','Create a Custom preset from what is on screen.'],
+['Criar preset Custom','Create Custom preset'],
+['Abrir/fechar os presets (marcas e Custom).','Open/close the presets (brands and Custom).'],
+['Abrir/fechar os presets Custom.','Open/close the Custom presets.'],
+['Abrir/fechar os presets ','Open/close the presets '],
+['Permitido porque a DAC usada toca este tipo (sem DAC: todos).\nO Auto EQ do squiglink só cria bandas PK.','Allowed because the DAC in use plays this type (no DAC: all).\nSquiglink\'s Auto EQ only creates PK bands.'],
+['Parear a DAC via USB.','Pair the DAC over USB.'],
+/* ---- mensagens (JS) ---- */
+[' (não vai para esta DAC)',' (not sent to this DAC)'],
+[' (média de ',' (average of '],
+[' (você tem a ',' (you have '],
+[' A DAC reinicia e reconecta sozinha.',' The DAC restarts and reconnects by itself.'],
+[' A DAC reinicia no slot ',' The DAC restarts on slot '],
+[' Atenção: o Global Gain da DAC está em ',' Warning: the DAC Global Gain is at '],
+[' Atenção: o ganho global da DAC não está em 0 (valor bruto ',' Warning: the DAC global gain is not at 0 (raw value '],
+[' Até lá o app só lê o slot ativo.',' Until then the app only reads the active slot.'],
+[' Custom(s) carregado(s) do arquivo do fone.',' Custom(s) loaded from the headphone file.'],
+[' Ganho acima de 0 dB: o app só mostra até 0.',' Gain above 0 dB: the app only shows up to 0.'],
+[' Ganho não lido; assumido 0.',' Gain not read; assumed 0.'],
+[' Igual ao preset ',' Same as preset '],
+[' Modo só leitura.',' Read-only mode.'],
+[' Nada foi escrito.',' Nothing was written.'],
+[' O botão físico está no ',' The physical button is on '],
+[' Preamp da DAC fora da faixa (',' DAC preamp out of range ('],
+[' Preamp do arquivo ignorado (esta DAC não tem ganho digital no app).',' File preamp ignored (this DAC has no digital gain in the app).'],
+[' Preamp do arquivo limitado a ',' File preamp limited to '],
+[' Preamp não lido; assumido 0 dB.',' Preamp not read; assumed 0 dB.'],
+[' ainda não analisado (só o ',' not analyzed yet (only '],
+[' ainda não analisado: só filtros PK (LS/HS/LP/HP desligados até a análise).',' not analyzed yet: PK filters only (LS/HS/LP/HP off until analyzed).'],
+[' ainda não analisado.',' not analyzed yet.'],
+[' ajustado para ',' adjusted to '],
+[' arquivo(s) com mais de ',' file(s) with more than '],
+[' banda(s) LS/HS/LP/HP não enviada(s): esta DAC só toca PK.',' LS/HS/LP/HP band(s) not sent: this DAC only plays PK.'],
+[' banda(s) LS/HS/LP/HP não vão para esta DAC: ela só toca PK.',' LS/HS/LP/HP band(s) will not go to this DAC: it only plays PK.'],
+[' banda(s) além de ',' band(s) beyond '],
+[' banda(s) não enviada(s) à DAC: o filtro passa da faixa dos coeficientes (reforço grande demais). Reduza o ganho ou aumente o Q.',' band(s) not sent to the DAC: the filter exceeds the coefficient range (boost too large). Reduce the gain or increase Q.'],
+[' banda(s) voltaram diferentes na releitura.',' band(s) came back different on re-read.'],
+[' bandas vão para a DAC; as demais ficam ignoradas.',' bands go to the DAC; the rest are ignored.'],
+[' cores, à direita, salva os ',' colors, on the right, saves the '],
+[' dB (ajustado em outro app); o MadCatEQ não mexe nele, só o “Restaurar fábrica” volta a 0.',' dB (set in another app); MadCatEQ does not touch it, only “Restore factory” resets it to 0.'],
+[' da DAC',' of the DAC'],
+[' do firmware',' of the firmware'],
+[' do slot ',' of slot '],
+[' e isso é gravado na DAC. Alterações não salvas nos slots se perdem; os Customs do app não são afetados.',' and this is saved to the DAC. Unsaved changes in the slots are lost; the app\'s Customs are not affected.'],
+[' está vazio (sem EQ).\n\nPreencher com Flat e salvar? Sem isso, o botão da DAC cairia em um slot sem EQ.',' is empty (no EQ).\n\nFill it with Flat and save? Otherwise the DAC button would land on a slot with no EQ.'],
+[' filtros: só ',' filters: only '],
+[' prateleira(s) não vão para esta DAC: ela só toca PK.',' shelf filter(s) will not go to this DAC: it only plays PK.'],
+[' preset(s) gravado(s) no navegador viraram Custom.',' preset(s) stored in the browser became Custom.'],
+[' slots exatamente como estão agora, inclusive o que foi editado em cada slot e ainda não foi salvo. O slot ',' slots exactly as they are now, including what was edited in each slot and not yet saved. Slot '],
+[' slots já estão gravados assim.',' slots are already saved like this.'],
+[' vão para a DAC.',' go to the DAC.'],
+[' | report de saída ',' | output report '],
+[' · última verificação: ',' · last check: '],
+['Ligar a DAC no slot ','Boot the DAC on slot '],
+['Ligar a DAC sempre no slot ','Always boot the DAC on slot '],
+['" criado a partir do que está na tela. Cadeado aberto para editar.','" created from what is on screen. Lock open for editing.'],
+['"); nada foi gravado','"); nothing was saved'],
+['DAC aberta: "','DAC opened: "'],
+['leitura da DAC (','DAC reading ('],
+[') voltam aos presets de fábrica',') return to the factory presets'],
+['), o de início, e reconecta sozinha.','), the boot slot, and reconnects by itself.'],
+['). Modo só leitura.','). Read-only mode.'],
+['). Modo só leitura: nada será escrito na DAC.','). Read-only mode: nothing will be written to the DAC.'],
+['). Modo só leitura: nada será escrito.','). Read-only mode: nothing will be written.'],
+['). Nada foi escrito.','). Nothing was written.'],
+['").\nGera um Custom (ou atualiza o Custom selecionado) e grava a tela nesse slot.\nOs outros slots ficam como estão gravados.\nO círculo de ','").\nCreates a Custom (or updates the selected Custom) and writes the screen to that slot.\nThe other slots stay as they are saved.\nThe circle of '],
+[').\nGera um Custom (ou atualiza o Custom selecionado) e grava a tela nesse slot.\nOs outros slots ficam como estão gravados.\nO círculo de ',').\nCreates a Custom (or updates the selected Custom) and writes the screen to that slot.\nThe other slots stay as they are saved.\nThe circle of '],
+['): o Salvar fica indisponível; reconecte.','): Save is unavailable; reconnect.'],
+['); a primeira edição deve levá-la a ele.','); the first edit should take it there.'],
+['); o app não mexe nele.','); the app does not touch it.'],
+[')?\n\nSó a escolha do slot de início é gravada. Bandas e preamp dos 4 slots voltam ao que está gravado: alterações não salvas se perdem (os Customs do app não são afetados).\n\nA DAC reinicia no slot ',')?\n\nOnly the boot slot choice is saved. Bands and preamp of the 4 slots go back to what is saved: unsaved changes are lost (the app\'s Customs are not affected).\n\nThe DAC restarts on slot '],
+[', com ',', with '],
+[': PEQ calculado da FR do seu fone para o alvo "',': PEQ calculated from your headphone FR for the target "'],
+[': PEQ fixo, aplicado como veio (sem Auto EQ)',': fixed PEQ, applied as received (no Auto EQ)'],
+[': esta DAC só toca PK, eles não serão enviados.',': this DAC only plays PK, they will not be sent.'],
+[': no próximo toque a DAC volta ao slot dele.',': on the next press the DAC returns to its slot.'],
+[': não parece uma FR (frequência, dB)',': does not look like an FR (frequency, dB)'],
+[': não é uma imagem válida',': not a valid image'],
+['; ganho não lido, assumido 0','; gain not read, assumed 0'],
+['; nada foi gravado','; nothing was saved'],
+['Tipo da banda ','Band type '],
+['A DAC aceita no máximo ','The DAC accepts at most '],
+['A DAC conectada não toca este tipo.','The connected DAC does not play this type.'],
+['A DAC não aceitou o ganho de ','The DAC did not accept the gain of '],
+['A DAC não passou ao slot vermelho (está no ','The DAC did not switch to the red slot (it is on '],
+['A DAC não respondeu à leitura de firmware (0x0C). Modo só leitura: nada será escrito.','The DAC did not answer the firmware read (0x0C). Read-only mode: nothing will be written.'],
+['A DAC não respondeu à leitura do EQ: parto de Flat. Nada foi escrito.','The DAC did not answer the EQ read: starting from Flat. Nothing was written.'],
+['A DAC passa a ligar no slot ','The DAC now boots on slot '],
+['Abra o cadeado do gráfico para editar.','Unlock the graph to edit.'],
+['Atenção: a DAC tem filtros de um tipo que este app não usa nela; foram tratados como PK.','Warning: the DAC has filters of a type this app does not use on it; they were treated as PK.'],
+['Atenção: o slot tem filtros de um tipo que este app não usa nele; foram tratados como PK.','Warning: the slot has filters of a type this app does not use on it; they were treated as PK.'],
+['Carregamento da FR cancelado.','FR loading canceled.'],
+['Carregue a FR do seu fone para liberar os presets ','Load your headphone FR to unlock the presets '],
+['Carregue a FR do seu fone primeiro.','Load your headphone FR first.'],
+['Conferido depois do reinício: bandas','Checked after restart: bands'],
+['Depois do reinício a DAC voltou diferente do que foi gravado:','After the restart the DAC came back different from what was saved:'],
+['DAC não suportada.','Unsupported DAC.'],
+['EQ de fábrica restaurado e gravado (conferido byte a byte).','Factory EQ restored and saved (verified byte by byte).'],
+['Erro ao restaurar: ','Error restoring: '],
+['Erro ao salvar: ','Error saving: '],
+['Erro ao trocar de slot: ','Error switching slot: '],
+['Erro na leitura: ','Read error: '],
+['Erro no Auto EQ: ','Auto EQ error: '],
+['Erro no cálculo do Auto EQ: ','Auto EQ calculation error: '],
+['Escolha a outra entrada da DAC na lista.','Choose the DAC\'s other entry in the list.'],
+['Esta DAC não se identificou como a JCALLY PJ3 (KT0231H). Modo só leitura: nada será escrito na DAC.','This DAC did not identify itself as the JCALLY PJ3 (KT0231H). Read-only mode: nothing will be written to the DAC.'],
+['Este driver é para a JCALLY JM12 MadCat (firmware 1.0.1 git 4772b0c + patch).','This driver is for the JCALLY JM12 MadCat (firmware 1.0.1 git 4772b0c + patch).'],
+['Este driver é para a KZ AM02 MadCat e a QKZ TC Max MadCat (firmware V01.03, 78fed0b).','This driver is for the KZ AM02 MadCat and the QKZ TC Max MadCat (firmware V01.03, 78fed0b).'],
+['Faixa de ','Range of '],
+['Firmware de fábrica detectado: grave a MadCatEQ v2.1.','Factory firmware detected: flash the MadCatEQ v2.1.'],
+['Firmware diferente do FiiO JA11 V2.2 (hash ','Firmware different from the FiiO JA11 V2.2 (hash '],
+['Firmware diferente do da JCALLY JM12 de fábrica (1.0.1, bd31dcc; lido ','Firmware different from the factory JCALLY JM12 (1.0.1, bd31dcc; read '],
+['Firmware diferente do da TC Max (CDSV001.003, hash ','Firmware different from the TC Max (CDSV001.003, hash '],
+['Firmware não reconhecido (r 0x10 = ','Unrecognized firmware (r 0x10 = '],
+['Firmware não reconhecido: nada foi lido.','Unrecognized firmware: nothing was read.'],
+['Firmware sem o patch detectado: grave o JCALLY_JM12_MadCat.bin.','Firmware without the patch detected: flash JCALLY_JM12_MadCat.bin.'],
+['Fábrica enviada, mas ','Factory sent, but '],
+['Gravando o slot de início…','Saving the boot slot…'],
+['Gravando os ','Saving the '],
+['Gravado no slot ','Saved to slot '],
+['HTML do fone gerado: "','Headphone HTML generated: "'],
+['Imagem carregada. Para levá-la ao HTML do fone: engrenagem → Baixar HTML do fone.','Image loaded. To include it in the headphone HTML: gear → Download headphone HTML.'],
+['Interface sem o report FiiO 0x02. Modo só leitura.','Interface without the FiiO 0x02 report. Read-only mode.'],
+['KZ AM02 com firmware de fábrica: o app edita e grava só o slot vermelho.','KZ AM02 with factory firmware: the app edits and saves only the red slot.'],
+['Nada mudou: os ','Nothing changed: the '],
+['Nesta DAC escrever banda muda o ganho; o app reescreve o ganho depois das bandas.','On this DAC, writing a band changes the gain; the app rewrites the gain after the bands.'],
+['Não consegui ler o slot do botão; assumindo o amarelo.','Could not read the button slot; assuming yellow.'],
+['Não consegui ler os slots 0–2 ao conectar (','Could not read slots 0–2 on connect ('],
+['Não foi possível gerar o HTML do fone.','Could not generate the headphone HTML.'],
+['O Auto EQ não encontrou o que corrigir dentro das restrições.','Auto EQ found nothing to correct within the constraints.'],
+['O máximo é ','The maximum is '],
+['Passos de ','Steps of '],
+['Preencha todos os campos com números.','Fill in all fields with numbers.'],
+['Registrador 0x66 em formato inesperado (','Register 0x66 in unexpected format ('],
+['Relendo a DAC…','Re-reading the DAC…'],
+['Resetar o MadCatEQ?\n\nApaga tudo o que o app guardou neste navegador (Customs, FR, target, presets calculados e tema: localStorage.clear()) e volta ao estado de antes de carregar a FR, para trocar de fone.\n\nAntes, se quiser, baixe a FR (.csv) pela engrenagem.','Reset MadCatEQ?\n\nThis erases everything the app stored in this browser (Customs, FR, target, calculated presets and theme: localStorage.clear()) and returns to the state before loading the FR, so you can switch headphones.\n\nBefore that, if you want, download the FR (.csv) from the gear.'],
+['Restaurando o EQ de fábrica…','Restoring the factory EQ…'],
+['Restaurando os valores de fábrica…','Restoring factory values…'],
+['Restaurar fábrica (','Restore factory ('],
+['Restaurar fábrica da ','Restore factory of '],
+['Restaurar fábrica indisponível: a DAC não foi reconhecida com segurança. Nada foi gravado.','Restore factory unavailable: the DAC was not safely recognized. Nothing was saved.'],
+['Restaurar fábrica?\n\nAs bandas da DAC voltam ao EQ de fábrica do firmware e isso é gravado na DAC (ganho 0 dB):\n\n','Restore factory?\n\nThe DAC bands return to the firmware\'s factory EQ and this is saved to the DAC (gain 0 dB):\n\n'],
+['Salvar no slot ','Save to slot '],
+['Salvar todos?\n\nGrava na DAC os ','Save all?\n\nWrites to the DAC the '],
+['Sem DAC conectada, o máximo é ','With no DAC connected, the maximum is '],
+['Sem conexão com o GitHub agora. Tente de novo mais tarde.','No connection to GitHub right now. Try again later.'],
+['Valores de fábrica restaurados e gravados. A DAC reinicia no slot A e reconecta sozinha.','Factory values restored and saved. The DAC restarts on slot A and reconnects by itself.'],
+['Valores de fábrica restaurados e gravados.','Factory values restored and saved.'],
+['Versão ','Version '],
+['Você já está na versão mais recente (','You already have the latest version ('],
+['Voltar à versão do MadCatEQ que veio com o app?\n\nCustoms, FR e presets calculados continuam guardados.','Go back to the MadCatEQ version that came with the app?\n\nCustoms, FR and calculated presets stay stored.'],
+['WebHID indisponível: use Chrome ou Edge no computador, ou o app MadCatEQ para Android.','WebHID unavailable: use Chrome or Edge on a computer, or the MadCatEQ app for Android.'],
+['Zera o ganho de todas as bandas (Flat).','Zeroes the gain of all bands (Flat).'],
+['Zera todas as bandas e o ganho (Flat e 0).','Zeroes all bands and the gain (Flat and 0).'],
+['escrita de banda altera o r 0x66? ','does a band write change r 0x66? '],
+['ganho não pegou (lido ','gain did not stick (read '],
+['\nCarregue a FR do seu fone para liberar os presets.','\nLoad your headphone FR to unlock the presets.'],
+['\nToque para ouvir; o cadeado do gráfico libera a edição.','\nTap to listen; the graph lock enables editing.'],
+['\n\nA DAC reinicia no slot A (lilás).','\n\nThe DAC restarts on slot A (lilac).'],
+['\n\nA DAC reinicia no slot ','\n\nThe DAC restarts on slot '],
+['\n\nO que está na tela e não foi salvo como Custom se perde; os Customs do app não são afetados.','\n\nWhat is on screen and not saved as a Custom is lost; the app\'s Customs are not affected.'],
+['\nÉ o que a DAC tem gravado.','\nThis is what the DAC has saved.'],
+['a DAC mudou de slot; nada foi gravado','the DAC changed slot; nothing was saved'],
+['a DAC não confirmou os valores; nada foi gravado','the DAC did not confirm the values; nothing was saved'],
+['a DAC não ficou com a banda ','the DAC did not keep band '],
+['a DAC não voltou ao slot ','the DAC did not return to slot '],
+['a memória da DAC não bateu com o esperado; nada foi gravado','the DAC memory did not match what was expected; nothing was saved'],
+['a memória da DAC não bateu com os valores de fábrica; nada foi gravado','the DAC memory did not match the factory values; nothing was saved'],
+['a tabela de fábrica deste driver não é a desta DAC (nome USB: "','this driver\'s factory table is not this DAC\'s (USB name: "'],
+['coeficiente fora da faixa da DAC; nada foi enviado','coefficient out of the DAC range; nothing was sent'],
+['modo inválido na RAM (','invalid mode in RAM ('],
+['máx. ','max '],
+['os slots não foram lidos ao conectar; nada foi gravado. Reconecte a DAC.','the slots were not read on connect; nothing was saved. Reconnect the DAC.'],
+['registro inválido (slot ','invalid record (slot '],
+['slot sem EQ depois da gravação; nada foi gravado','slot without EQ after saving; nothing was saved'],
+['vazio (sem EQ): partindo de Flat.','empty (no EQ): starting from Flat.'],
+['viram a média.\nAo carregar, informe se a medição é da 5128 ou da 711.\n','are averaged.\nOn loading, say whether the measurement is from the 5128 or the 711.\n'],
+['Âncora da DAC trazida para o preset. Salve para gravar.','DAC anchor brought into the preset. Save to write it.'],
+['Âncora da DAC: volta ao que ela tinha gravado ao conectar (ou ao último Salvar feito aqui).','DAC anchor: returns to what it had saved on connect (or to the last Save done here).'],
+['Âncora do preset: volta ao PEQ calculado (original).','Preset anchor: returns to the calculated PEQ (original).'],
+['Âncora do preset: volta ao último Salvar deste Custom.','Preset anchor: returns to this Custom\'s last Save.'],
+['Âncora do preset: volta aos parâmetros do arquivo.','Preset anchor: returns to the file\'s parameters.'],
+['Âncora do preset: ','Preset anchor: '],
+['Nenhum Custom ainda: use o + ou o Salvar.','No Custom yet: use + or Save.'],
+['Excluir o Custom "','Delete the Custom "']
+];
+P.slice().forEach(p=>{const t=p[0].replace(/^ +/,'');if(t!==p[0]&&t.length>=15)P.push([t,p[1].replace(/^ +/,'')])});
+P.push(['Salvar no slot em edição','Save to the slot being edited'],['LP/HP não têm ganho','LP/HP have no gain'],['em edição','editing']);
+P.sort((a,b)=>b[0].length-a[0].length);
+const COL={amarelo:'yellow',ciano:'cyan',rosa:'pink','lilás':'lilac',vermelho:'red',verde:'green',azul:'blue'};
+const reCol=/([(,] ?)(amarelo|ciano|rosa|lilás|vermelho|verde|azul)(?=[,)])/g;
+let lang='pt';try{lang=localStorage.getItem('mcLang')==='en'?'en':'pt'}catch(e){}
+const cache=new Map();
+const tr=s=>{
+ if(lang!=='en'||!s||typeof s!=='string')return s;
+ let c=cache.get(s);if(c!==undefined)return c;
+ const t=s.trim();let out;
+ if(X[t]!==undefined)out=s.replace(t,X[t]);
+ else{
+  out=s;
+  if(/[A-Za-zÀ-ÿ]/.test(s)){
+   for(let i=0;i<P.length;i++){const p=P[i];if(out.indexOf(p[0])>=0)out=out.split(p[0]).join(p[1])}
+   out=out.replace(reCol,(m,a,k)=>a+COL[k]);
+  }
+ }
+ if(cache.size>4000)cache.clear();
+ cache.set(s,out);return out;
+};
+const ATTR=['data-tip','aria-label','title','placeholder'];
+const tN=new WeakMap(),tA=new WeakMap();
+let busy=false;
+const doText=n=>{
+ const p=n.parentNode;if(p&&(p.nodeName==='SCRIPT'||p.nodeName==='STYLE'))return;
+ const r=tN.get(n);
+ if(lang==='en'){
+  if(r&&n.data===r.out)return;
+  const o=n.data,e=tr(o);
+  if(e!==o){tN.set(n,{orig:o,out:e});n.data=e}
+  else if(r)tN.delete(n);
+ }else if(r){if(n.data===r.out)n.data=r.orig;tN.delete(n)}
+};
+const doAttr=(el,a)=>{
+ let m=tA.get(el);const v=el.getAttribute(a);if(v===null)return;
+ const r=m&&m[a];
+ if(lang==='en'){
+  if(r&&v===r.out)return;
+  const e=tr(v);
+  if(e!==v){if(!m){m={};tA.set(el,m)}m[a]={orig:v,out:e};el.setAttribute(a,e)}
+  else if(r)delete m[a];
+ }else if(r){if(v===r.out)el.setAttribute(a,r.orig);delete m[a]}
+};
+const walk=root=>{
+ if(root.nodeType===3){doText(root);return}
+ if(root.nodeType!==1&&root.nodeType!==9)return;
+ if(root.nodeType===1)ATTR.forEach(a=>doAttr(root,a));
+ const w=document.createTreeWalker(root,5/*SHOW_ELEMENT|SHOW_TEXT*/);
+ let n;while((n=w.nextNode())){if(n.nodeType===3)doText(n);else ATTR.forEach(a=>doAttr(n,a))}
+};
+const mo=new MutationObserver(ms=>{
+ if(busy)return;busy=true;
+ try{for(const m of ms){
+  if(m.type==='characterData')doText(m.target);
+  else if(m.type==='attributes')doAttr(m.target,m.attributeName);
+  else m.addedNodes.forEach(walk);
+ }}finally{busy=false;mo.takeRecords()}
+});
+const start=()=>mo.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+const apply=()=>{
+ busy=true;try{
+  document.documentElement.lang=lang==='en'?'en':'pt-BR';
+  walk(document.documentElement);
+  document.title=lang==='en'?tr(document.title):(document.title);
+ }finally{busy=false;mo.takeRecords()}
+ const b=document.getElementById('gmLang');
+ if(b){b.lastChild.textContent=lang==='en'?'Português':'English';b.setAttribute('data-tip',lang==='en'?'Mudar o idioma do app para português.':'Switch the app language to English.');b.setAttribute('aria-label',lang==='en'?'Mudar para português':'Switch to English')}
+};
+const set=l=>{lang=l==='en'?'en':'pt';try{localStorage.setItem('mcLang',lang)}catch(e){}cache.clear();apply();};
+/* confirm traduzido */
+const _cf=window.confirm.bind(window);window.confirm=s=>_cf(tr(String(s)));
+return{tr,set,get lang(){return lang},apply,start};
+})();
+
+setTimeout(()=>{I18N.start();I18N.apply()},0);
 </script>
 <script>
 // guarda o próprio código da página (antes de o app mexer no DOM) para gerar o HTML de cada fone
