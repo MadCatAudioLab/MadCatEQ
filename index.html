@@ -1601,7 +1601,8 @@ function mkWP(o,pre){
    for(const x of(cf||this.bq(b))){let v=Math.round(x*Q30);if(v>2147483647){v=2147483647;ovf=true}else if(v<-2147483648){v=-2147483648;ovf=true}o.push(v&255,v>>8&255,v>>16&255,v>>>24&255)}
    // Black Pearl 0.6: o firmware recalcula a prateleira com Q/√2 (bug do firmware) -> o campo Q leva Q×√2; LP/HP vão com ganho 0
    const qf=cl(b.q,this.QMIN,this.QMAX)*(this.isShelf(t)&&this.SHELF_Q?this.SHELF_Q:1);
-   const f=Math.round(cl(b.fc,20,20000)),q=Math.round(qf*256),g=t==='LP'||t==='HP'?0:Math.round(cl(b.gain,-this.GMAX,this.GMAX)*256);
+   const gs=this.isShelf(t)&&this.SHELF_G?this.SHELF_G:1;   // JM98 Max V0.1: o firmware usa 10^(g/20) como o A da prateleira (ganho dobrado) -> o campo leva g/2
+   const f=Math.round(cl(b.fc,20,20000)),q=Math.round(qf*256),g=t==='LP'||t==='HP'?0:Math.round(cl(b.gain,-this.GMAX,this.GMAX)*gs*256);
    o.push(f&255,f>>8&255,q&255,q>>8&255,g&255,g>>8&255,ty,this.SLOT_PRE?(this.preB|0)&255:0x00,n);   // SLOT_PRE (Black Pearl): [34] = preamp do slot
    return{d:o,ovf};
   },
@@ -1630,7 +1631,8 @@ function mkWP(o,pre){
    const code=d[33],t=this.TYPEMAP?Object.keys(this.TYPEMAP).find(k=>this.TYPEMAP[k]===code&&this.TYPES.includes(k)):(code===2?'PK':undefined);
    const qr=d[29]|d[30]<<8;let q=qr/256;
    if(t&&this.isShelf(t)&&this.SHELF_Q){q/=this.SHELF_Q;const q2=Math.round(q*100)/100;if(Math.round(q2*this.SHELF_Q*256)===qr)q=q2}   // volta ao Q com 2 casas que gerou este campo
-   return{fc:d[27]|d[28]<<8,q,g:s16(d[31]|d[32]<<8)/256,type:code,t:t||null,tag:d[35]};
+   let g=s16(d[31]|d[32]<<8)/256;if(t&&this.isShelf(t)&&this.SHELF_G)g/=this.SHELF_G;
+   return{fc:d[27]|d[28]<<8,q,g,type:code,t:t||null,tag:d[35]};
   },
   same(b,r){return!!(b&&r&&Math.abs(Math.round(b.fc)-r.fc)<=1&&Math.abs(b.q-r.q)<=0.01&&Math.abs(b.gain-r.g)<=0.01)},
   async open(){
@@ -1884,6 +1886,10 @@ const JM98_SLOTS=[{k:'1',n:'amarelo',c:'#e0b400'},{k:'2',n:'ciano',c:'#1fb5c9'},
 const JM98=mkWP({
   id:'jm98',name:'JCALLY JM98 Max',vid:0x0666,pid:0x0881,
   NB:10,NEU:[31,62,125,250,500,1000,2000,4000,8000,16000],LIVE_MS:150,RECALC:true,VIEW_FS:48000,   // o firmware calcula o próprio filtro (Q28) e ignora os coeficientes enviados
+  // Tipos (firmware V0.1, rotina 0x4800E248, desmontada em 10/12): 1 LS, 2 PK, 3 HS, 4 HP, 5 LP (HP e LP trocados em relação às outras Walkplay).
+  // Todos RBJ com alpha = sen(w)/(2Q); PK usa A = 10^(g/40) (certo), mas LS/HS usam 10^(g/20) no lugar de A: a prateleira sai com o dobro
+  // do ganho. Correção: SHELF_G 0,5 (o campo de ganho leva g/2). Q das prateleiras sem correção (não é o erro Q/√2 da Black Pearl).
+  TYPEMAP:{PK:2,LS:1,HS:3,HP:4,LP:5},SHELF_G:0.5,
   multi:true,NOBOOT:true,SLOTS:JM98_SLOTS,FW_OK:'V0.1',RD_X:[0x00],GAPW:30,
   PRE:{min:-16,max:6,step:1},   // preamp do SLOT = byte [34] das 10 bandas (s8, dB inteiros; gravado na flash com o slot, troca com o botão). Confirmado na DAC em 10/12
     // ganho global = 01 03 02 00 <int8>, como na Black Pearl (confirmado: a DAC devolve o valor no 80 03; age depois dos filtros, os coeficientes não mudam)
@@ -1921,7 +1927,7 @@ const JM98=mkWP({
    this.snap=null;this.snapBad=false;this.sent=null;this.preSent=null;this.hear=false;this.tagB=0;this.preB=0;
    let fw=null;
    for(let t=0;t<3&&fw===null;t++){try{const d=await this.rd(0x0C,[],900);let s='';for(let i=3;i<d.length&&d[i];i++)s+=String.fromCharCode(d[i]);fw=s}catch(x){}}
-   this.fw=fw;this.TYPES=['PK'];
+   this.fw=fw;this.TYPES=fw===this.FW_OK?Object.keys(this.TYPEMAP):['PK'];
    if(fw===null){ro=true;log('A DAC não respondeu à leitura de firmware (0x0C). Modo só leitura: nada será escrito.',1)}
    else if(fw!==this.FW_OK){ro=true;log('Firmware '+fw+' ainda não analisado (só o '+this.FW_OK+'). Modo só leitura: nada será escrito.',1)}
    else console.log('[MadCat] firmware JM98 Max: '+fw);
@@ -1939,7 +1945,7 @@ const JM98=mkWP({
    if(!ro&&gg!==null&&gg!==-5){await this.wsend(this.preCmd(-5));gg=-5;console.log('[MadCat] JM98: ganho global ajustado para -5 dB (segurança)')}
    console.log('[MadCat] JM98: preamp do slot [34] = '+rec.map(r=>s8(r.raw[27])).join(',')+' | ganho global 01 03 = '+gg);
    if(!this.hear&&!emp)for(const r of rec)if(!r.b.t){toast('Atenção: o slot tem filtros de um tipo que este app não usa nele; foram tratados como PK.',1);break}
-   const bands=emp?flat():rec.map(r=>({type:'PK',fc:r.b.fc,gain:+r.b.g.toFixed(2),q:+r.b.q.toFixed(3)}));
+   const bands=emp?flat():rec.map(r=>({type:r.b.t||'PK',fc:r.b.fc,gain:+r.b.g.toFixed(2),q:+r.b.q.toFixed(3)}));
    let msg;
    // "ouvir": regrava a receita lida no próprio slot, e a DAC passa a tocar a curva dele (o LED continua no slot do botão)
    if(this.hear&&!ro){
@@ -2004,7 +2010,8 @@ const JM98=mkWP({
   // confere o slot gravado relendo as 10 bandas (freq, Q e ganho) antes de mandar para a flash
   async verify(sl,bs){
    const r=await this.readSlot(sl);
-   for(let i=0;i<10;i++){const b=bs[i],x=r[i].b;if(Math.abs(Math.round(b.fc)-x.fc)>1||Math.abs(b.q-x.q)>0.011||Math.abs(b.gain-x.g)>0.011)throw new Error('a DAC não ficou com a banda '+(i+1)+' do slot '+JM98_SLOTS[sl].n+'; nada foi gravado');if(r[i].empty)throw new Error('slot sem EQ depois da gravação; nada foi gravado')}
+   const w=this.wantOf(bs,sl);   // confere freq, Q, ganho e tipo byte a byte (o que foi enviado = o que voltou)
+   for(let i=0;i<10;i++){const e=w[i].d.slice(27,34),x=r[i].raw.slice(20,27);if(e.some((v,k)=>v!==x[k]))throw new Error('a DAC não ficou com a banda '+(i+1)+' do slot '+JM98_SLOTS[sl].n+'; nada foi gravado');if(r[i].empty)throw new Error('slot sem EQ depois da gravação; nada foi gravado')}
    console.log('[MadCat] JM98: preamp [34] relido = '+r.map(x=>s8(x.raw[27])).join(',')+' (esperado '+s8(this.preB)+')');
   },
   // Salvar no slot em edição. O 01 01 00 grava todos os slots: os outros voltam antes ao que está na flash
