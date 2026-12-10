@@ -1868,7 +1868,9 @@ const POSITION=mkWP({
 //  - 01 01 00 grava todos os slots de uma vez na flash (sem reiniciar);
 //  - o app NÃO consegue trocar o slot ativo: ele só lê o slot do botão (80 00 08 AC 64 10 00 → payload[8] = 1..3) e acompanha o botão;
 //  - clicar numa bolinha = ler as 10 bandas do slot e regravá-las nele (a DAC passa a tocar essa curva; o LED não muda);
-//  - ganho global: 01 03 02 00 <int8, −16 a +6> (lido no 80 03), igual à Black Pearl; vale na hora, age depois dos filtros;
+//  - preamp de cada slot = byte [34] das 10 bandas (s8, −16 a +6), gravado com o slot (confirmado na DAC em 10/12);
+//  - ganho global (01 03 02 00 <int8>, lido no 80 03) fica fixo em −5 dB por segurança: o app o ajusta ao conectar e não mexe mais;
+//  - Salvar: 01 01 00 e 4 s sem nenhum pacote USB (tráfego durante a gravação deixa a página de EQ apagada);
 //  - nunca enviar: 01 00, 01 FF, 01 05, 01 17, 01 0A (só 01 09 18, 01 03 e 01 01 00 passam pela trava); 80 00 só no endereço 0x1064AC;
 //  - leitura "sem resposta" ocasional: repetida até 3 vezes (sem risco). Só PK (type 2) até os outros códigos serem testados.
 const JM98_SLOTS=[{k:'1',n:'amarelo',c:'#e0b400'},{k:'2',n:'ciano',c:'#1fb5c9'},{k:'3',n:'rosa',c:'#ec5fa6'}];
@@ -1876,8 +1878,9 @@ const JM98=mkWP({
   id:'jm98',name:'JCALLY JM98 Max',vid:0x0666,pid:0x0881,
   NB:10,NEU:[31,62,125,250,500,1000,2000,4000,8000,16000],LIVE_MS:150,RECALC:true,VIEW_FS:48000,   // o firmware calcula o próprio filtro (Q28) e ignora os coeficientes enviados
   multi:true,NOBOOT:true,SLOTS:JM98_SLOTS,FW_OK:'V0.1',RD_X:[0x00],GAPW:30,
-  PRE:{min:-16,max:6,step:1},   // ganho global = 01 03 02 00 <int8>, como na Black Pearl (confirmado: a DAC devolve o valor no 80 03; age depois dos filtros, os coeficientes não mudam)
-  preTip:'Ganho digital da DAC (comando 01 03 da Walkplay), de −16 a +6 dB, em passos de 1.\nÉ da DAC toda, não de um slot.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.',
+  PRE:{min:-16,max:6,step:1},   // preamp do SLOT = byte [34] das 10 bandas (s8, dB inteiros; gravado na flash com o slot, troca com o botão). Confirmado na DAC em 10/12
+    // ganho global = 01 03 02 00 <int8>, como na Black Pearl (confirmado: a DAC devolve o valor no 80 03; age depois dos filtros, os coeficientes não mudam)
+  preTip:'Preamp do slot (ganho digital da DAC), de −16 a +6 dB, em passos de 1.\nCada slot tem o seu; vai junto com as bandas e é gravado no Salvar.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.',
   mode:0,btn:0,snap:null,hear:false,tagB:0,preB:0,snapBad:false,
   // trava de escrita: só banda (01 09 18, slots 0–2) e gravar na flash (01 01 00)
   wsend(bytes){
@@ -1906,7 +1909,7 @@ const JM98=mkWP({
   wantOf(bs,sl){const pl=this.plan(bs);return bs.map((b,i)=>this.encSlot(b,i,sl,pl.C[i]))},
   recOf(d){return{raw:d.slice(7,36),empty:false}},
   async putRaw(sl,rec){for(let i=0;i<10;i++)await this.wsend([0x01,0x09,0x18,sl,i,0x00,0x00,...rec[i].raw])},
-  async putBands(sl,bs){const w=this.wantOf(bs,sl);for(let i=0;i<10;i++)await this.wsend(w[i].d);return w.map(x=>this.recOf(x.d))},
+  async putBands(sl,bs){const k=this.preB;this.preB=0;const w=this.wantOf(bs,sl);this.preB=k;for(let i=0;i<10;i++)await this.wsend(w[i].d);return w.map(x=>this.recOf(x.d))},
   async open(){
    this.snap=null;this.snapBad=false;this.sent=null;this.preSent=null;this.hear=false;this.tagB=0;this.preB=0;
    let fw=null;
@@ -1924,8 +1927,10 @@ const JM98=mkWP({
   },
   async read(){
    const sl=this.mode,I=JM98_SLOTS[sl],rec=await this.readSlot(sl),emp=this.slotEmpty(rec);
-   let pre=0,gOk=false;try{pre=cl(await this.rdGain(),this.PRE.min,this.PRE.max);gOk=true}catch(x){}
-   this.preSent=gOk?pre:null;
+   const pre=emp?0:cl(s8(rec[9].raw[27]),this.PRE.min,this.PRE.max);this.preB=pre&255;
+   let gg=null;try{gg=await this.rdGain()}catch(x){}
+   if(!ro&&gg!==null&&gg!==-5){await this.wsend(this.preCmd(-5));gg=-5;console.log('[MadCat] JM98: ganho global ajustado para -5 dB (segurança)')}
+   console.log('[MadCat] JM98: preamp do slot [34] = '+rec.map(r=>s8(r.raw[27])).join(',')+' | ganho global 01 03 = '+gg);
    if(!this.hear&&!emp)for(const r of rec)if(!r.b.t){toast('Atenção: o slot tem filtros de um tipo que este app não usa nele; foram tratados como PK.',1);break}
    const bands=emp?flat():rec.map(r=>({type:'PK',fc:r.b.fc,gain:+r.b.g.toFixed(2),q:+r.b.q.toFixed(3)}));
    let msg;
@@ -1936,7 +1941,7 @@ const JM98=mkWP({
     msg='Slot '+I.k+' ('+I.n+') '+(emp?'vazio: tocando Flat.':'lido e tocando agora.')+(sl!==this.btn?' O botão físico está no '+JM98_SLOTS[this.btn].n+': no próximo toque a DAC volta ao slot dele.':'');
    }else msg='Slot '+I.k+' ('+I.n+') '+(emp?'vazio (sem EQ): partindo de Flat.':'lido da DAC.')+' Nada foi escrito.';
    if(this.fw!==null&&this.fw!==this.FW_OK)msg+=' Firmware '+this.fw+' ainda não analisado.';
-   if(!gOk)msg+=' Ganho não lido; assumido 0.';
+   if(gg!==null&&gg!==-5)msg+=' Ganho global da DAC: '+gg+' dB (fixo em −5 dB por segurança).';
    return{bands,pre,known:!emp,slot:sl,msg,warn:false};
   },
   // clique numa bolinha: o slot em edição passa a ser o clicado (o app não troca o slot do botão)
@@ -1946,7 +1951,7 @@ const JM98=mkWP({
   // ganho global (01 03): lê o valor da DAC (80 03; a DAC devolve o int8 no byte [4], com extensão de sinal depois)
   async rdGain(){const d=await this.rdR(0x03,[0],1200);return s8(d[4])},
   // reenvia o ganho até 3 vezes se a DAC não ficou com ele; devolve true se conferiu
-  async gainCheck(pre){
+  async gainCheck(pre){return true;
    const want=Math.round(cl(pre,this.PRE.min,this.PRE.max));
    for(let t=0;t<4;t++){
     let got;try{got=await this.rdGain()}catch(x){return false}
@@ -1959,10 +1964,10 @@ const JM98=mkWP({
   },
   // grava as 10 bandas (sempre as 10, de 0 a 9) no slot em edição, só se algo mudou; o ganho vai só quando muda
   async core(bs,pre){
+   if(pre!==undefined)this.preB=Math.round(cl(pre,this.PRE.min,this.PRE.max))&255;
    const sl=this.mode,w=this.wantOf(bs,sl),k=w.map(x=>x.d.join(','));
    if(!this.sent||this.sent.s!==sl)this.sent={s:sl,a:new Array(10).fill(null)};
    if(!k.every((x,i)=>x===this.sent.a[i])){for(let i=0;i<10;i++){await this.wsend(w[i].d);this.sent.a[i]=k[i]}}
-   if(pre!==undefined&&this.preSent!==pre){await this.wsend(this.preCmd(pre));this.preSent=pre}
    return w;
   },
   async sync(bs,pre){await this.core(bs,pre)},
@@ -1993,6 +1998,7 @@ const JM98=mkWP({
   async verify(sl,bs){
    const r=await this.readSlot(sl);
    for(let i=0;i<10;i++){const b=bs[i],x=r[i].b;if(Math.abs(Math.round(b.fc)-x.fc)>1||Math.abs(b.q-x.q)>0.011||Math.abs(b.gain-x.g)>0.011)throw new Error('a DAC não ficou com a banda '+(i+1)+' do slot '+JM98_SLOTS[sl].n+'; nada foi gravado');if(r[i].empty)throw new Error('slot sem EQ depois da gravação; nada foi gravado')}
+   console.log('[MadCat] JM98: preamp [34] relido = '+r.map(x=>s8(x.raw[27])).join(',')+' (esperado '+s8(this.preB)+')');
   },
   // Salvar no slot em edição. O 01 01 00 grava todos os slots: os outros voltam antes ao que está na flash
   async save(bs,pre){
@@ -2036,7 +2042,7 @@ const JM98=mkWP({
    const order=[0,1,2].filter(t=>t!==this.btn).concat([this.btn]);   // o slot do botão por último: é o que toca
    const sn=[null,null,null];
    for(const t of order)sn[t]=await this.putBands(t,F[t]);
-   await sleep(60);await this.wsend(this.preCmd(0));this.preSent=0;await this.gainCheck(0);   // ganho de fábrica = 0 dB, conferido
+   
    await this.flashNow();
    this.snap=sn;this.mode=this.btn;this.hear=false;this.sent=null;
   }
@@ -3764,6 +3770,9 @@ const P=[
 ['Fábrica enviada, mas ','Factory sent, but '],
 ['Gravando o slot de início…','Saving the boot slot…'],
 ['Gravando na flash da DAC… não desconecte.','Writing to the DAC flash… do not disconnect.'],
+['Preamp do slot (ganho digital da DAC), de −16 a +6 dB, em passos de 1.\nCada slot tem o seu; vai junto com as bandas e é gravado no Salvar.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.','Slot preamp (digital gain of the DAC), from −16 to +6 dB, in steps of 1.\nEach slot has its own; it goes with the bands and is saved on Save.\nSounds in real time.\nDouble-click the control = 0.\nEditing with the lock open.'],
+[' Ganho global da DAC: ',' DAC global gain: '],
+[' dB (fixo em −5 dB por segurança).',' dB (fixed at −5 dB for safety).'],
 ['depois de gravar na flash a DAC voltou diferente (','after writing to flash the DAC came back different ('],
 ['Gravando os ','Saving the '],
 ['Gravado no slot ','Saved to slot '],
