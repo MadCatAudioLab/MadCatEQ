@@ -2281,7 +2281,7 @@ let FIX=[],LEG=[],CUS=[],RAW=[];
 const OPEN={kz:false,tj:false,fiio:false,cri:false,cri7:false,epz:false,prc:false,sr:false,dev:false,game:false,iem:false,epzm:false,epzg:false,leg:true,cus:true,pre:false};
 // presets fixos por marca: .txt (preamp + filtros) aplicado cru, sem Auto EQ; liberados desde a abertura, com qualquer DAC.
 // b = [fc, ganho, Q] (PK); p = preamp do arquivo; b nulo = parâmetros ainda não recebidos (item desabilitado)
-const BRANDS=[{g:'kz',n:'Knowledge Zenith®'},{g:'tj',n:'Tanchjim®'},{g:'fiio',n:'FiiO®'},{g:'cri',n:'Crinacle® 5128'},{g:'cri7',n:'Crinacle® 711'},{g:'epz',n:'EPZ®'},{g:'prc',n:'Practiphile®'},{g:'sr',n:'Super Review® 711'}];
+const BRANDS=[{g:'kz',n:'Knowledge Zenith®'},{g:'tj',n:'Tanchjim®'},{g:'fiio',n:'FiiO®'},{g:'cri',n:'Crinacle® 5128'},{g:'cri7',n:'Crinacle® 711'},{g:'epz',n:'EPZ®'},{g:'prc',n:'Practiphile® 711'},{g:'sr',n:'Super Review® 711'}];
 const RAWP=[
  {g:'kz',n:'Music Balanced',p:0,b:[]},   // flat: o .txt não tem filtros nem preamp
  {g:'kz',n:'Bass Boost',p:-8,b:[[15,-1,3],[50,3,2.2],[100,-1.5,3],[4000,-1.5,5],[6000,3,2]]},
@@ -2412,7 +2412,7 @@ const IC={
  plus:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
  pen:'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
 };
-const GT={dev:'Device',game:'Game EQ',iem:'Targets',leg:'Fixos',cus:'Custom',kz:'Knowledge Zenith®',tj:'Tanchjim®',fiio:'FiiO®',cri:'Crinacle® 5128',cri7:'Crinacle® 711',epz:'EPZ®',prc:'Practiphile®',sr:'Super Review® 711',epzm:'Music',epzg:'Game'};
+const GT={dev:'Device',game:'Game EQ',iem:'Targets',leg:'Fixos',cus:'Custom',kz:'Knowledge Zenith®',tj:'Tanchjim®',fiio:'FiiO®',cri:'Crinacle® 5128',cri7:'Crinacle® 711',epz:'EPZ®',prc:'Practiphile® 711',sr:'Super Review® 711',epzm:'Music',epzg:'Game'};
 IC.epzg=IC.game;IC.iem=IC.brand;   // Targets (Tanchjim): ícone de fones de ouvido
 const SUBS={tj:['dev','game','iem'],epz:['epzm','epzg']};
 const AQB=['cri','cri7','prc','sr'];   // marcas só com presets Auto EQ, sem subabas   // marcas com subabas de presets Auto EQ (travadas até haver FR)
@@ -2601,8 +2601,9 @@ function draw(){
  });
  const b=cur[si];
  x.textAlign='left';x.textBaseline='top';x.fillStyle=mut;
- const t1=view==='dac'?(dac?(dac.known?'DAC (o que está gravado nela)':'DAC (Flat: leitura indisponível)'):'Conecte a DAC'):(sl?sl.name:'');
- let t2='';if(b){const t=b.type||'PK';t2=(si+1)+': '+(t!=='PK'?t+'  ':'')+Math.round(b.fc)+' Hz  '+(noGain(t)?'':(b.gain>0?'+':'')+b.gain.toFixed(1)+' dB  ')+'Q '+b.q.toFixed(2)+(tyOk(b)?'':'  (não vai para esta DAC)')}
+ const _T=s=>typeof I18N!=='undefined'?I18N.tr(s):s;   // canvas não passa pelo tradutor do DOM
+ const t1=_T(view==='dac'?(dac?(dac.known?'DAC (o que está gravado nela)':'DAC (Flat: leitura indisponível)'):'Conecte a DAC'):(sl?sl.name:''));
+ let t2='';if(b){const t=b.type||'PK';t2=(si+1)+': '+(t!=='PK'?t+'  ':'')+Math.round(b.fc)+' Hz  '+(noGain(t)?'':(b.gain>0?'+':'')+b.gain.toFixed(1)+' dB  ')+'Q '+b.q.toFixed(2)+(tyOk(b)?'':_T('  (não vai para esta DAC)'))}
  // os botões sobre o gráfico (DAC/Preset, âncora, ↺...) não cobrem o texto: se não couber ao lado deles, desce para baixo deles
  let ty=PT+3;{const ov=$('ov'),cr=c.getBoundingClientRect(),orc=ov?ov.getBoundingClientRect():null;
   if(orc&&orc.width){const tw=Math.max(x.measureText(t1).width,t2?x.measureText(t2).width:0);
@@ -2614,7 +2615,7 @@ function draw(){
   const ly=H-PB-10,lx=PL+8;x.textBaseline='middle';x.textAlign='left';
   x.beginPath();x.moveTo(lx,ly-14);x.lineTo(lx+22,ly-14);x.setLineDash([2,4]);x.strokeStyle=mut;x.lineWidth=2;x.stroke();x.setLineDash([]);
   x.beginPath();x.moveTo(lx,ly);x.lineTo(lx+22,ly);x.strokeStyle=mc;x.stroke();x.lineWidth=1;
-  x.fillStyle=mut;x.fillText(FR.name,lx+28,ly-14);x.fillText(FR.name+' + '+(view==='dac'?'EQ gravado na DAC':'preset '+(sl?sl.name:'')),lx+28,ly);
+  x.fillStyle=mut;x.fillText(FR.name,lx+28,ly-14);x.fillText(FR.name+' + '+(view==='dac'?_T('EQ gravado na DAC'):'preset '+(sl?sl.name:'')),lx+28,ly);
  }
 }
 let dragG0=0,dragY0=0;
@@ -3791,6 +3792,24 @@ const P=[
 ];
 P.slice().forEach(p=>{const t=p[0].replace(/^ +/,'');if(t!==p[0]&&t.length>=15)P.push([t,p[1].replace(/^ +/,'')])});
 P.push(['Salvar no slot em edição','Save to the slot being edited'],['LP/HP não têm ganho','LP/HP have no gain'],['em edição','editing']);
+/* revisão de tradução (09/12): frases soltas, mensagens montadas em runtime e app Android */
+Object.assign(X,{'Carregar FR':'Load FR','Conectado':'Connected','Nenhuma FR carregada.':'No FR loaded.','Fone':'Headphone','Liberar mais bandas':'Unlock more bands','Imagem carregada.':'Image loaded.','Salvar cancelado.':'Save cancelled.','Flat e ganho 0.':'Flat and gain 0.','Modo só leitura: nada foi gravado na DAC.':'Read-only mode: nothing was written to the DAC.','ganho positivo bloqueado':'positive gain blocked'});
+P.push(['Fone: ','Headphone: '],['FR carregada: ','FR loaded: '],[' arquivos)',' files)'],['. Calculando os presets (','. Calculating presets ('],[' bandas, ',' bands, '],['Target carregado: ','Target loaded: '],['Erro: ','Error: '],
+['Bandas: um número inteiro de 1 a ','Bands: an integer from 1 to '],['Os presets usam bandas PK: ligue Peak.','The presets use PK bands: turn on Peak.'],['O Auto EQ usa bandas PK: ligue Peak.','Auto EQ uses PK bands: turn on Peak.'],['Mín. e máx. iguais em Frequência ou Q.','Min and max are equal in Frequency or Q.'],
+['Só ','Only '],[' arquivo(s) importado(s) como Custom.',' file(s) imported as Custom.'],[' filtro(s) LS/HS/LP/HP importado(s).',' LS/HS/LP/HP filter(s) imported.'],[' filtro(s) LS/HS/LP/HP',' LS/HS/LP/HP filter(s)'],[' Preamp do arquivo limitado a ',' File preamp limited to '],[' Preamp do arquivo ignorado (esta DAC não tem ganho digital no app).',' File preamp ignored (this DAC has no digital gain in the app).'],[' arquivo(s) com mais de ',' file(s) with more than '],[' filtros: só ',' filters: only '],[' vão para a DAC.',' go to the DAC.'],[' Sem filtros: ',' No filters in: '],
+['A DAC aceita no máximo ','The DAC accepts at most '],['bandas','bands'],['banda(s)','band(s)'],['. Abra o cadeado para usar mais.','. Unlock to use more.'],['. Conecte a DAC para gravar nela.','. Connect the DAC to save to it.'],[' criado',' created'],[' atualizado',' updated'],['. Use esse arquivo daqui em diante.','. Use this file from now on.'],
+['Curva resultante baixada: "','Resulting curve downloaded: "'],[' e ganho (',' and gain ('],[' ficaram gravados.',' were saved.'],['Gravado na DAC','Saved on the DAC'],[' (ganho ',' (gain '],['Âncora da DAC','DAC anchor'],['bandas e preamp','bands and preamp'],
+['escrita no reg ','write to reg '],[' bloqueada',' blocked'],['leitura ','read '],
+['[MadCat] escrita de banda altera o r 0x66? ','[MadCat] does a band write change r 0x66? '],['r 0x66? SIM','r 0x66? YES'],['r 0x66? não','r 0x66? no'],['(commit): sim','(commit): yes'],['(commit): não','(commit): no'],
+['[MadCat] ganho não pegou (lido ','[MadCat] gain did not stick (read '],[', esperado ',', expected '],['): reenviando','): resending'],
+['registro inválido (slot ','invalid record (slot '],[', banda ',', band '],
+['vazio (sem EQ): partindo de Flat.','empty (no EQ): starting from Flat.'],['lido da DAC.','read from the DAC.'],[' Nada foi escrito.',' Nothing was written.'],
+['Lido da DAC: ','Read from the DAC: '],[', ganho ',', gain '],
+['?\n\nOs ','?\n\nThe '],[') voltam aos presets de fábrica',') return to the factory presets'],[' do firmware',' of the firmware'],[' e isso é gravado na DAC. Alterações não salvas nos slots se perdem; os Customs do app não são afetados.',' and this is saved to the DAC. Unsaved changes in the slots are lost; the app\'s Customs are not affected.'],['A DAC reinicia no slot A (lilás).','The DAC restarts on slot A (lilac).'],['Restaurar fábrica da ','Restore factory of '],
+[' e passa a ligar nele.',' and boots on it from then on.'],
+['. Modo só leitura: nada foi gravado na DAC.','. Read-only mode: nothing was written to the DAC.'],
+[' importado(s).',' imported.'],
+['Âncora do preset: ','Preset anchor: '],['último Salvar','last Save'],['PEQ calculado','calculated PEQ'],['arquivo','file'],['Arquivo','File'],[') fica igual à tela.',') now matches the screen.'],['O slot ','Slot ']);
 P.sort((a,b)=>b[0].length-a[0].length);
 const COL={amarelo:'yellow',ciano:'cyan',rosa:'pink','lilás':'lilac',vermelho:'red',verde:'green',azul:'blue'};
 const reCol=/([(,] ?)(amarelo|ciano|rosa|lilás|vermelho|verde|azul)(?=[,)])/g;
@@ -3806,6 +3825,7 @@ const tr=s=>{
   if(/[A-Za-zÀ-ÿ]/.test(s)){
    for(let i=0;i<P.length;i++){const p=P[i];if(out.indexOf(p[0])>=0)out=out.split(p[0]).join(p[1])}
    out=out.replace(reCol,(m,a,k)=>a+COL[k]);
+   out=out.replace(/\bhá (\d+) dias\b/g,'$1 days ago').replace(/(last check: )hoje/,'$1today').replace(/(last check: )ontem/,'$1yesterday').replace(/(last check: )nunca/,'$1never').replace(/(\d) a (−?-?\d)/g,'$1 to $2');
   }
  }
  if(cache.size>4000)cache.clear();
@@ -3859,7 +3879,7 @@ const apply=()=>{
  const b=document.getElementById('gmLang');
  if(b){b.lastChild.textContent=lang==='en'?'Português':'English';b.setAttribute('data-tip',lang==='en'?'Mudar o idioma do app para português.':'Switch the app language to English.');b.setAttribute('aria-label',lang==='en'?'Mudar para português':'Switch to English')}
 };
-const set=l=>{lang=l==='en'?'en':'pt';try{localStorage.setItem('mcLang',lang)}catch(e){}cache.clear();apply();};
+const set=l=>{lang=l==='en'?'en':'pt';try{localStorage.setItem('mcLang',lang)}catch(e){}cache.clear();apply();try{draw()}catch(e){}};   // o gráfico (canvas) é redesenhado no idioma novo
 /* confirm traduzido */
 const _cf=window.confirm.bind(window);window.confirm=s=>_cf(tr(String(s)));
 return{tr,set,get lang(){return lang},apply,start};
