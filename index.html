@@ -1011,6 +1011,31 @@ const setConn=on=>{$('cl').textContent=on?'Conectado':'Conectar'};
 let wSlot=null;
 function tellWidget(){const A=window.MCAndroid;if(!A||!A.slotState)return;const m=D&&D.multi&&!D.NOBOOT&&dev&&dac&&!D.noRead&&!ro?D.mode:(D&&dev&&dac&&(!D.multi||D.NOBOOT)?-2:-1);   /* -2: DAC conectada que não troca slot (o gatinho do widget não abre a bandeja) */if(m!==wSlot){wSlot=m;try{A.slotState(m)}catch(e){}}}
 window.MCWidgetSlot=m=>{if(!(D&&D.multi&&!D.NOBOOT&&dev&&dac&&!D.noRead&&!ro))return false;pickSlot(m);return true};
+// Seletor de Slots (exe do Windows): quando o app é aberto pelo gatinho do exe (http://127.0.0.1:47123), conta a ele
+// se há DAC de 4 slots aberta e em que slot está, e aceita a troca de slot pelos atalhos dele. Fora do exe nada muda.
+(function(){
+ if(location.protocol!=='http:'||location.hostname!=='127.0.0.1'||location.port!=='47123')return;
+ const P='/mc/',own=()=>!!(D&&D.multi&&!D.NOBOOT&&dev&&dac&&!D.noRead&&!ro);
+ const body=()=>{const q=new URLSearchParams(),o=own();let b=-1;
+  try{const v=o?localStorage.getItem('mcBoot:'+D.id):null;if(v!==null&&/^[0-3]$/.test(v))b=+v}catch(e){}
+  q.set('dev',o?1:0);q.set('ready',o&&!saving?1:0);q.set('mode',o?D.mode:-1);q.set('boot',b);return q.toString()};
+ let busy=false;
+ const tick=async()=>{
+  if(busy)return;busy=true;
+  try{
+   const r=await fetch(P+'sync',{method:'POST',body:body(),headers:{'Content-Type':'application/x-www-form-urlencoded'},cache:'no-store'});
+   const s=+(new URLSearchParams(await r.text()).get('sel'));
+   if(s>=0&&s<4)window.MCWidgetSlot(s);   // atalho do exe com o app aberto: o app troca o slot
+  }catch(e){}finally{busy=false}
+ };
+ // o app abre no idioma escolhido no exe
+ fetch(P+'names',{cache:'no-store'}).then(r=>r.text()).then(t=>{
+  const l=new URLSearchParams(t).get('lang');
+  if((l==='en'||l==='pt')&&typeof I18N!=='undefined'&&I18N.lang!==l)I18N.set(l);
+  else if(l==='en'||l==='pt'){try{localStorage.setItem('mcLang',l)}catch(e){}}
+ }).catch(()=>{}).finally(()=>{tick();setInterval(tick,300)});
+ addEventListener('pagehide',()=>{try{navigator.sendBeacon(P+'bye','x')}catch(e){}});
+})();
 const hasR=(d,id)=>d.collections.some(c=>c.outputReports.some(r=>r.reportId===id));
 const outIds=d=>{const o=new Set();d.collections.forEach(c=>c.outputReports.forEach(r=>o.add(r.reportId)));return[...o]};
 // salvar arquivo de texto: no app Android pela ponte (o WebView não baixa blobs); no navegador, download normal
@@ -3794,7 +3819,7 @@ P.slice().forEach(p=>{const t=p[0].replace(/^ +/,'');if(t!==p[0]&&t.length>=15)P
 P.push(['Salvar no slot em edição','Save to the slot being edited'],['LP/HP não têm ganho','LP/HP have no gain'],['em edição','editing']);
 /* revisão de tradução (09/12): frases soltas, mensagens montadas em runtime e app Android */
 Object.assign(X,{'Carregar FR':'Load FR','Conectado':'Connected','Nenhuma FR carregada.':'No FR loaded.','Fone':'Headphone','Liberar mais bandas':'Unlock more bands','Imagem carregada.':'Image loaded.','Salvar cancelado.':'Save cancelled.','Flat e ganho 0.':'Flat and gain 0.','Modo só leitura: nada foi gravado na DAC.':'Read-only mode: nothing was written to the DAC.','ganho positivo bloqueado':'positive gain blocked'});
-P.push(['Fone: ','Headphone: '],['FR carregada: ','FR loaded: '],[' arquivos)',' files)'],['. Calculando os presets (','. Calculating presets ('],[' bandas, ',' bands, '],['Target carregado: ','Target loaded: '],['Erro: ','Error: '],
+P.push(['Calculando o PEQ dos presets (','Calculating the presets\' PEQ ('],['Fone: ','Headphone: '],['FR carregada: ','FR loaded: '],[' arquivos)',' files)'],['. Calculando os presets (','. Calculating presets ('],[' bandas, ',' bands, '],['Target carregado: ','Target loaded: '],['Erro: ','Error: '],
 ['Bandas: um número inteiro de 1 a ','Bands: an integer from 1 to '],['Os presets usam bandas PK: ligue Peak.','The presets use PK bands: turn on Peak.'],['O Auto EQ usa bandas PK: ligue Peak.','Auto EQ uses PK bands: turn on Peak.'],['Mín. e máx. iguais em Frequência ou Q.','Min and max are equal in Frequency or Q.'],
 ['Só ','Only '],[' arquivo(s) importado(s) como Custom.',' file(s) imported as Custom.'],[' filtro(s) LS/HS/LP/HP importado(s).',' LS/HS/LP/HP filter(s) imported.'],[' filtro(s) LS/HS/LP/HP',' LS/HS/LP/HP filter(s)'],[' Preamp do arquivo limitado a ',' File preamp limited to '],[' Preamp do arquivo ignorado (esta DAC não tem ganho digital no app).',' File preamp ignored (this DAC has no digital gain in the app).'],[' arquivo(s) com mais de ',' file(s) with more than '],[' filtros: só ',' filters: only '],[' vão para a DAC.',' go to the DAC.'],[' Sem filtros: ',' No filters in: '],
 ['A DAC aceita no máximo ','The DAC accepts at most '],['bandas','bands'],['banda(s)','band(s)'],['. Abra o cadeado para usar mais.','. Unlock to use more.'],['. Conecte a DAC para gravar nela.','. Connect the DAC to save to it.'],[' criado',' created'],[' atualizado',' updated'],['. Use esse arquivo daqui em diante.','. Use this file from now on.'],
@@ -3825,7 +3850,7 @@ const tr=s=>{
   if(/[A-Za-zÀ-ÿ]/.test(s)){
    for(let i=0;i<P.length;i++){const p=P[i];if(out.indexOf(p[0])>=0)out=out.split(p[0]).join(p[1])}
    out=out.replace(reCol,(m,a,k)=>a+COL[k]);
-   out=out.replace(/\bhá (\d+) dias\b/g,'$1 days ago').replace(/(last check: )hoje/,'$1today').replace(/(last check: )ontem/,'$1yesterday').replace(/(last check: )nunca/,'$1never').replace(/(\d) a (−?-?\d)/g,'$1 to $2');
+   out=out.replace(/\bhá (\d+) dias\b/g,'$1 days ago').replace(/(last check: )hoje/,'$1today').replace(/(last check: )ontem/,'$1yesterday').replace(/(last check: )nunca/,'$1never').replace(/(\d) a (−?-?\d)/g,'$1 to $2').replace(/(PEQ \(\d+ bands\): \d+) de (\d+)/,'$1 of $2');
   }
  }
  if(cache.size>4000)cache.clear();

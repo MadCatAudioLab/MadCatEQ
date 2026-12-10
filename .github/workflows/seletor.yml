@@ -1,0 +1,42 @@
+# MadCatEQ Seletor de Slots (Windows): remonta o exe a cada push que mexa no index.html ou no código do seletor.
+# O exe embute o index.html da raiz como cópia de reserva (usada sem internet); com internet, ele já abre a versão do site.
+# O exe novo é gravado de volta em seletor-de-slots/ (commit com [skip ci]).
+name: Seletor de Slots
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - seletor-de-slots/src/**
+      - .github/workflows/seletor.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seletor
+  cancel-in-progress: false
+
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Mono
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mono-devel mono-utils > /dev/null
+
+      - name: Montar o exe
+        run: python3 seletor-de-slots/src/build.py
+
+      - name: Gravar no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add "seletor-de-slots/MadCatEQ Seletor de Slots.exe"
+          if git diff --cached --quiet; then echo "exe sem mudanças"; exit 0; fi
+          git commit -m "Seletor de Slots: exe remontado com o index.html atual [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

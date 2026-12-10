@@ -64,7 +64,11 @@ Programa para Windows que troca o slot ativo das DACs de 4 slots com firmware Ma
 - Ao sair, pode gravar o slot ativo como slot de início da DAC (pergunta, sempre ou nunca). Os outros slots voltam ao que está gravado antes dessa gravação.
 - Tema claro, escuro ou automático (segue o Windows).
 
-Para editar o EQ, use o MadCatEQ no navegador. O atalho "Editar no app" do programa abre um editor embutido que reconhece só a KZ AM02 e a QKZ TC Max MadCat.
+- Em português ou inglês: no menu do ícone da bandeja, **English** / **Português**. Sem escolha feita, segue o idioma do Windows.
+
+O botão "Editar no app" abre o MadCatEQ completo numa janela do Chrome ou do Edge, com todas as DACs e no mesmo idioma do programa. Com internet, o programa abre sempre a versão mais recente do site e guarda uma cópia; sem internet, usa a última cópia guardada (ou a que vem dentro do exe). Com o app aberto, os atalhos continuam trocando o slot pelo próprio app. Os Customs e a FR do fone abertos por esse botão ficam separados dos do site no navegador (use Exportar/Importar para levar de um para o outro).
+
+O exe é remontado sozinho (GitHub Actions) a cada mudança no `index.html`; o código fica em [`seletor-de-slots/src`](seletor-de-slots/src/).
 
 **Funciona com:** KZ AM02 MadCat, QKZ TC Max MadCat e JCALLY JM12 MadCat. O programa confere o firmware MadCat antes de enviar qualquer comando e ignora as DACs de fábrica.
 
@@ -147,7 +151,7 @@ Também dá para baixar o `index.html` e abrir localmente.
 
 ## English
 
-The app starts in Portuguese. To switch to English, click the **gear** icon (top right) and choose **English** (globe icon) at the bottom of the menu. The choice is remembered; use the same button (now **Português**) to switch back. This works in the website, the Android app and the headphone HTML.
+The app starts in Portuguese. To switch to English, click the **gear** icon (top right) and choose **English** (globe icon) at the bottom of the menu. The choice is remembered; use the same button (now **Português**) to switch back. This works in the website, the Android app and the headphone HTML. In the Windows **MadCatEQ Slot Selector**, right-click the tray icon and choose **English** (or **Português**); without a choice it follows the Windows language, and "Edit in the app" opens MadCatEQ in the same language.
 
 ## Aviso
 
