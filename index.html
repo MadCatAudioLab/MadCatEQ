@@ -1602,7 +1602,7 @@ function mkWP(o,pre){
    // Black Pearl 0.6: o firmware recalcula a prateleira com Q/√2 (bug do firmware) -> o campo Q leva Q×√2; LP/HP vão com ganho 0
    const qf=cl(b.q,this.QMIN,this.QMAX)*(this.isShelf(t)&&this.SHELF_Q?this.SHELF_Q:1);
    const f=Math.round(cl(b.fc,20,20000)),q=Math.round(qf*256),g=t==='LP'||t==='HP'?0:Math.round(cl(b.gain,-this.GMAX,this.GMAX)*256);
-   o.push(f&255,f>>8&255,q&255,q>>8&255,g&255,g>>8&255,ty,0x00,n);
+   o.push(f&255,f>>8&255,q&255,q>>8&255,g&255,g>>8&255,ty,this.SLOT_PRE?(this.preB|0)&255:0x00,n);   // SLOT_PRE (Black Pearl): [34] = preamp do slot
    return{d:o,ovf};
   },
   gByte(db){return Math.round(cl(db,this.PRE.min,this.PRE.max)/this.PRE.step)&255},
@@ -1648,8 +1648,14 @@ function mkWP(o,pre){
   async read(){
    const rs=[];let pre=0,gOk=false;
    if(!ro){
-    for(let i=0;i<this.NB;i++){try{rs.push(this.parseB(await this.rd(0x09,[0,0,i,0],1200)))}catch(x){break}if(!rs[i])break}
-    if(rs.length===this.NB&&rs.every(Boolean)){try{const g=await this.preRd();if(this.PRE)pre=cl(this.PRE_CMD===undefined?Math.round(this.preDb(g)):this.preDb(g),this.PRE.min,this.PRE.max);else this.gRaw=this.gainRaw(g);gOk=true}catch(x){}}
+    for(let i=0;i<this.NB;i++){try{const d=await this.rd(0x09,[0,0,i,0],1200);rs.push(this.parseB(d));if(i===this.NB-1)this.p34=s8(d[34])}catch(x){break}if(!rs[i])break}
+    if(this.SLOT_PRE&&rs.length===this.NB&&rs.every(Boolean)){
+     pre=cl(this.p34|0,this.PRE.min,this.PRE.max);this.preB=pre;gOk=true;
+     // ganho global (01 03) fixo em −5 dB por segurança, como na JM98 Max
+     let gg=null;try{gg=this.gainRaw(await this.preRd())}catch(x){}
+     if(gg!==-5){await this.wsend(this.preCmd(-5));console.log('[MadCat] ganho global ajustado para -5 dB (segurança); era '+gg)}
+     console.log('[MadCat] preamp do slot [34] = '+pre);
+    }else if(rs.length===this.NB&&rs.every(Boolean)){try{const g=await this.preRd();if(this.PRE)pre=cl(this.PRE_CMD===undefined?Math.round(this.preDb(g)):this.preDb(g),this.PRE.min,this.PRE.max);else this.gRaw=this.gainRaw(g);gOk=true}catch(x){}}
     if(this.GG_NOTE&&gOk){try{const g=await this.rd(0x03,[0],1200),v=s16(g[3]|g[4]<<8)/256;this.ggDb=v}catch(x){this.ggDb=null}}
    }
    const full=rs.length===this.NB&&rs.every(Boolean),r=rs[0]||null,fwm=this.fw?' (firmware '+this.fw+')':'';
@@ -1678,6 +1684,7 @@ function mkWP(o,pre){
   },
   // bandas que mudaram -> aplicar -> ganho (ordem do site). n = nº de bandas com ganho (mín. 1) ou, no Salvar, a tag do preset
   async core(bs,pre,tag){
+   if(this.SLOT_PRE&&pre!==undefined)this.preB=Math.round(cl(pre,this.PRE.min,this.PRE.max));
    const n=this.TAG_FIXED!==undefined?this.TAG_FIXED:tag===undefined?(this.LIVE_TAG!==undefined?this.LIVE_TAG:Math.max(1,bs.filter(active).length)):tag,pl=this.plan(bs);
    // banda que não cabe: vai como PK neutra (ganho 0, coeficientes neutros), nunca saturada
    const want=bs.map((b,i)=>pl.drop.has(i)?this.enc({type:'PK',fc:b.fc,gain:0,q:b.q},i,n,[1,0,0,0,0]):this.enc(b,i,n,pl.C[i]));
@@ -1692,7 +1699,7 @@ function mkWP(o,pre){
     if(this.sent[i]!==k||(this.ALL_BANDS&&chg)){await this.wsend(want[i].d);this.sent[i]=k;wrote=true}
    }
    if(wrote)await this.wsend(FLUSH);
-   if(this.PRE&&((wrote&&!this.GAIN_ONLY_CH)||this.preSent!==pre)){
+   if(this.PRE&&!this.SLOT_PRE&&((wrote&&!this.GAIN_ONLY_CH)||this.preSent!==pre)){
     const chg=this.preSent!==pre;
     if(wrote)await sleep(this.GAP_MS);   // logo depois do 01 0A a DAC recarrega os filtros e pode perder o 01 03
     await this.wsend(this.preCmd(pre));this.preSent=pre;   // sem PRE: nunca envia ganho
@@ -1751,8 +1758,8 @@ const TRNBP=mkWP({
   // Dump do firmware 0.6 (relatorio-trn-black-pearl.md): o firmware recalcula cada banda a partir de freq/Q/ganho/tipo (ignora os coeficientes);
   // tipos 1 = LS, 2 = PK, 3 = HS, 4 = LP, 5 = HP; as prateleiras saem com Q/√2 (sqrt(A+A)/Q) -> o app envia Q×√2 (curva RBJ exata).
   TYPEMAP:{PK:2,LS:1,HS:3,LP:4,HP:5},SHELF_Q:Math.SQRT2,FW_OK:'0.6',ALL_BANDS:true,VIEW_FS:48000,RECALC:true,   // pacote a 96 kHz (como o app oficial); gráfico a 48 kHz
-  PRE:{min:-16,max:6,step:1},
-  preTip:'Ganho digital da DAC (comando 01 03 da Walkplay), de −16 a +6 dB, em passos de 1.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.'
+  PRE:{min:-16,max:6,step:1},SLOT_PRE:true,preB:0,p34:0,   // preamp = byte [34] das 10 bandas (como na JM98 Max), gravado com as bandas; ganho global 01 03 fixo em −5 dB
+  preTip:'Preamp (ganho digital da DAC), de −16 a +6 dB, em passos de 1.\nVai junto com as bandas e é gravado no Salvar.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.'
 },'mcTRNBP');
 // Tanchjim Bunny Gaming (cabo USB-C com DSP): sequência do app oficial Tanchjim (relatorio-tanchjim-bunny-gaming.md).
 // Tempo real = bandas alteradas (01 09 18 …) → 01 0A 04 00 00 FF FF → 01 03 02 00 <ganho>; Salvar = o mesmo + 01 01 00. Coeficientes a 96 kHz.
@@ -1868,7 +1875,9 @@ const POSITION=mkWP({
 //  - 01 01 00 grava todos os slots de uma vez na flash (sem reiniciar);
 //  - o app NÃO consegue trocar o slot ativo: ele só lê o slot do botão (80 00 08 AC 64 10 00 → payload[8] = 1..3) e acompanha o botão;
 //  - clicar numa bolinha = ler as 10 bandas do slot e regravá-las nele (a DAC passa a tocar essa curva; o LED não muda);
-//  - ganho global: 01 03 02 00 <int8, −16 a +6> (lido no 80 03), igual à Black Pearl; vale na hora, age depois dos filtros;
+//  - preamp de cada slot = byte [34] das 10 bandas (s8, −16 a +6), gravado com o slot (confirmado na DAC em 10/12);
+//  - ganho global (01 03 02 00 <int8>, lido no 80 03) fica fixo em −5 dB por segurança: o app o ajusta ao conectar e não mexe mais;
+//  - Salvar: 01 01 00 e 4 s sem nenhum pacote USB (tráfego durante a gravação deixa a página de EQ apagada);
 //  - nunca enviar: 01 00, 01 FF, 01 05, 01 17, 01 0A (só 01 09 18, 01 03 e 01 01 00 passam pela trava); 80 00 só no endereço 0x1064AC;
 //  - leitura "sem resposta" ocasional: repetida até 3 vezes (sem risco). Só PK (type 2) até os outros códigos serem testados.
 const JM98_SLOTS=[{k:'1',n:'amarelo',c:'#e0b400'},{k:'2',n:'ciano',c:'#1fb5c9'},{k:'3',n:'rosa',c:'#ec5fa6'}];
@@ -1876,8 +1885,9 @@ const JM98=mkWP({
   id:'jm98',name:'JCALLY JM98 Max',vid:0x0666,pid:0x0881,
   NB:10,NEU:[31,62,125,250,500,1000,2000,4000,8000,16000],LIVE_MS:150,RECALC:true,VIEW_FS:48000,   // o firmware calcula o próprio filtro (Q28) e ignora os coeficientes enviados
   multi:true,NOBOOT:true,SLOTS:JM98_SLOTS,FW_OK:'V0.1',RD_X:[0x00],GAPW:30,
-  PRE:{min:-16,max:6,step:1},   // ganho global = 01 03 02 00 <int8>, como na Black Pearl (confirmado: a DAC devolve o valor no 80 03; age depois dos filtros, os coeficientes não mudam)
-  preTip:'Ganho digital da DAC (comando 01 03 da Walkplay), de −16 a +6 dB, em passos de 1.\nÉ da DAC toda, não de um slot.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.',
+  PRE:{min:-16,max:6,step:1},   // preamp do SLOT = byte [34] das 10 bandas (s8, dB inteiros; gravado na flash com o slot, troca com o botão). Confirmado na DAC em 10/12
+    // ganho global = 01 03 02 00 <int8>, como na Black Pearl (confirmado: a DAC devolve o valor no 80 03; age depois dos filtros, os coeficientes não mudam)
+  preTip:'Preamp do slot (ganho digital da DAC), de −16 a +6 dB, em passos de 1.\nCada slot tem o seu; vai junto com as bandas e é gravado no Salvar.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.',
   mode:0,btn:0,snap:null,hear:false,tagB:0,preB:0,snapBad:false,
   // trava de escrita: só banda (01 09 18, slots 0–2) e gravar na flash (01 01 00)
   wsend(bytes){
@@ -1906,7 +1916,7 @@ const JM98=mkWP({
   wantOf(bs,sl){const pl=this.plan(bs);return bs.map((b,i)=>this.encSlot(b,i,sl,pl.C[i]))},
   recOf(d){return{raw:d.slice(7,36),empty:false}},
   async putRaw(sl,rec){for(let i=0;i<10;i++)await this.wsend([0x01,0x09,0x18,sl,i,0x00,0x00,...rec[i].raw])},
-  async putBands(sl,bs){const w=this.wantOf(bs,sl);for(let i=0;i<10;i++)await this.wsend(w[i].d);return w.map(x=>this.recOf(x.d))},
+  async putBands(sl,bs){const k=this.preB;this.preB=0;const w=this.wantOf(bs,sl);this.preB=k;for(let i=0;i<10;i++)await this.wsend(w[i].d);return w.map(x=>this.recOf(x.d))},
   async open(){
    this.snap=null;this.snapBad=false;this.sent=null;this.preSent=null;this.hear=false;this.tagB=0;this.preB=0;
    let fw=null;
@@ -1924,8 +1934,10 @@ const JM98=mkWP({
   },
   async read(){
    const sl=this.mode,I=JM98_SLOTS[sl],rec=await this.readSlot(sl),emp=this.slotEmpty(rec);
-   let pre=0,gOk=false;try{pre=cl(await this.rdGain(),this.PRE.min,this.PRE.max);gOk=true}catch(x){}
-   this.preSent=gOk?pre:null;
+   const pre=emp?0:cl(s8(rec[9].raw[27]),this.PRE.min,this.PRE.max);this.preB=pre&255;
+   let gg=null;try{gg=await this.rdGain()}catch(x){}
+   if(!ro&&gg!==null&&gg!==-5){await this.wsend(this.preCmd(-5));gg=-5;console.log('[MadCat] JM98: ganho global ajustado para -5 dB (segurança)')}
+   console.log('[MadCat] JM98: preamp do slot [34] = '+rec.map(r=>s8(r.raw[27])).join(',')+' | ganho global 01 03 = '+gg);
    if(!this.hear&&!emp)for(const r of rec)if(!r.b.t){toast('Atenção: o slot tem filtros de um tipo que este app não usa nele; foram tratados como PK.',1);break}
    const bands=emp?flat():rec.map(r=>({type:'PK',fc:r.b.fc,gain:+r.b.g.toFixed(2),q:+r.b.q.toFixed(3)}));
    let msg;
@@ -1936,7 +1948,7 @@ const JM98=mkWP({
     msg='Slot '+I.k+' ('+I.n+') '+(emp?'vazio: tocando Flat.':'lido e tocando agora.')+(sl!==this.btn?' O botão físico está no '+JM98_SLOTS[this.btn].n+': no próximo toque a DAC volta ao slot dele.':'');
    }else msg='Slot '+I.k+' ('+I.n+') '+(emp?'vazio (sem EQ): partindo de Flat.':'lido da DAC.')+' Nada foi escrito.';
    if(this.fw!==null&&this.fw!==this.FW_OK)msg+=' Firmware '+this.fw+' ainda não analisado.';
-   if(!gOk)msg+=' Ganho não lido; assumido 0.';
+   if(gg!==null&&gg!==-5)msg+=' Ganho global da DAC: '+gg+' dB (fixo em −5 dB por segurança).';
    return{bands,pre,known:!emp,slot:sl,msg,warn:false};
   },
   // clique numa bolinha: o slot em edição passa a ser o clicado (o app não troca o slot do botão)
@@ -1946,7 +1958,7 @@ const JM98=mkWP({
   // ganho global (01 03): lê o valor da DAC (80 03; a DAC devolve o int8 no byte [4], com extensão de sinal depois)
   async rdGain(){const d=await this.rdR(0x03,[0],1200);return s8(d[4])},
   // reenvia o ganho até 3 vezes se a DAC não ficou com ele; devolve true se conferiu
-  async gainCheck(pre){
+  async gainCheck(pre){return true;
    const want=Math.round(cl(pre,this.PRE.min,this.PRE.max));
    for(let t=0;t<4;t++){
     let got;try{got=await this.rdGain()}catch(x){return false}
@@ -1959,10 +1971,10 @@ const JM98=mkWP({
   },
   // grava as 10 bandas (sempre as 10, de 0 a 9) no slot em edição, só se algo mudou; o ganho vai só quando muda
   async core(bs,pre){
+   if(pre!==undefined)this.preB=Math.round(cl(pre,this.PRE.min,this.PRE.max))&255;
    const sl=this.mode,w=this.wantOf(bs,sl),k=w.map(x=>x.d.join(','));
    if(!this.sent||this.sent.s!==sl)this.sent={s:sl,a:new Array(10).fill(null)};
    if(!k.every((x,i)=>x===this.sent.a[i])){for(let i=0;i<10;i++){await this.wsend(w[i].d);this.sent.a[i]=k[i]}}
-   if(pre!==undefined&&this.preSent!==pre){await this.wsend(this.preCmd(pre));this.preSent=pre}
    return w;
   },
   async sync(bs,pre){await this.core(bs,pre)},
@@ -1974,11 +1986,26 @@ const JM98=mkWP({
    if(!confirm('O slot '+nm+' está vazio (sem EQ).\n\nPreencher com Flat e salvar? Sem isso, o botão da DAC cairia em um slot sem EQ.'))throw new Error('Salvar cancelado.');
    for(const t of em)this.snap[t]=await this.putBands(t,flat());
   },
-  async flashNow(){await sleep(300);await this.wsend([0x01,0x01,0x00]);await sleep(300)},
+  // 01 01 00 apaga e regrava a página de EQ (0x3C800) na flash. Pacote USB durante a gravação a interrompe e deixa
+  // a página apagada (slots vazios, FFFF; visto na DAC real em 10/12). Por isso: 01 01 00 e 4 s de silêncio.
+  async flashNow(){
+   await sleep(500);
+   await this.wsend([0x01,0x01,0x00]);
+   toast('Gravando na flash da DAC… não desconecte.');
+   await sleep(4000);
+  },
+  // depois da flash: relê o slot; se a DAC voltou diferente, o Salvar não deu certo
+  async afterFlash(sl,bs){
+   let msg='';
+   try{await this.verify(sl,bs)}catch(x){msg=x.message}
+   console.log('[MadCat] conferência depois da flash: '+(msg||'bandas iguais'));
+   if(msg)throw new Error('depois de gravar na flash a DAC voltou diferente ('+msg.replace('; nada foi gravado','')+')');
+  },
   // confere o slot gravado relendo as 10 bandas (freq, Q e ganho) antes de mandar para a flash
   async verify(sl,bs){
    const r=await this.readSlot(sl);
    for(let i=0;i<10;i++){const b=bs[i],x=r[i].b;if(Math.abs(Math.round(b.fc)-x.fc)>1||Math.abs(b.q-x.q)>0.011||Math.abs(b.gain-x.g)>0.011)throw new Error('a DAC não ficou com a banda '+(i+1)+' do slot '+JM98_SLOTS[sl].n+'; nada foi gravado');if(r[i].empty)throw new Error('slot sem EQ depois da gravação; nada foi gravado')}
+   console.log('[MadCat] JM98: preamp [34] relido = '+r.map(x=>s8(x.raw[27])).join(',')+' (esperado '+s8(this.preB)+')');
   },
   // Salvar no slot em edição. O 01 01 00 grava todos os slots: os outros voltam antes ao que está na flash
   async save(bs,pre){
@@ -1995,6 +2022,7 @@ const JM98=mkWP({
    await this.gainCheck(pre);
    await this.verify(sl,sendList(bs));
    await this.flashNow();
+   await this.afterFlash(sl,sendList(bs));
    this.snap[sl]=w.map(x=>this.recOf(x.d));
    return{msg:'Gravado no slot '+JM98_SLOTS[sl].k+' ('+JM98_SLOTS[sl].n+')'};
   },
@@ -2010,6 +2038,7 @@ const JM98=mkWP({
    const ram=[];for(let t=0;t<3;t++)ram.push(t===sl?w.map(x=>this.recOf(x.d)):await this.readSlot(t));
    if(ram.every((r,t)=>this.sameSlot(r,this.snap[t])))return{same:true};
    await this.flashNow();
+   await this.afterFlash(sl,sendList(bs));
    this.snap=ram;
    return{};
   },
@@ -2020,7 +2049,7 @@ const JM98=mkWP({
    const order=[0,1,2].filter(t=>t!==this.btn).concat([this.btn]);   // o slot do botão por último: é o que toca
    const sn=[null,null,null];
    for(const t of order)sn[t]=await this.putBands(t,F[t]);
-   await sleep(60);await this.wsend(this.preCmd(0));this.preSent=0;await this.gainCheck(0);   // ganho de fábrica = 0 dB, conferido
+   
    await this.flashNow();
    this.snap=sn;this.mode=this.btn;this.hear=false;this.sent=null;
   }
@@ -3747,6 +3776,12 @@ const P=[
 ['Firmware sem o patch detectado: grave o JCALLY_JM12_MadCat.bin.','Firmware without the patch detected: flash JCALLY_JM12_MadCat.bin.'],
 ['Fábrica enviada, mas ','Factory sent, but '],
 ['Gravando o slot de início…','Saving the boot slot…'],
+['Gravando na flash da DAC… não desconecte.','Writing to the DAC flash… do not disconnect.'],
+['Preamp (ganho digital da DAC), de −16 a +6 dB, em passos de 1.\nVai junto com as bandas e é gravado no Salvar.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.','Preamp (digital gain of the DAC), from −16 to +6 dB, in steps of 1.\nIt goes with the bands and is saved on Save.\nSounds in real time.\nDouble-click the control = 0.\nEditing with the lock open.'],
+['Preamp do slot (ganho digital da DAC), de −16 a +6 dB, em passos de 1.\nCada slot tem o seu; vai junto com as bandas e é gravado no Salvar.\nSoa em tempo real.\nDuplo clique no controle = 0.\nEdição com o cadeado aberto.','Slot preamp (digital gain of the DAC), from −16 to +6 dB, in steps of 1.\nEach slot has its own; it goes with the bands and is saved on Save.\nSounds in real time.\nDouble-click the control = 0.\nEditing with the lock open.'],
+[' Ganho global da DAC: ',' DAC global gain: '],
+[' dB (fixo em −5 dB por segurança).',' dB (fixed at −5 dB for safety).'],
+['depois de gravar na flash a DAC voltou diferente (','after writing to flash the DAC came back different ('],
 ['Gravando os ','Saving the '],
 ['Gravado no slot ','Saved to slot '],
 ['HTML do fone gerado: "','Headphone HTML generated: "'],
