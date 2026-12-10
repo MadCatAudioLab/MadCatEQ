@@ -1974,7 +1974,21 @@ const JM98=mkWP({
    if(!confirm('O slot '+nm+' está vazio (sem EQ).\n\nPreencher com Flat e salvar? Sem isso, o botão da DAC cairia em um slot sem EQ.'))throw new Error('Salvar cancelado.');
    for(const t of em)this.snap[t]=await this.putBands(t,flat());
   },
-  async flashNow(){await sleep(300);await this.wsend([0x01,0x01,0x00]);await sleep(300)},
+  // 01 01 00 apaga e regrava a página de EQ (0x3C800) na flash. Pacote USB durante a gravação a interrompe e deixa
+  // a página apagada (slots vazios, FFFF; visto na DAC real em 10/12). Por isso: 01 01 00 e 4 s de silêncio.
+  async flashNow(){
+   await sleep(500);
+   await this.wsend([0x01,0x01,0x00]);
+   toast('Gravando na flash da DAC… não desconecte.');
+   await sleep(4000);
+  },
+  // depois da flash: relê o slot; se a DAC voltou diferente, o Salvar não deu certo
+  async afterFlash(sl,bs){
+   let msg='';
+   try{await this.verify(sl,bs)}catch(x){msg=x.message}
+   console.log('[MadCat] conferência depois da flash: '+(msg||'bandas iguais'));
+   if(msg)throw new Error('depois de gravar na flash a DAC voltou diferente ('+msg.replace('; nada foi gravado','')+')');
+  },
   // confere o slot gravado relendo as 10 bandas (freq, Q e ganho) antes de mandar para a flash
   async verify(sl,bs){
    const r=await this.readSlot(sl);
@@ -1995,6 +2009,7 @@ const JM98=mkWP({
    await this.gainCheck(pre);
    await this.verify(sl,sendList(bs));
    await this.flashNow();
+   await this.afterFlash(sl,sendList(bs));
    this.snap[sl]=w.map(x=>this.recOf(x.d));
    return{msg:'Gravado no slot '+JM98_SLOTS[sl].k+' ('+JM98_SLOTS[sl].n+')'};
   },
@@ -2010,6 +2025,7 @@ const JM98=mkWP({
    const ram=[];for(let t=0;t<3;t++)ram.push(t===sl?w.map(x=>this.recOf(x.d)):await this.readSlot(t));
    if(ram.every((r,t)=>this.sameSlot(r,this.snap[t])))return{same:true};
    await this.flashNow();
+   await this.afterFlash(sl,sendList(bs));
    this.snap=ram;
    return{};
   },
@@ -3747,6 +3763,8 @@ const P=[
 ['Firmware sem o patch detectado: grave o JCALLY_JM12_MadCat.bin.','Firmware without the patch detected: flash JCALLY_JM12_MadCat.bin.'],
 ['Fábrica enviada, mas ','Factory sent, but '],
 ['Gravando o slot de início…','Saving the boot slot…'],
+['Gravando na flash da DAC… não desconecte.','Writing to the DAC flash… do not disconnect.'],
+['depois de gravar na flash a DAC voltou diferente (','after writing to flash the DAC came back different ('],
 ['Gravando os ','Saving the '],
 ['Gravado no slot ','Saved to slot '],
 ['HTML do fone gerado: "','Headphone HTML generated: "'],
