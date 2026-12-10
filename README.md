@@ -41,7 +41,7 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 | Tanchjim Bunny Gaming | CB1200au (Walkplay) | 3302:C226 |
 | EPZ G20 Pro | CB1200au (Walkplay) | 3302:C217 |
 | NiceHCK Tears | CB1200au (Walkplay) | 3302:129E |
-| TRN Black Pearl | Walkplay | 3302:43E8 |
+| TRN Black Pearl ⁶ | Walkplay | 3302:43E8 |
 | Moondrop Position | Walkplay | 35D8:0123 |
 | JCALLY JM98 Max ⁵ | Walkplay (3 slots) | 0666:0881 |
 
@@ -52,6 +52,8 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 ⁴ **Ainda não testada com o firmware de fábrica.** Comportamento esperado: o app trata a DAC como um slot só, o vermelho. Ao conectar, se ela estiver em outro slot, o app a leva ao vermelho com os valores que ele já tem (o mesmo acontece se o botão trocar de slot com o app aberto). Edição em tempo real, ganho de −12 a 0 dB, filtros PK/LS/HS/LP/HP e Salvar gravam sempre no vermelho; os outros 3 slots ficam como estão. Sem troca de slot pelo app, sem escolha do slot de início e sem restaurar fábrica (essas funções exigem o firmware MadCat).
 
 ⁵ **Testada com o app (10/12/2026).** A DAC tem 3 slots no botão de EQ (amarelo, ciano e rosa). O app acompanha o botão: lê, edita e salva o slot em uso (10 bandas PK). Clicar numa bolinha edita outro slot e o som passa a ser o dele, mas o LED continua onde o botão está; o próximo toque no botão volta ao slot dele. Como o Salvar grava todos os slots de uma vez, os outros dois voltam antes ao que está gravado (o círculo colorido do Salvar grava os 3 como estão). Se algum slot estiver vazio, o app pergunta e o preenche com Flat. Preamp de −16 a +6 dB por slot (gravado junto com as bandas; o ganho global da DAC fica fixo em −5 dB por segurança). Sem filtros LS/HS/LP/HP por enquanto. O app não troca o slot do botão nem escolhe o slot de início.
+
+⁶ Preamp de −16 a +6 dB gravado junto com as bandas (byte [34] do registro, como na JCALLY JM98 Max); o ganho global da DAC fica fixo em −5 dB por segurança.
 
 ## MadCatEQ Seletor de Slots (Windows)
 
