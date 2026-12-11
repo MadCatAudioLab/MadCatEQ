@@ -44,7 +44,7 @@ Parametric EQ (PEQ) for USB DACs that runs right in the browser over **WebHID**.
 | TRN Black Pearl ⁶ | Walkplay | 3302:43E8 |
 | Moondrop Position | Walkplay | 35D8:0123 |
 | JCALLY JM98 Max ⁵ | Walkplay (3 slots) | 0666:0881 |
-| Soundbrenner in-ear monitors ⁷ | KT02F20B | 31B2:0111 |
+| HE Long Zhong Dui ⁷ | KT02F20B | 31B2:0111 |
 
 ² Preamp from −12 to 0 dB (the DAC's own digital gain), written by Save together with the bands; filters up to ±10 dB.
 
@@ -163,6 +163,7 @@ Use at your own risk. Writing parameters to the DAC changes the device's configu
 
 - **DanDan Tech**, for help testing the DACs. Channel on [YouTube](https://www.youtube.com/@dandantech) and group on [Telegram](https://t.me/dandantechdesconto).
 - **Moroccan Man Mectonsa**, for help testing the JCALLY JM98 Max.
+- **Lorenzo Javier**, an inspiration and a friend, for his help testing the DACs and his suggestions to improve the app.
 - **[Audiocular Aura (AuraPEQ)](https://github.com/mandy321/Audiocular-Aura)**, by mandy321, for the help and the reference during development.
 - **[devicePEQ](https://github.com/jeromeof/devicePEQ)**, by Jerome O'Flaherty (jeromeof), for the Walkplay protocol reference.
 - **[KTLAB](https://github.com/eyad-elghareeb/kt0231h)**, by eyad-elghareeb, based on [kt02h20-control](https://github.com/gxcreator/kt02h20-control) by gxcreator, for the reference on the KT DACs.
