@@ -221,7 +221,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 </div></div>
 
 <div class="r" id="crow">
- <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, JCALLY JM98 Max, QKZ TC Max, JCALLY JM12, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears e Moondrop Position.&#10;KZ AM02 de fábrica: edita e grava só o slot vermelho.&#10;Nas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
+ <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, JCALLY JM98 Max, QKZ TC Max, JCALLY JM12, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears, Moondrop Position e Soundbrenner in-ear monitors.&#10;KZ AM02 de fábrica: edita e grava só o slot vermelho.&#10;Nas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
 </div>
 
 <div class="lay">
@@ -1263,6 +1263,37 @@ const JM12S=Object.assign({},ktBase,{
  async read(){return{bands:await this.readBands(),pre:0}}
 });
 
+// ---------- Soundbrenner in-ear monitors (KT02F20B, firmware KT_Helios_v1b, CDSV001.004, git fda7406, de fábrica) ----------
+// Dump de 11/12 (flash 0x80000–0x8FFFF, SHA-256 4f58d595…): VID:PID 31B2:0111, o mesmo da QKZ TC Max e da JCALLY JM12 de fábrica; separada
+// pelo nome do produto USB ("Soundbrenner in-ear monitors") e conferida pelo hash do firmware (r 0x10 = "fda7") antes de qualquer escrita.
+// Um slot só: REG: de fábrica em 0x81000, salvo em 0x82000 (o boot carrega o 0x82000 se começar com "REG:"). 5 bandas em r 0x26–0x2F
+// (Hz ×1, Q×1000), EQ ligado em r 0x24, Salvar 0x53 (apaga e grava o 0x82000 e reinicia). Tipos PK/LS/HS/LP/HP como nas outras KT.
+// Gain = r 0x66 byte 0 (dB×2 com sinal, byte 1 = 0x02). Desmontagem: o laço de áudio, na mensagem 5 ("volume do host mudou", 0x84a54),
+// soma o byte 0 do r 0x66 ao volume de cada canal (0x408f0), no estágio USB2DAC_VOL, antes do EQ (mesma lógica da KZ AM02): é preamp
+// de verdade. A escrita 0x57 do r 0x66 (0x83044 → ROM 0xd138) não posta a mensagem 5: o ganho novo só passa a valer na próxima mudança
+// de volume do sistema; no boot vale o salvo (o host manda o volume ao enumerar). Só atenuação (KT02F20B): −12 a 0 dB.
+// Não usado: r 0x3B (PGA analógico, depois do DAC; não evita clipping do EQ). 0x43 bloqueado (apaga o 0x82000 = volta à fábrica).
+const SNDBR=Object.assign({},ktBase,{
+ id:'sndbr',name:'Soundbrenner in-ear monitors',vid:0x31B2,pid:0x0111,PN:/Soundbrenner/i,
+ RG:0x66,checkG:true,PRE:{min:-12,max:0,step:0.5},IMP_MAX:0,HASH:0x37616466,volTold:false,
+ preTip:'Gain da DAC (preamp do preset), de −12 a 0 dB.\nNesta DAC o Gain passa a soar quando o volume do sistema muda (mexa no volume uma vez); grava no Salvar e vale ao religar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
+ reset(){ktBase.reset.call(this);this.volTold=false},
+ async open(){
+  let h=null;for(let t=0;t<3&&h===null;t++){try{h=(await KT.rd(0x10,900))>>>0}catch(x){}}
+  if(h!==this.HASH){ro=true;log('Firmware diferente do esperado para esta DAC (CDSV001.004, fda7406; lido '+(h===null?'?':hx(h))+'). Modo só leitura: nada será escrito na DAC.',1)}
+  await this.readEn();
+ },
+ async read(){
+  const bands=await this.readBands(),raw=await this.readGain();
+  return{bands,pre:cl(raw,this.PRE.min,this.PRE.max),raw,note:raw>this.PRE.max?' Ganho acima de 0 dB: o app só mostra até 0.':''};
+ },
+ // o firmware só aplica o r 0x66 quando o volume do host muda: avisa uma vez por conexão
+ async writeGainByte(b){
+  await ktBase.writeGainByte.call(this,b);
+  if(!this.volTold){this.volTold=true;toast('O Gain passa a soar quando o volume do sistema muda: mexa no volume uma vez.',1)}
+ }
+});
+
 // ---------- FiiO JadeAudio JA11 (KT02H20B, firmware FiiO V2.2) ----------
 function crc8(a){let c=0;for(const x of a){c^=x;for(let j=0;j<8;j++)c=c&1?(c>>>1)^0x8C:c>>>1}return c}
 const i16=v=>{v=Math.round(v);return v<0?v+65536:v};
@@ -2062,7 +2093,7 @@ const JM98=mkWP({
   }
 },'mcJM98');
 
-const DRV=[TCMAX,JM12S,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZC04,JM12];
+const DRV=[TCMAX,JM12S,SNDBR,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZC04,JM12];
 // mesmo VID:PID em mais de um driver (Bunny e 12 a.m. MadCat): vale o driver cujo PN casa com o nome do produto USB; senão, o que não tem PN
 // restaurar fábrica só se o nome USB da DAC aberta casa com o da tabela FACT do driver (FPN)
 const factOk=()=>!!(dev&&D&&D.factory&&(!D.FPN||D.FPN.test(dev.productName||'')));
@@ -3644,7 +3675,7 @@ const P=[
 ['Importar .txt (Squiglink / Equalizer APO / AutoEQ).\nCada arquivo vira um Custom.','Import .txt (Squiglink / Equalizer APO / AutoEQ).\nEach file becomes a Custom.'],
 ['Normalização, como no squiglink.\ndB: mesmo volume percebido (phon).\nHz: as curvas se encontram nessa frequência.\nVazio (auto): cada preset usa os valores do squiglink de onde veio.\nPreenchido: vale para todos.','Normalization, as in squiglink.\ndB: same perceived loudness (phon).\nHz: the curves meet at that frequency.\nEmpty (auto): each preset uses the squiglink values it came from.\nFilled: applies to all.'],
 ['Parear a DAC via USB.\nReconhece: ','Pair the DAC over USB.\nRecognizes: '],
-[' e Moondrop Position.\nKZ AM02 de fábrica: edita e grava só o slot vermelho.\nNas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC).',' and Moondrop Position.\nFactory KZ AM02: edits and saves only the red slot.\nOn 3- or 4-slot DACs the app always reads and saves the active slot (DAC button).'],
+[' e Soundbrenner in-ear monitors.\nKZ AM02 de fábrica: edita e grava só o slot vermelho.\nNas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC).',' and Soundbrenner in-ear monitors.\nFactory KZ AM02: edits and saves only the red slot.\nOn 3- or 4-slot DACs the app always reads and saves the active slot (DAC button).'],
 ['Quantas bandas o Auto EQ gera.\nVem preenchido com as bandas da DAC pareada.','How many bands Auto EQ generates.\nPrefilled with the paired DAC\'s bands.'],
 ['Quantidade de bandas dos presets.\nCom DAC conectada, já vem com todas as que ela suporta (e não passa disso); sem DAC conectada, o máximo é 5 (cadeado).','Number of bands in the presets.\nWith a DAC connected, it starts with all it supports (and cannot exceed that); without a DAC, the maximum is 5 (lock).'],
 ['Restrições do Auto EQ dos presets Tanchjim, Crinacle, EPZ, Practiphile e Super Review deste fone.','Auto EQ constraints for this headphone\'s Tanchjim, Crinacle, EPZ, Practiphile and Super Review presets.'],
@@ -3778,6 +3809,9 @@ const P=[
 ['Firmware diferente do FiiO JA11 V2.2 (hash ','Firmware different from the FiiO JA11 V2.2 (hash '],
 ['Firmware diferente do da JCALLY JM12 de fábrica (1.0.1, bd31dcc; lido ','Firmware different from the factory JCALLY JM12 (1.0.1, bd31dcc; read '],
 ['Firmware diferente do da TC Max (CDSV001.003, hash ','Firmware different from the TC Max (CDSV001.003, hash '],
+['Firmware diferente do esperado para esta DAC (CDSV001.004, fda7406; lido ','Firmware different from the one expected for this DAC (CDSV001.004, fda7406; read '],
+['O Gain passa a soar quando o volume do sistema muda: mexa no volume uma vez.','The Gain takes effect when the system volume changes: move the volume once.'],
+['Gain da DAC (preamp do preset), de −12 a 0 dB.\nNesta DAC o Gain passa a soar quando o volume do sistema muda (mexa no volume uma vez); grava no Salvar e vale ao religar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain (preset preamp), from −12 to 0 dB.\nOn this DAC the Gain takes effect when the system volume changes (move the volume once); saved on Save and kept after reconnecting.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Firmware não reconhecido (r 0x10 = ','Unrecognized firmware (r 0x10 = '],
 ['Firmware não reconhecido: nada foi lido.','Unrecognized firmware: nothing was read.'],
 ['Firmware sem o patch detectado: grave o JCALLY_JM12_MadCat.bin.','Firmware without the patch detected: flash JCALLY_JM12_MadCat.bin.'],

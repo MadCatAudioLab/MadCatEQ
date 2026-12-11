@@ -44,6 +44,7 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 | TRN Black Pearl ⁶ | Walkplay | 3302:43E8 |
 | Moondrop Position | Walkplay | 35D8:0123 |
 | JCALLY JM98 Max ⁵ | Walkplay (3 slots) | 0666:0881 |
+| Soundbrenner in-ear monitors ⁷ | KT02F20B | 31B2:0111 |
 
 ² Preamp de −12 a 0 dB (ganho digital da própria DAC), gravado pelo Salvar junto com as bandas; filtros até ±10 dB.
 
@@ -54,6 +55,8 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 ⁵ **Testada com o app (10/12/2026).** A DAC tem 3 slots no botão de EQ (amarelo, ciano e rosa). O app acompanha o botão: lê, edita e salva o slot em uso (10 bandas PK). Clicar numa bolinha edita outro slot e o som passa a ser o dele, mas o LED continua onde o botão está; o próximo toque no botão volta ao slot dele. Como o Salvar grava todos os slots de uma vez, os outros dois voltam antes ao que está gravado (o círculo colorido do Salvar grava os 3 como estão). Se algum slot estiver vazio, o app pergunta e o preenche com Flat. Preamp de −16 a +6 dB por slot (gravado junto com as bandas; o ganho global da DAC fica fixo em −5 dB por segurança). Sem filtros LS/HS/LP/HP por enquanto. O app não troca o slot do botão nem escolhe o slot de início.
 
 ⁶ Preamp de −16 a +6 dB gravado junto com as bandas (byte [34] do registro, como na JCALLY JM98 Max); o ganho global da DAC fica fixo em −5 dB por segurança.
+
+⁷ **Ainda não testada com o app.** Um slot só, 5 bandas (PK/LS/HS/LP/HP), edição em tempo real e Salvar. Ganho de −12 a 0 dB (ganho digital da própria DAC, aplicado antes do EQ), gravado pelo Salvar junto com as bandas. O firmware de fábrica só aplica um ganho novo quando o volume do sistema muda: depois de mexer no Gain, mexa no volume uma vez (ao reconectar, o ganho salvo já vale).
 
 ## MadCatEQ Seletor de Slots (Windows)
 

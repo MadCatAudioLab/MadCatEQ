@@ -44,6 +44,7 @@ Parametric EQ (PEQ) for USB DACs that runs right in the browser over **WebHID**.
 | TRN Black Pearl ⁶ | Walkplay | 3302:43E8 |
 | Moondrop Position | Walkplay | 35D8:0123 |
 | JCALLY JM98 Max ⁵ | Walkplay (3 slots) | 0666:0881 |
+| Soundbrenner in-ear monitors ⁷ | KT02F20B | 31B2:0111 |
 
 ² Preamp from −12 to 0 dB (the DAC's own digital gain), written by Save together with the bands; filters up to ±10 dB.
 
@@ -54,6 +55,8 @@ Parametric EQ (PEQ) for USB DACs that runs right in the browser over **WebHID**.
 ⁵ **Tested with the app (Dec 10, 2026).** The DAC has 3 slots on its EQ button (yellow, cyan and pink). The app follows the button: it reads, edits and saves the slot in use (10 bands, all filter types: PK, LS, HS, LP and HP). Clicking a dot edits another slot and the sound switches to it, but the LED stays where the button is; the next press of the button goes back to its slot. Since Save writes all slots at once, the other two are first restored to what is saved (the colored circle on Save writes all 3 as they are). If a slot is empty, the app asks and fills it with Flat. Preamp from −16 to +6 dB per slot (saved with the bands; the DAC's global gain stays fixed at −5 dB for safety). No LS/HS/LP/HP filters for now. The app does not switch the button's slot or choose the boot slot.
 
 ⁶ Preamp from −16 to +6 dB saved with the bands (byte [34] of the record, as on the JCALLY JM98 Max); the DAC's global gain stays fixed at −5 dB for safety.
+
+⁷ **Not yet tested with the app.** Single slot, 5 bands (PK/LS/HS/LP/HP), real-time editing and Save. Gain from −12 to 0 dB (the DAC's own digital gain, applied before the EQ), saved by Save together with the bands. The factory firmware only applies a new gain when the system volume changes: after moving the Gain, nudge the volume once (after reconnecting, the saved gain is already in effect).
 
 ## MadCatEQ Slot Selector (Windows)
 
