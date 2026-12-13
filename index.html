@@ -129,6 +129,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 #ov button.tx{width:auto;padding:0 10px;border-radius:14px;font-size:12px;font-weight:600;gap:4px}
 @media(max-width:720px){#ov button.tx{padding:0 8px}}#ov button.tx{white-space:nowrap}
 #ov .seg{display:inline-flex}#ov .seg button{border-radius:0}#ov .seg button:first-child{border-radius:14px 0 0 14px}#ov .seg button:last-child{border-radius:0 14px 14px 0;margin-left:-1px}
+#svc{position:absolute;right:8px;bottom:30px;width:30px;height:30px;padding:0;border-radius:50%;background:var(--bg);display:inline-flex;align-items:center;justify-content:center}
 #ov button.on{background:var(--ac);border-color:var(--ac);color:var(--acf)}
 .pa{flex:none;width:56px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;line-height:1.2}
 .pa input[type=range]{flex:1 1 0;min-height:0;width:24px;padding:0;border:0;writing-mode:vertical-lr;direction:rtl;accent-color:var(--ac);cursor:pointer}
@@ -196,6 +197,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 .ezr button{border:0;border-radius:0;height:30px;min-width:56px;padding:0 10px}
 .ezr button.on{background:var(--ac);color:var(--acf)}
 #ezI{margin:0 0 12px;font-size:12px;color:var(--mut)}
+.ezs{align-items:center;margin-top:-2px}.ezs label{flex-direction:row;align-items:center;gap:10px;color:var(--fg);font-size:13px}#ezF{font-size:12px;color:var(--mut)}
 #ezRun{width:100%;height:38px;border-radius:19px;font-weight:600}
 /* janela de parâmetros dos presets (ao carregar a FR) */
 #aqm{position:fixed;inset:0;z-index:55;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -255,6 +257,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
    <button id="cx" data-tip="Baixar a curva resultante (.csv): FR do fone + preset (a linha contínua do gráfico), sem o Gain.&#10;Precisa da FR do fone carregada." aria-label="Baixar curva resultante (.csv)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
    <button id="ed" data-tip="Cadeado: clique para liberar a edição da DAC e dos presets.&#10;Fica aberto até clicar de novo." aria-label="Liberar edição"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
   </div>
+  <button id="svc" aria-label="Salvar como Custom" data-tip="Salvar como Custom (não grava na DAC).&#10;Com um Custom selecionado, atualiza esse Custom; senão cria um novo."><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg></button>
  </div>
  <div class="pa off" id="pa" data-tip="Gain da DAC (preamp do preset), de −12 a 0 dB.&#10;Soa em tempo real; grava só no Salvar.&#10;Duplo clique no controle = 0 dB.&#10;Edição com o cadeado aberto.">
   <span class="m">Gain <br>dB</span>
@@ -266,7 +269,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 <table><thead data-tip-at="pointer" data-tip="Também dá para digitar direto na tabela (com o cadeado aberto)."><tr><th>#</th><th id="thTy" hidden>Tipo</th><th>Freq (Hz)</th><th>Ganho (dB)</th><th>Q</th></tr></thead><tbody id="tb"></tbody></table>
 
 <div class="r bar"><span class="svw"><button class="p" id="sv" data-tip="Salvar grava na DAC o que está na tela e guarda como Custom.&#10;Com um Custom selecionado, atualiza esse Custom; senão cria Custom 1, Custom 2…&#10;Para renomear, use o lápis do Custom na lista.&#10;As DACs reiniciam e reconectam sozinhas.">Salvar</button><button id="sva" hidden aria-label="Salvar todos (4 slots)" data-tip="Salvar todos: grava na DAC os 4 slots de uma vez, exatamente como estão agora (inclui o que foi editado em cada slot e ainda não foi salvo).&#10;A DAC reinicia no slot ativo e o app reconecta sozinho."></button></span><button id="im" data-tip="Importar .txt (Squiglink / Equalizer APO / AutoEQ).&#10;Cada arquivo vira um Custom.">Importar</button><button id="ex" data-tip="Exportar o preset atual (.txt).">Exportar</button><input type="file" id="imf" accept=".txt,text/plain" multiple hidden></div>
-<div class="r bar"><button id="aq" aria-expanded="false" data-tip="Auto EQ (o mesmo do squiglink): gera bandas a partir da FR do fone e de um target.&#10;O resultado vira um Custom."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16c3 0 4-8 7-8s3 6 6 6 3-4 5-4"/><path d="M19 2v4M17 4h4"/></svg>Auto EQ</button></div>
+<div class="r bar"><button id="aq" aria-expanded="false" data-tip="Auto EQ (o mesmo do squiglink): gera bandas a partir da FR do fone e de um target.&#10;O resultado vai para a tela; o disquete salva como Custom."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16c3 0 4-8 7-8s3 6 6 6 3-4 5-4"/><path d="M19 2v4M17 4h4"/></svg>Auto EQ</button></div>
 <div id="aeq" hidden>
  <div class="aq-t">
   <label>Constraints<select id="aqPre"><option value="def">Default</option><option value="auto">Auto EQ</option><option value="mc">MadCat (presets)</option><option value="cus">Custom</option></select></label>
@@ -295,13 +298,14 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
  <button class="p" id="aqRun">Gerar Auto EQ</button>
  <input type="file" id="tgf" accept=".txt,.csv,text/plain,text/csv" hidden>
 </div>
-<div class="r bar"><button id="ez" aria-expanded="false" data-tip="EasyEQ (ideia do squig.link do AnkraMutt): escolha a região e o estilo;&#10;o app usa um target e uma faixa prontos e corrige só aquela região.&#10;O resultado vira um Custom."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></svg>EasyEQ</button></div>
+<div class="r bar"><button id="ez" aria-expanded="false" data-tip="EasyEQ (ideia do squig.link do AnkraMutt): escolha a região e o estilo;&#10;o app usa um target e uma faixa prontos e corrige só aquela região.&#10;O resultado vai para a tela; o disquete salva como Custom.&#10;Somar: usa só as bandas livres (ganho 0) e mantém as outras."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></svg>EasyEQ</button></div>
 <div id="ezq" hidden>
  <div class="aq-t">
   <label>Área<select id="ezA"></select></label>
   <label>Estilo<select id="ezS"></select></label>
   <label data-tip="Equipamento em que a FR do seu fone foi medida.&#10;711: targets do AnkraMutt (711).&#10;5128: targets do Crinacle 5128.">Medição da FR<span class="ezr" id="ezR"><button type="button" data-r="711">711</button><button type="button" data-r="5128">5128</button></span></label>
  </div>
+ <div class="aq-t ezs"><label>Somar às bandas livres<input type="checkbox" class="sw" id="ezM"></label><span id="ezF"></span></div>
  <p id="ezI"></p>
  <button class="p" id="ezRun">Gerar EasyEQ</button>
 </div>
@@ -2206,7 +2210,7 @@ function paintSave(){
 const same=(a,b)=>a.length===b.length&&a.every((x,i)=>Math.abs(x.fc-b[i].fc)<=2&&Math.abs(x.gain-b[i].gain)<0.051&&Math.abs(x.q-b[i].q)<0.011&&(x.type||'PK')===(b[i].type||'PK'));
 async function readDac(keep){
  const r=await D.read();
- dac={bands:r.bands,pre:r.pre,known:r.known!==false};dw=clone(dac);
+ dac={bands:r.bands,pre:r.pre,known:r.known!==false};dw=clone(dac);genName=null;
  console.log('%c[MadCat] leitura da DAC ('+D.name+')','color:#00aaff;font-weight:bold',JSON.stringify(dac));
  const dv=sendList(r.bands),pc=v=>P().PRE?cl(+v||0,P().PRE.min,P().PRE.max):0;
  dm=r.dm!==undefined?r.dm:(dac.known?slots.findIndex(s=>{const a=anchor(s);return a&&same(sendList(a.bands),dv)&&Math.abs(pc(a.pre)-r.pre)<0.01}):-1);
@@ -2350,7 +2354,8 @@ async function save(slot){
  const s=view==='pre'?slots[sel]:null,data={bands:clone(cur),pre:preamp};
  let c=s&&s.k==='cus'?s:null;const nw=!c;
  if(c)c.data=clone(data);
- else{c=mkCus({id:newId(),name:nextName(),bands:data.bands,pre:data.pre});CUS.push(c);OPEN.cus=true;rebuild()}
+ else{c=mkCus({id:newId(),name:(view==='dac'&&genName||nextName()).slice(0,32),bands:data.bands,pre:data.pre});CUS.push(c);OPEN.cus=true;rebuild()}
+ if(view==='dac')genName=null;
  storeCus();
  c.work=clone(data);c.dirty=false;
  select(slots.indexOf(c),false);
@@ -2423,6 +2428,21 @@ function start(s){return anchor(s)||{bands:flat(),pre:0}}
 const dacCur=()=>{if(!dw)dw={bands:flat(),pre:0};return dw}
 function mkCus(o){return{k:'cus',g:'cus',id:o.id,name:String(o.name||'Custom').slice(0,32),data:{bands:normB(o.bands),pre:+o.pre||0},work:null,dirty:false,get saved(){return this.data}}}
 const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let genName=null;   // nome do que o Auto EQ/EasyEQ pôs na tela (vira o nome do Custom no disquete ou no Salvar)
+const sameEq=(a,b)=>!!a&&!!b&&Math.abs((+a.pre||0)-(+b.pre||0))<0.05&&(()=>{const n=P().NB,x=a.bands||[],y=b.bands||[];for(let i=0;i<n;i++){const p=x[i]||neutral(i),q=y[i]||neutral(i);if((p.type||'PK')!==(q.type||'PK')||Math.abs(p.fc-q.fc)>0.5||Math.abs(p.gain-q.gain)>0.05||Math.abs(p.q-q.q)>0.005)return false}return true})();
+const dacDirty=()=>!!dac&&!sameEq(dacCur(),dac);   // a tela (vista da DAC) difere do que está gravado nela
+// resultado do Auto EQ/EasyEQ: vai para a tela (vista da DAC, soando em tempo real), sem criar Custom e sem gravar
+function applyGen(bands,pre,name){dw={bands:clone(bands),pre};genName=name;select(-1,true)}
+// disquete: salva a tela como Custom, sem gravar na DAC
+function saveCus(){
+ const s=view==='pre'?slots[sel]:null,data={bands:clone(cur),pre:preamp};
+ let c=s&&s.k==='cus'?s:null;const nw=!c;
+ if(c)c.data=clone(data);
+ else{c=mkCus({id:newId(),name:(view==='dac'&&genName||nextName()).slice(0,32),bands:data.bands,pre:data.pre});CUS.push(c);OPEN.cus=true;rebuild()}
+ storeCus();c.work=clone(data);c.dirty=false;if(view==='dac')genName=null;
+ select(slots.indexOf(c),false);
+ toast('Custom "'+c.name+'" '+(nw?'criado':'atualizado')+' (não gravado na DAC).');
+}
 function nextName(){let n=0;CUS.forEach(c=>{const m=/^Custom (\d+)$/.exec(c.name);if(m)n=Math.max(n,+m[1])});return'Custom '+(n+1)}
 const ck=()=>'mcCus:'+fone();
 // Customs valem para todas as DACs; ficam no navegador por fone
@@ -2600,6 +2620,7 @@ function paintTools(){
 let rendering=false;   // ao refazer a tabela, o campo focado perde o foco e dispara 'change': não pode virar escrita na DAC
 function render(){
  si=Math.min(si,cur.length-1);
+ paintEZ();
  $('thTy').hidden=!tyUI();
  rendering=true;try{$('tb').innerHTML=''}finally{rendering=false}
  cur.forEach((b,i)=>{
@@ -2714,7 +2735,7 @@ function draw(){
  const b=cur[si];
  x.textAlign='left';x.textBaseline='top';x.fillStyle=mut;
  const _T=s=>typeof I18N!=='undefined'?I18N.tr(s):s;   // canvas não passa pelo tradutor do DOM
- const t1=_T(view==='dac'?(dac?(dac.known?'DAC (o que está gravado nela)':'DAC (Flat: leitura indisponível)'):'Conecte a DAC'):(sl?sl.name:''));
+ const t1=_T(view==='dac'?(dac?(dacDirty()?'DAC (alterado, não gravado)':dac.known?'DAC (o que está gravado nela)':'DAC (Flat: leitura indisponível)'):'Conecte a DAC'):(sl?sl.name:''));
  let t2='';if(b){const t=b.type||'PK';t2=(si+1)+': '+(t!=='PK'?t+'  ':'')+Math.round(b.fc)+' Hz  '+(noGain(t)?'':(b.gain>0?'+':'')+b.gain.toFixed(1)+' dB  ')+'Q '+b.q.toFixed(2)+(tyOk(b)?'':_T('  (não vai para esta DAC)'))}
  // os botões sobre o gráfico (DAC/Preset, âncora, ↺...) não cobrem o texto: se não couber ao lado deles, desce para baixo deles
  let ty=PT+3;{const ov=$('ov'),cr=c.getBoundingClientRect(),orc=ov?ov.getBoundingClientRect():null;
@@ -2727,7 +2748,7 @@ function draw(){
   const ly=H-PB-10,lx=PL+8;x.textBaseline='middle';x.textAlign='left';
   x.beginPath();x.moveTo(lx,ly-14);x.lineTo(lx+22,ly-14);x.setLineDash([2,4]);x.strokeStyle=mut;x.lineWidth=2;x.stroke();x.setLineDash([]);
   x.beginPath();x.moveTo(lx,ly);x.lineTo(lx+22,ly);x.strokeStyle=mc;x.stroke();x.lineWidth=1;
-  x.fillStyle=mut;x.fillText(FR.name,lx+28,ly-14);x.fillText(FR.name+' + '+(view==='dac'?_T('EQ gravado na DAC'):'preset '+(sl?sl.name:'')),lx+28,ly);
+  x.fillStyle=mut;x.fillText(FR.name,lx+28,ly-14);x.fillText(FR.name+' + '+(view==='dac'?_T(!dac?'EQ ativo':dacDirty()?'EQ ativo (não gravado)':'EQ gravado na DAC'):'preset '+(sl?sl.name:'')+(sl&&sl.dirty?_T(' (não salvo)'):'')),lx+28,ly);
  }
 }
 let dragG0=0,dragY0=0;
@@ -3269,9 +3290,8 @@ async function runAQ(){
   const bands=r.fl.map(f=>({type:{PK:'PK',LSQ:'LS',HSQ:'HS'}[f.type]||'PK',fc:f.freq,gain:+f.gain.toFixed(1),q:+f.q.toFixed(3)})),sk=bands.filter(b=>!tyOk(b)).length;   // prateleiras viram LS/HS; sk = as que a DAC conectada não toca
   const pre=+r.pre.toFixed(1);
   console.log('[MadCat] Auto EQ ('+FR.name+' → '+TG.name+')\nPreamp: '+pre+' dB\n'+r.fl.map((f,i)=>'Filter '+(i+1)+': ON '+f.type+' Fc '+f.freq+' Hz Gain '+f.gain.toFixed(1)+' dB Q '+f.q.toFixed(3)).join('\n'));
-  const c=mkCus({id:newId(),name:(TG.name+' AutoEQ').slice(0,32),bands,pre:preFromFile(pre)});
-  CUS.push(c);OPEN.cus=true;rebuild();storeCus();select(slots.indexOf(c),true);
-  toast('Auto EQ pronto: Custom "'+c.name+'" ('+bands.length+' bandas).'+(sk?' '+sk+' prateleira(s) não vão para esta DAC: ela só toca PK.':'')+(P().PRE&&pre>impMax()?' Preamp limitado a '+fmt(impMax())+'.':''),!!sk);
+  applyGen(bands,preFromFile(pre),TG.name+' AutoEQ');
+  toast('Auto EQ na tela ('+bands.length+' bandas). Use o disquete para salvar como Custom.'+(sk?' '+sk+' prateleira(s) não vão para esta DAC: ela só toca PK.':'')+(P().PRE&&pre>impMax()?' Preamp limitado a '+fmt(impMax())+'.':''),!!sk);
  }catch(x){log('Erro no Auto EQ: '+x.message,1)}
  finally{$('busy').hidden=true}
 }
@@ -3311,7 +3331,10 @@ const EZ=[
 ];
 const EZK='mcEZ',EZ_N=5,EZ_F=[60,4000],EZ_MAX=8000;   // última escolha {a,s,r}; bandas; faixa do ponto de normalização; teto da faixa
 const EZ_CFG={OptimizeGainRange:[-10,10],OptimizeQRange:[0.1,5],EqMaxBands:0,EqGraphicBandFreqHz:null,EqAllowedTypes:{PK:true,LSQ:false,HSQ:false}};
-let ezRig='711';
+let ezRig='711',ezSum=false;
+const ezUsed=()=>cur.slice(0,P().NB).filter(b=>noGain(b.type)||Math.abs(+b.gain||0)>=0.05);   // bandas em uso na tela (LP/HP contam sempre)
+const ezFree=()=>P().NB-ezUsed().length;
+const ezEng=bs=>bs.filter(b=>!noGain(b.type)).map(b=>({type:{PK:'PK',LS:'LSQ',HS:'HSQ'}[b.type||'PK']||'PK',freq:b.fc,q:b.q,gain:b.gain}));   // bandas da tela no formato do motor
 const ezEn=()=>typeof I18N!=='undefined'&&I18N.lang==='en';
 const ezArea=()=>EZ.find(a=>a.id===$('ezA').value)||EZ[0];
 const ezOpt=()=>{const a=ezArea();return a.o.find(o=>o.id===$('ezS').value)||a.o[0]};
@@ -3335,31 +3358,40 @@ function ezFillS(keep){
  e.innerHTML=a.o.map(o=>'<option value="'+o.id+'">'+o.n+'</option>').join('');
  e.value=a.o.some(o=>o.id===old)?old:a.o[0].id;
 }
-function ezSave(){lsSet(EZK,{a:$('ezA').value,s:$('ezS').value,r:ezRig})}
+function ezSave(){lsSet(EZK,{a:$('ezA').value,s:$('ezS').value,r:ezRig,m:ezSum})}
 function paintEZ(){
  if(!$('ezA')||!$('ezA').options.length)return;
  document.querySelectorAll('#ezR button').forEach(b=>{const on=b.dataset.r===ezRig;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  const o=ezOpt(),t=ezTgt(o);
  $('ezI').textContent='Target: '+t.n+' · '+ezHz(o.r[0])+' – '+ezHz(o.r[1])+(FR?'':' · Carregue a FR do seu fone para usar o EasyEQ.');
  $('ezI').dataset.tip=o.r.includes('norm')?'norm = ponto em que a FR e o target mais se encontram (60 Hz–4 kHz).':'';
- $('ezRun').disabled=!FR;
+ const nb=P().NB,fr=ezFree(),mx=Math.min(EZ_N,nb);
+ $('ezM').checked=ezSum;
+ $('ezF').textContent=ezSum?(fr>0?fr+'/'+nb+' livres · usa até '+Math.min(EZ_N,fr):'sem bandas livres'):'substitui tudo · usa até '+mx;
+ $('ezRun').disabled=!FR||(ezSum&&fr<1);
 }
 async function runEZ(){
  if(!FR)return toast('Carregue a FR do seu fone primeiro.',1);
- const A=ezArea(),o=ezOpt(),t=ezTgt(o);
+ const A=ezArea(),o=ezOpt(),t=ezTgt(o),nb=P().NB;
  if(t.i<0)return toast('Target do EasyEQ não encontrado: '+t.n+'.',1);
- const fr=FR.data,tg0=onGrid(TGTS[t.i].v),b=ezBest(fr,tg0);
+ // Somar: as bandas em uso ficam como estão; o cálculo parte da FR já equalizada por elas e só usa as livres
+ const base=cur.slice(0,nb).map(x=>({...x}));while(base.length<nb)base.push(neutral(base.length));
+ const free=base.map((x,i)=>noGain(x.type)||Math.abs(+x.gain||0)>=0.05?-1:i).filter(i=>i>=0),used=base.filter((x,i)=>!free.includes(i));
+ if(ezSum&&!free.length)return toast('Sem bandas livres: zere o ganho de alguma banda ou desligue o Somar.',1);
+ const fr=ezSum&&used.length?Equalizer.apply(FR.data,ezEng(used)):FR.data,tg0=onGrid(TGTS[t.i].v),b=ezBest(fr,tg0);
  if(!b)return toast('O EasyEQ não conseguiu alinhar o target à FR.',1);
- const rg=ezRange(o.r,b.hz),tg=tg0.map(([f,v])=>[f,v+b.d]),n=Math.max(1,Math.min(EZ_N,P().NB));
+ const rg=ezRange(o.r,b.hz),tg=tg0.map(([f,v])=>[f,v+b.d]),n=Math.max(1,Math.min(EZ_N,ezSum?free.length:nb));
  $('busy').hidden=false;
  try{
   const r=await runOne({i:0,fr,tg,n,cfg:Object.assign({},EZ_CFG,{AutoEQRange:rg})});
   if(!r.fl.length)return toast('O EasyEQ não encontrou o que corrigir nessa região.',1);
-  const bands=r.fl.map(f=>({type:'PK',fc:f.freq,gain:+f.gain.toFixed(1),q:+f.q.toFixed(3)})),pre=+r.pre.toFixed(1),en=ezEn();
+  const nw=r.fl.map(f=>({type:'PK',fc:f.freq,gain:+f.gain.toFixed(1),q:+f.q.toFixed(3)})),en=ezEn(),lbl=(en?A.en:A.n)+' '+(en?o.en:o.n);
+  let bands=nw,nm='EasyEQ '+lbl;
+  if(ezSum){bands=base.map(x=>({...x}));nw.forEach((x,k)=>{bands[free[k]]=x});if(used.length)nm=(genName?genName.replace(/^EasyEQ /,''):'EasyEQ')+' + '+lbl}
+  const pre=+Equalizer.calc_preamp(FR.data,Equalizer.apply(FR.data,ezEng(bands))).toFixed(1);   // preamp de todas as bandas juntas
   console.log('[MadCat] EasyEQ ('+FR.name+' → '+t.n+', '+Math.round(rg[0])+'–'+Math.round(rg[1])+' Hz, ponto '+Math.round(b.hz)+' Hz, '+b.d.toFixed(2)+' dB)\nPreamp: '+pre+' dB\n'+r.fl.map((f,i)=>'Filter '+(i+1)+': ON PK Fc '+f.freq+' Hz Gain '+f.gain.toFixed(1)+' dB Q '+f.q.toFixed(3)).join('\n'));
-  const c=mkCus({id:newId(),name:('EasyEQ '+(en?A.en:A.n)+' '+(en?o.en:o.n)).slice(0,32),bands,pre:preFromFile(pre)});
-  CUS.push(c);OPEN.cus=true;rebuild();storeCus();select(slots.indexOf(c),true);
-  toast('EasyEQ pronto: Custom "'+c.name+'" ('+bands.length+' bandas, '+Math.round(rg[0])+'–'+Math.round(rg[1])+' Hz).'+(P().PRE&&pre>impMax()?' Preamp limitado a '+fmt(impMax())+'.':''));
+  applyGen(bands,preFromFile(pre),nm);
+  toast('EasyEQ na tela: '+lbl+' ('+nw.length+' bandas, '+Math.round(rg[0])+'–'+Math.round(rg[1])+' Hz). Use o disquete para salvar como Custom.'+(P().PRE&&pre>impMax()?' Preamp limitado a '+fmt(impMax())+'.':''));
  }catch(x){log('Erro no EasyEQ: '+x.message,1)}
  finally{$('busy').hidden=true}
 }
@@ -3367,13 +3399,15 @@ function setupEZ(){
  const L=lsGet(EZK)||{};
  $('ezA').innerHTML=EZ.map(a=>'<option value="'+a.id+'">'+a.n+'</option>').join('');
  if(EZ.some(a=>a.id===L.a))$('ezA').value=L.a;
- ezRig=L.r==='5128'?'5128':'711';
+ ezRig=L.r==='5128'?'5128':'711';ezSum=!!L.m;
+ $('ezM').onchange=()=>{ezSum=$('ezM').checked;ezSave();paintEZ()};
  ezFillS(L.s);
  $('ez').onclick=()=>{const h=!$('ezq').hidden;$('ezq').hidden=h;$('ez').classList.toggle('on',!h);$('ez').setAttribute('aria-expanded',String(!h))};
  $('ezA').onchange=()=>{ezFillS();ezSave();paintEZ()};
  $('ezS').onchange=()=>{ezSave();paintEZ()};
  document.querySelectorAll('#ezR button').forEach(b=>b.onclick=()=>{ezRig=b.dataset.r;ezSave();paintEZ()});
  $('ezRun').onclick=runEZ;
+ $('svc').onclick=saveCus;
  paintEZ();
 }
 // ---- FR em .csv ----
@@ -3731,7 +3765,8 @@ const X={ /* texto inteiro (exato) */
 'em edição':'editing','igual à DAC':'same as DAC','último Salvar':'last Save',
 'sem resposta':'no response','sem dispositivo':'no device','slot inválido':'invalid slot',
 'Conecte a DAC':'Connect the DAC','DAC conectada':'Connected DAC','EQ da DAC':'DAC EQ',
-'EQ gravado na DAC':'EQ saved on the DAC','Gravado na DAC':'Saved on the DAC',
+'EQ gravado na DAC':'EQ saved on the DAC','EQ ativo':'Active EQ','EQ ativo (não gravado)':'Active EQ (not saved)','DAC (alterado, não gravado)':'DAC (changed, not saved)',
+'Somar às bandas livres':'Add to free bands','sem bandas livres':'no free bands','Salvar como Custom':'Save as Custom','Gravado na DAC':'Saved on the DAC',
 'Gravado na flash da DAC':'Saved to the DAC flash','Nova versão disponível':'New version available',
 'Preset fixo do arquivo':'Fixed preset from file','Travar em 5 bandas':'Lock at 5 bands',
 'Baixar HTML do fone':'Download headphone HTML',
@@ -3763,7 +3798,7 @@ const P=[
 ['Altura do eixo vertical do gráfico (com a FR carregada).','Height of the graph\'s vertical axis (with the FR loaded).'],
 ['Ao abrir, o app verifica sozinho uma vez a cada 7 dias.','On launch, the app checks by itself once every 7 days.'],
 ['Arraste para mover. Zoom pela roda do mouse, pinça ou pelo controle. Duplo clique volta ao automático.','Drag to move. Zoom with the mouse wheel, pinch or the control. Double-click returns to automatic.'],
-['Auto EQ (o mesmo do squiglink): gera bandas a partir da FR do fone e de um target.\nO resultado vira um Custom.','Auto EQ (same as squiglink): generates bands from the headphone FR and a target.\nThe result becomes a Custom.'],
+['Auto EQ (o mesmo do squiglink): gera bandas a partir da FR do fone e de um target.\nO resultado vai para a tela; o disquete salva como Custom.','Auto EQ (same as squiglink): generates bands from the headphone FR and a target.\nThe result goes to the screen; the disk icon saves it as a Custom.'],
 ['Baixar HTML do fone (com os Customs)','Download headphone HTML (with Customs)'],
 ['Baixar a FR do fone (.csv: frequência e dB).','Download the headphone FR (.csv: frequency and dB).'],
 ['Baixar a curva resultante (.csv): FR do fone + preset (a linha contínua do gráfico), sem o Gain.\nPrecisa da FR do fone carregada.','Download the resulting curve (.csv): headphone FR + preset (the solid line on the graph), without the Gain.\nNeeds the headphone FR loaded.'],
@@ -4002,7 +4037,7 @@ const P=[
 ['Âncora do preset: volta aos parâmetros do arquivo.','Preset anchor: returns to the file\'s parameters.'],
 ['Âncora do preset: ','Preset anchor: '],
 ['Nenhum Custom ainda: use o + ou o Salvar.','No Custom yet: use + or Save.'],
-['EasyEQ (ideia do squig.link do AnkraMutt): escolha a região e o estilo;\no app usa um target e uma faixa prontos e corrige só aquela região.\nO resultado vira um Custom.','EasyEQ (idea from AnkraMutt\'s squig.link): pick the region and the style;\nthe app uses a ready-made target and range and corrects only that region.\nThe result becomes a Custom.'],
+['EasyEQ (ideia do squig.link do AnkraMutt): escolha a região e o estilo;\no app usa um target e uma faixa prontos e corrige só aquela região.\nO resultado vai para a tela; o disquete salva como Custom.\nSomar: usa só as bandas livres (ganho 0) e mantém as outras.','EasyEQ (idea from AnkraMutt\'s squig.link): pick the region and the style;\nthe app uses a ready-made target and range and corrects only that region.\nThe result goes to the screen; the disk icon saves it as a Custom.\nAdd: uses only the free bands (gain 0) and keeps the others.'],
 ['Equipamento em que a FR do seu fone foi medida.\n711: targets do AnkraMutt (711).\n5128: targets do Crinacle 5128.','Rig your headphone FR was measured on.\n711: AnkraMutt targets (711).\n5128: Crinacle 5128 targets.'],
 ['norm = ponto em que a FR e o target mais se encontram (60 Hz–4 kHz).','norm = point where the FR and the target meet best (60 Hz–4 kHz).'],
 [' · Carregue a FR do seu fone para usar o EasyEQ.',' · Load your headphone FR to use EasyEQ.'],
@@ -4011,6 +4046,16 @@ const P=[
 ['O EasyEQ não conseguiu alinhar o target à FR.','EasyEQ could not align the target with the FR.'],
 ['Target do EasyEQ não encontrado: ','EasyEQ target not found: '],
 ['Erro no EasyEQ: ','EasyEQ error: '],
+[' (não salvo)',' (not saved)'],
+[' (não gravado na DAC).',' (not saved on the DAC).'],
+['Salvar como Custom (não grava na DAC).\nCom um Custom selecionado, atualiza esse Custom; senão cria um novo.','Save as Custom (does not save to the DAC).\nWith a Custom selected, updates that Custom; otherwise creates a new one.'],
+['Auto EQ na tela (','Auto EQ on screen ('],
+['EasyEQ na tela: ','EasyEQ on screen: '],
+['. Use o disquete para salvar como Custom.','. Use the disk icon to save it as a Custom.'],
+['Sem bandas livres: zere o ganho de alguma banda ou desligue o Somar.','No free bands: zero the gain of a band or turn off Add.'],
+[' livres · usa até ',' free · uses up to '],
+['substitui tudo · usa até ','replaces everything · uses up to '],
+
 ['Excluir o Custom "','Delete the Custom "']
 ];
 P.slice().forEach(p=>{const t=p[0].replace(/^ +/,'');if(t!==p[0]&&t.length>=15)P.push([t,p[1].replace(/^ +/,'')])});
