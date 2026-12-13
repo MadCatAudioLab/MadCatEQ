@@ -13,6 +13,7 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 - Gravação permanente na DAC. Nas DACs com 4 slots, leitura e gravação por slot, e troca de slot pelo [widget do app Android](#widget-de-slots).
 - Carregamento da FR do seu fone (.txt/.csv) e **Auto EQ** no próprio navegador, com o motor do squiglink.
 - Presets por marca e presets gerados por Auto EQ a partir de curvas-alvo.
+- **EasyEQ** (ideia do squig.link do AnkraMutt): escolha uma região (subgrave, grave, médios, vozes) e um estilo, e o Auto EQ corrige só aquela região, com targets para medições 711 ou 5128.
 - Importação e exportação de PEQ em .txt (formato squiglink/Equalizer APO).
 
 ## DACs suportadas
