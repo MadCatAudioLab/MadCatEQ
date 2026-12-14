@@ -2,7 +2,7 @@
 
 🌐 **English** | [Português](README.pt-BR.md)
 
-Parametric EQ (PEQ) for USB DACs that runs right in the browser over **WebHID**. It is a single HTML file: no install and no server needed.
+**MadCatEQ = Ears and Quirks.** Parametric EQ (PEQ) for USB DACs that runs right in the browser over **WebHID**. It is a single HTML file: no install and no server needed.
 
 **Use it now:** https://madcataudiolab.github.io/MadCatEQ/
 

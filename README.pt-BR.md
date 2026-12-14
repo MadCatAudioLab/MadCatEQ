@@ -2,7 +2,7 @@
 
 🌐 [English](README.md) | **Português**
 
-Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via **WebHID**. É um único arquivo HTML: não precisa instalar nada nem de servidor.
+**MadCatEQ = Ears and Quirks.** Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via **WebHID**. É um único arquivo HTML: não precisa instalar nada nem de servidor.
 
 **Usar agora:** https://madcataudiolab.github.io/MadCatEQ/
 
