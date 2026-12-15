@@ -82,7 +82,7 @@ The "Edit in the app" button opens the full MadCatEQ in a Chrome or Edge window,
 
 The exe is rebuilt automatically (GitHub Actions) on every change to `index.html`; the source code is in [`seletor-de-slots/src`](seletor-de-slots/src/).
 
-**Works with:** KZ AM02 MadCat, QKZ TC Max MadCat and JCALLY JM12 MadCat. The program checks for the MadCat firmware before sending any command and ignores factory-firmware DACs.
+**Works with:** KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat and KZ M2 MadCat. The program checks for the MadCat firmware before sending any command and ignores factory-firmware DACs.
 
 **Requirements:** Windows 10 or 11. It uses .NET Framework 4, which already comes with Windows: nothing to install. Settings are kept in `%AppData%\MadCatEQ Seletor de Slots`. To remove it, just delete the exe and that folder.
 

@@ -160,6 +160,23 @@ namespace MadCat
             int[] r = new int[4]; r[0] = a; r[1] = b; r[2] = c; r[3] = d; return r;
         }
 
+        // ---------------- cores dos slots por DAC ----------------
+        // K.SC/K.SN são lidos na hora de desenhar: ao abrir uma DAC, o programa reescreve o conteúdo deles com a ordem
+        // de cores dela (pal[m] = cor do modo m: 0 lilás, 1 azul, 2 verde, 3 vermelho). pal nulo = ordem padrão (AM02/JM12).
+        // KZ M2 MadCat: modos 0..3 = lilás, verde, vermelho, azul.
+        static System.Drawing.Color[] C0;
+        static string[] N0;
+        public static void Pal(int[] pal, System.Drawing.Color[] sc, string[] sn)
+        {
+            if (C0 == null) { C0 = (System.Drawing.Color[])sc.Clone(); N0 = (string[])sn.Clone(); }
+            for (int m = 0; m < 4; m++)
+            {
+                int c = pal != null && m < pal.Length ? pal[m] : m;
+                if (c < 0 || c > 3) c = m;
+                sc[m] = C0[c]; sn[m] = N0[c];
+            }
+        }
+
         // ---------------- HTML do app ----------------
         // Ordem: MadCatEQ.html ao lado do exe (para testes) > versão mais recente do site (GitHub Pages,
         // guardada em cache) > cache > cópia embutida no exe (a do momento do build).

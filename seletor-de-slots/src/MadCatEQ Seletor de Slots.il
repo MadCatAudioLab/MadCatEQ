@@ -276,6 +276,9 @@
     .field  public  unsigned int32 FlGt
     .field  public  unsigned int32 FlPre
     .field  public  bool RedQuirk
+    .field  public  unsigned int32 SigAddr
+    .field  public  unsigned int32 Sig
+    .field  public  int32[] Pal
     .field  public static initonly  class MadCat.DevProfile[] All
 
     // method line 6
@@ -344,9 +347,8 @@
     .method private static hidebysig specialname rtspecialname 
            default void '.cctor' ()  cil managed 
     {
-        	// Code size 240 (0xf0)
-	.maxstack 6
-	IL_0000:  ldc.i4.2 
+	.maxstack 10
+	IL_0000:  ldc.i4.3 
 	IL_0001:  newarr MadCat.DevProfile
 	IL_0006:  dup 
 	IL_0007:  ldc.i4.0 
@@ -416,6 +418,68 @@
 	IL_00e3:  ldc.i4.0 
 	IL_00e4:  stfld bool MadCat.DevProfile::RedQuirk
 	IL_00e9:  stelem.ref 
+	// KZ M2 MadCat (firmware KZM2MadCatv2): mesmo VID:PID da M2 de fábrica, por isso confere a assinatura "KZM2" em 0x8F9C4;
+	// modo em u8 (0x41508); cores dos modos 0..3 = lilás, verde, vermelho, azul (Pal = índice em K.SC/K.SN)
+	          dup 
+	          ldc.i4.2 
+	          newobj instance void class MadCat.DevProfile::'.ctor'()
+	          dup 
+	          ldstr "kzm2"
+	          stfld string MadCat.DevProfile::Id
+	          dup 
+	          ldstr "vid_31b2&pid_0331"
+	          stfld string MadCat.DevProfile::Match
+	          dup 
+	          ldstr "KZ M2 MadCat"
+	          stfld string MadCat.DevProfile::DefName
+	          dup 
+	          ldc.i4 909522232
+	          stfld unsigned int32 MadCat.DevProfile::FwHash
+	          dup 
+	          ldc.i4 267528
+	          stfld unsigned int32 MadCat.DevProfile::RamMode
+	          dup 
+	          ldc.i4 267344
+	          stfld unsigned int32 MadCat.DevProfile::RamGt
+	          dup 
+	          ldc.i4 267348
+	          stfld unsigned int32 MadCat.DevProfile::RamPre
+	          dup 
+	          ldc.i4 583744
+	          stfld unsigned int32 MadCat.DevProfile::FlGt
+	          dup 
+	          ldc.i4 583748
+	          stfld unsigned int32 MadCat.DevProfile::FlPre
+	          dup 
+	          ldc.i4.1 
+	          stfld bool MadCat.DevProfile::RedQuirk
+	          dup 
+	          ldc.i4 588228
+	          stfld unsigned int32 MadCat.DevProfile::SigAddr
+	          dup 
+	          ldc.i4 843930187
+	          stfld unsigned int32 MadCat.DevProfile::Sig
+	          dup 
+	          ldc.i4.4 
+	          newarr [mscorlib]System.Int32
+	          dup 
+	          ldc.i4.0 
+	          ldc.i4.0 
+	          stelem.i4 
+	          dup 
+	          ldc.i4.1 
+	          ldc.i4.2 
+	          stelem.i4 
+	          dup 
+	          ldc.i4.2 
+	          ldc.i4.3 
+	          stelem.i4 
+	          dup 
+	          ldc.i4.3 
+	          ldc.i4.1 
+	          stelem.i4 
+	          stfld int32[] MadCat.DevProfile::Pal
+	          stelem.ref 
 	IL_00ea:  stsfld class MadCat.DevProfile[] MadCat.DevProfile::All
 	IL_00ef:  ret 
     } // end of method DevProfile::.cctor
@@ -1985,9 +2049,34 @@
 	    IL_0248:  call instance void class MadCat.Dac::Close()
 	    IL_024d:  leave IL_031c
 
-	    IL_0252:  ldarg.0 
-	    IL_0253:  ldloc.s 8
-	    IL_0255:  stfld class MadCat.DevProfile MadCat.Dac::P
+	    IL_0252:  ldloc.s 8
+	              ldfld unsigned int32 MadCat.DevProfile::Sig
+	              brfalse MC_SIGOK
+	              ldarg.0 
+	              ldloc.s 8
+	              ldfld unsigned int32 MadCat.DevProfile::SigAddr
+	              ldc.i4.8 
+	              ldc.i4.0 
+	              call instance unsigned int32 class MadCat.Dac::Xfer(unsigned int32, unsigned int8, unsigned int32)
+	              ldloc.s 8
+	              ldfld unsigned int32 MadCat.DevProfile::Sig
+	              beq MC_SIGOK
+	              ldstr "  sem o patch MadCat (firmware de fabrica): "
+	              ldloc.s 8
+	              ldfld string MadCat.DevProfile::DefName
+	              call string string::Concat(string, string)
+	              call void class MadCat.Log::W(string)
+	              ldarg.0 
+	              call instance void class MadCat.Dac::Close()
+	              leave IL_031c
+	    MC_SIGOK: ldloc.s 8
+	              ldfld int32[] MadCat.DevProfile::Pal
+	              ldsfld valuetype [System.Drawing]System.Drawing.Color[] MadCat.K::SC
+	              ldsfld string[] MadCat.K::SN
+	              call void class MadCat.X::Pal(int32[], valuetype [System.Drawing]System.Drawing.Color[], string[])
+	              ldarg.0 
+	              ldloc.s 8
+	              stfld class MadCat.DevProfile MadCat.Dac::P
 	    IL_025a:  ldc.i4 256
 	    IL_025f:  newarr [mscorlib]System.Byte
 	    IL_0264:  stloc.s 10
@@ -7964,7 +8053,7 @@
 	  IL_003f:  ldc.i4.8 
 	  IL_0040:  ldc.i4.0 
 	  IL_0041:  callvirt instance unsigned int32 class MadCat.Dac::Xfer(unsigned int32, unsigned int8, unsigned int32)
-	  IL_0046:  ldc.i4 65535
+	  IL_0046:  ldc.i4 255
 	  IL_004b:  and 
 	  IL_004c:  stloc.0 
 	  IL_004d:  ldloc.0 
@@ -8025,7 +8114,7 @@
 	  IL_0025:  ldc.i4.8 
 	  IL_0026:  ldc.i4.0 
 	  IL_0027:  callvirt instance unsigned int32 class MadCat.Dac::Xfer(unsigned int32, unsigned int8, unsigned int32)
-	  IL_002c:  ldc.i4 65535
+	  IL_002c:  ldc.i4 255
 	  IL_0031:  and 
 	  IL_0032:  stloc.0 
 	  IL_0033:  ldloc.0 
@@ -10017,7 +10106,7 @@
 	IL_006b:  ldloc.1 
 	IL_006c:  ldfld unsigned int32 MadCat.DevProfile::RamMode
 	IL_0071:  callvirt instance !1 class [mscorlib]System.Func`2<unsigned int32, unsigned int32>::Invoke(!0)
-	IL_0076:  ldc.i4 65535
+	IL_0076:  ldc.i4 255
 	IL_007b:  and 
 	IL_007c:  stloc.3 
 	IL_007d:  ldloc.3 
@@ -10238,7 +10327,7 @@
 	IL_0256:  ldloc.1 
 	IL_0257:  ldfld unsigned int32 MadCat.DevProfile::RamMode
 	IL_025c:  callvirt instance !1 class [mscorlib]System.Func`2<unsigned int32, unsigned int32>::Invoke(!0)
-	IL_0261:  ldc.i4 65535
+	IL_0261:  ldc.i4 255
 	IL_0266:  and 
 	IL_0267:  conv.u8 
 	IL_0268:  ldloc.3 
