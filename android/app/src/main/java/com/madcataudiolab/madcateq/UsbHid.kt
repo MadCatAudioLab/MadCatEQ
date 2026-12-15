@@ -333,7 +333,7 @@ class UsbHid(private val ctx: Context, private val js: (String) -> Unit) {
     companion object {
         private val HEX = "0123456789abcdef".toCharArray()
         /** As mesmas DACs de res/xml/usb_slots.xml (vid, pid). */
-        private val FILTER = setOf(0x31B2 to 0x0313, 0x31B2 to 0x2003, 0x31B2 to 0x0111, 0x31B2 to 0x1132, 0x2972 to 0x0102)
+        private val FILTER = setOf(0x31B2 to 0x0313, 0x31B2 to 0x2003, 0x31B2 to 0x0111, 0x31B2 to 0x1132, 0x31B2 to 0x0331, 0x2972 to 0x0102)
         fun inFilter(d: UsbDevice) = (d.vendorId to d.productId) in FILTER
         /** DAC com entrada de áudio (microfone): o Android só oferece "Sempre" se o app tiver a permissão de microfone. */
         fun hasMic(d: UsbDevice): Boolean = (0 until d.interfaceCount).map { d.getInterface(it) }.any { f ->

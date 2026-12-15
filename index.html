@@ -233,7 +233,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 </div></div>
 
 <div class="r" id="crow">
- <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, JCALLY JM98 Max, QKZ TC Max, JCALLY JM12, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears, Moondrop Position e Soundbrenner in-ear monitors.&#10;KZ AM02 de fábrica: edita e grava só o slot vermelho.&#10;Nas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
+ <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, JCALLY JM98 Max, QKZ TC Max, JCALLY JM12, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears, Moondrop Position, Soundbrenner in-ear monitors e KZ Acoustics M2.&#10;KZ AM02 de fábrica: edita e grava só o slot vermelho.&#10;Nas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
 </div>
 
 <div class="lay">
@@ -1419,9 +1419,9 @@ const multiBase=Object.assign({},ktBase,{
   if(s8(t.g)<=this.PRE.max*2)await this.writeGainByte(t.g);   // ganho positivo nunca é escrito
   await sleep(this.SETTLE);
   this.mode=await this.readMode();
-  if(this.mode!==R)log('A DAC não passou ao slot vermelho (está no '+SLOT_INFO[this.mode].n+'); a primeira edição deve levá-la a ele.',1);
+  if(this.mode!==R)log(this.RN?'A DAC não passou ao 4º slot (está no slot '+(this.mode+1)+'); a primeira edição deve levá-la a ele.':'A DAC não passou ao slot vermelho (está no '+SLOT_INFO[this.mode].n+'); a primeira edição deve levá-la a ele.',1);
  },
- async readMode(){const m=(await KT.mem32(this.RAM_MODE))&0xFFFF;if(m>3)throw new Error('modo inválido na RAM ('+hx(m)+')');return m},
+ async readMode(){const m=(await KT.mem32(this.RAM_MODE))&(this.MODE_MASK||0xFFFF);if(m>3)throw new Error('modo inválido na RAM ('+hx(m)+')');return m},
  async read(){
   if(this.noRead)return{bands:flat(),pre:0,known:false,msg:'Firmware não reconhecido: nada foi lido.'};
   this.mode=await this.readMode();
@@ -1558,6 +1558,25 @@ const JM12=Object.assign({},multiBase,{
  FW_HASH:0x32373734,CAVE:0x8F540,RAM_GT:0x4FB00,RAM_PRE:0x4FB04,RAM_MODE:0x4FBA4,FL_GT:0x8F794,FL_PRE:0x8F798,
  fwMsg:'Este driver é para a JCALLY JM12 MadCat (firmware 1.0.1 git 4772b0c + patch).',
  noPatch:'Firmware sem o patch detectado: grave o JCALLY_JM12_MadCat.bin.'
+});
+
+// ---------- KZ Acoustics M2 (KT02F20B, firmware KT_Helios_v1b, M2V0 1.11, git 8566544, de fábrica) ----------
+// Dump de 15/12 (flash 0x80000–0x8FFFF, SHA-256 f5fa1f40…): VID:PID 31B2:0331. Mesma família de firmware da KZ AM02 de fábrica (botão com 4 modos,
+// tabela de ganhos por modo em 0x8E840 = RAM 0x41450, 4 presets de 5 bandas em 0x8E844 = RAM 0x41454, regs em RAM 0x424A0), mas com outros
+// endereços e o modo num byte só (RAM 0x41508; o byte seguinte é um flag): máscara 0xFF. Sem patch MadCat: o app trata a DAC como a AM02 de
+// fábrica, um slot só, o 4º (modo 3): escrever banda (r 0x24–0x2F) faz o firmware copiar os regs para o 4º slot e passar a ele; o 0x53 grava
+// esse slot no bloco 0x82000 e a DAC liga nele. CAVE 0x8F900 = área livre depois do fim da imagem (0x8F890): sempre 0xFFFFFFFF.
+// Ganho = r 0x66 byte 0 (dB×2, byte 1 = 0x02): o laço de áudio (mensagem 5, 0x86bd0) soma o byte ao volume do host de cada canal, antes do EQ
+// (preamp de verdade), e só vale ≤ 0. Escrita 0x57 do r 0x66 só guarda: soa quando o volume do sistema muda. NÃO persiste: no boot e a cada
+// troca de modo o firmware sobrescreve o byte com a tabela de ganhos do modo (0x84a04–0x84a12; de fábrica 0, −6, −6, −6 dB); ir para o 4º
+// slot por escrita de banda também põe −6 dB (o app reescreve o ganho depois das bandas, como na AM02 de fábrica). 0x43 nunca é enviado.
+const KZM2=Object.assign({},multiBase,{
+ id:'kzm2',name:'KZ Acoustics M2',vid:0x31B2,pid:0x0331,redQuirk:true,STOCK_OK:true,RN:'4º',
+ stockMsg:'Firmware de fábrica: o app edita e grava só o 4º slot do botão.',
+ FW_HASH:0x36363538,CAVE:0x8F900,RAM_GT:0x41450,RAM_PRE:0x41454,RAM_MODE:0x41508,MODE_MASK:0xFF,FL_GT:0x8E840,FL_PRE:0x8E844,
+ preTip:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no 4º).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
+ fwMsg:'Este driver é para a DAC com o firmware de fábrica 1.11 (git 8566544).',
+ noPatch:'Firmware de fábrica detectado.'
 });
 
 // ---------- Hi-MAX (CB1200au, TTGK Technology) ----------
@@ -2117,7 +2136,7 @@ const JM98=mkWP({
   }
 },'mcJM98');
 
-const DRV=[TCMAX,JM12S,SNDBR,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZC04,JM12];
+const DRV=[TCMAX,JM12S,SNDBR,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZM2,KZC04,JM12];
 // mesmo VID:PID em mais de um driver (Bunny e 12 a.m. MadCat): vale o driver cujo PN casa com o nome do produto USB; senão, o que não tem PN
 // restaurar fábrica só se o nome USB da DAC aberta casa com o da tabela FACT do driver (FPN)
 const factOk=()=>!!(dev&&D&&D.factory&&(!D.FPN||D.FPN.test(dev.productName||'')));
@@ -3835,7 +3854,7 @@ const P=[
 ['Importar .txt (Squiglink / Equalizer APO / AutoEQ).\nCada arquivo vira um Custom.','Import .txt (Squiglink / Equalizer APO / AutoEQ).\nEach file becomes a Custom.'],
 ['Normalização, como no squiglink.\ndB: mesmo volume percebido (phon).\nHz: as curvas se encontram nessa frequência.\nVazio (auto): cada preset usa os valores do squiglink de onde veio.\nPreenchido: vale para todos.','Normalization, as in squiglink.\ndB: same perceived loudness (phon).\nHz: the curves meet at that frequency.\nEmpty (auto): each preset uses the squiglink values it came from.\nFilled: applies to all.'],
 ['Parear a DAC via USB.\nReconhece: ','Pair the DAC over USB.\nRecognizes: '],
-[' e Soundbrenner in-ear monitors.\nKZ AM02 de fábrica: edita e grava só o slot vermelho.\nNas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC).',' and Soundbrenner in-ear monitors.\nFactory KZ AM02: edits and saves only the red slot.\nOn 3- or 4-slot DACs the app always reads and saves the active slot (DAC button).'],
+[' e KZ Acoustics M2.\nKZ AM02 de fábrica: edita e grava só o slot vermelho.\nNas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC).',' and KZ Acoustics M2.\nFactory KZ AM02: edits and saves only the red slot.\nOn 3- or 4-slot DACs the app always reads and saves the active slot (DAC button).'],
 ['Quantas bandas o Auto EQ gera.\nVem preenchido com as bandas da DAC pareada.','How many bands Auto EQ generates.\nPrefilled with the paired DAC\'s bands.'],
 ['Quantidade de bandas dos presets.\nCom DAC conectada, já vem com todas as que ela suporta (e não passa disso); sem DAC conectada, o máximo é 5 (cadeado).','Number of bands in the presets.\nWith a DAC connected, it starts with all it supports (and cannot exceed that); without a DAC, the maximum is 5 (lock).'],
 ['Restrições do Auto EQ dos presets Tanchjim, Crinacle, EPZ, Practiphile, Super Review e Ankramutt deste fone.','Auto EQ constraints for this headphone\'s Tanchjim, Crinacle, EPZ, Practiphile, Super Review and Ankramutt presets.'],
@@ -3941,6 +3960,7 @@ const P=[
 ['A DAC conectada não toca este tipo.','The connected DAC does not play this type.'],
 ['A DAC não aceitou o ganho de ','The DAC did not accept the gain of '],
 ['A DAC não passou ao slot vermelho (está no ','The DAC did not switch to the red slot (it is on '],
+['A DAC não passou ao 4º slot (está no slot ','The DAC did not switch to the 4th slot (it is on slot '],
 ['A DAC não respondeu à leitura de firmware (0x0C). Modo só leitura: nada será escrito.','The DAC did not answer the firmware read (0x0C). Read-only mode: nothing will be written.'],
 ['A DAC não respondeu à leitura do EQ: parto de Flat. Nada foi escrito.','The DAC did not answer the EQ read: starting from Flat. Nothing was written.'],
 ['A DAC passa a ligar no slot ','The DAC now boots on slot '],
@@ -3989,6 +4009,8 @@ const P=[
 ['Imagem carregada. Para levá-la ao HTML do fone: engrenagem → Baixar HTML do fone.','Image loaded. To include it in the headphone HTML: gear → Download headphone HTML.'],
 ['Interface sem o report FiiO 0x02. Modo só leitura.','Interface without the FiiO 0x02 report. Read-only mode.'],
 ['KZ AM02 com firmware de fábrica: o app edita e grava só o slot vermelho.','KZ AM02 with factory firmware: the app edits and saves only the red slot.'],
+['Firmware de fábrica: o app edita e grava só o 4º slot do botão.','Factory firmware: the app edits and saves only the button\'s 4th slot.'],
+['Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no 4º).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain, from −12 to 0 dB (preamp, before the EQ).\nIt takes effect when the system volume changes: after moving it, nudge the volume once.\nOn this DAC the Gain is not saved: on reconnect, or when switching slots, it goes back to the slot\'s factory value (−6 dB on the 4th).\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Nada mudou: os ','Nothing changed: the '],
 ['Nesta DAC escrever banda muda o ganho; o app reescreve o ganho depois das bandas.','On this DAC, writing a band changes the gain; the app rewrites the gain after the bands.'],
 ['Não consegui ler o slot do botão; assumindo o amarelo.','Could not read the button slot; assuming yellow.'],

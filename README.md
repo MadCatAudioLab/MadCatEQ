@@ -46,6 +46,7 @@
 | Moondrop Position | Walkplay | 35D8:0123 |
 | JCALLY JM98 Max ⁵ | Walkplay (3 slots) | 0666:0881 |
 | HE Long Zhong Dui ⁷ | KT02F20B | 31B2:0111 |
+| KZ Acoustics M2 ⁸ | KT02F20B | 31B2:0331 |
 
 ² Preamp from −12 to 0 dB (the DAC's own digital gain), written by Save together with the bands; filters up to ±10 dB.
 
@@ -58,6 +59,8 @@
 ⁶ Preamp from −16 to +6 dB saved with the bands (byte [34] of the record, as on the JCALLY JM98 Max); the DAC's global gain stays fixed at −5 dB for safety.
 
 ⁷ **Not yet tested with the app.** Single slot, 5 bands (PK/LS/HS/LP/HP), real-time editing and Save. Gain from −12 to 0 dB (the DAC's own digital gain, applied before the EQ), saved by Save together with the bands. The factory firmware only applies a new gain when the system volume changes: after moving the Gain, nudge the volume once (after reconnecting, the saved gain is already in effect).
+
+⁸ **Not yet tested with the app.** Behaves like the factory KZ AM02 (note ⁴): single slot, the button's 4th one. On connect the app moves the DAC to it, edits in real time (PK/LS/HS/LP/HP) and Save writes it; the DAC then boots on that slot. Gain from −12 to 0 dB (the DAC's digital preamp, applied before the EQ) only takes effect when the system volume changes: after moving it, nudge the volume once. **The gain is not saved:** the factory firmware resets it to the slot's factory value (−6 dB on the 4th slot) at boot and whenever the slot changes.
 
 ## MadCatEQ Slot Selector (Windows)
 
