@@ -6,5 +6,6 @@
     <!-- outras DACs KT (também reiniciam depois do Salvar): "Sempre" evita o pedido de permissão a cada Salvar -->
     <usb-device vendor-id="12722" product-id="273" />   <!-- 31B2:0111 QKZ TC Max / JCALLY JM12 -->
     <usb-device vendor-id="12722" product-id="4402" />  <!-- 31B2:1132 JCALLY PJ3 -->
+    <usb-device vendor-id="12722" product-id="817" />   <!-- 31B2:0331 KZ Acoustics M2 -->
     <usb-device vendor-id="10610" product-id="258" />   <!-- 2972:0102 FiiO JA11 -->
 </resources>

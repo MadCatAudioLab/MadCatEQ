@@ -2,7 +2,7 @@
 
 🌐 [English](README.md) | **Português**
 
-Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via **WebHID**. É um único arquivo HTML: não precisa instalar nada nem de servidor.
+**MadCatEQ = Ears and Quirks.** Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via **WebHID**. É um único arquivo HTML: não precisa instalar nada nem de servidor.
 
 **Usar agora:** https://madcataudiolab.github.io/MadCatEQ/
 
@@ -13,6 +13,7 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 - Gravação permanente na DAC. Nas DACs com 4 slots, leitura e gravação por slot, e troca de slot pelo [widget do app Android](#widget-de-slots).
 - Carregamento da FR do seu fone (.txt/.csv) e **Auto EQ** no próprio navegador, com o motor do squiglink.
 - Presets por marca e presets gerados por Auto EQ a partir de curvas-alvo.
+- **EasyEQ** (ideia do squig.link do AnkraMutt): escolha uma região (subgrave, grave, médios, vozes) e um estilo, e o Auto EQ corrige só aquela região, com targets para medições 711 ou 5128.
 - Importação e exportação de PEQ em .txt (formato squiglink/Equalizer APO).
 
 ## DACs suportadas
@@ -24,6 +25,7 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 | KZ AM02 MadCat ¹ | KT02F20B | 31B2:0313 |
 | QKZ TC Max MadCat ¹ | KT02F20B | 31B2:0313 |
 | JCALLY JM12 MadCat ¹ | KT02H20B | 31B2:2003 |
+| KZ M2 MadCat ¹ ⁹ | KT02F20B | 31B2:0331 |
 | 12 a.m. MadCat | CB1200au (Walkplay) | 3302:C226 |
 
 ¹ Firmware modificado, não distribuído aqui.
@@ -44,6 +46,8 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 | TRN Black Pearl ⁶ | Walkplay | 3302:43E8 |
 | Moondrop Position | Walkplay | 35D8:0123 |
 | JCALLY JM98 Max ⁵ | Walkplay (3 slots) | 0666:0881 |
+| HE Long Zhong Dui ⁷ | KT02F20B | 31B2:0111 |
+| KZ Acoustics M2 ⁸ | KT02F20B | 31B2:0331 |
 
 ² Preamp de −12 a 0 dB (ganho digital da própria DAC), gravado pelo Salvar junto com as bandas; filtros até ±10 dB.
 
@@ -54,6 +58,12 @@ Equalizador paramétrico (PEQ) para DACs USB, que roda direto no navegador via *
 ⁵ **Testada com o app (10/12/2026).** A DAC tem 3 slots no botão de EQ (amarelo, ciano e rosa). O app acompanha o botão: lê, edita e salva o slot em uso (10 bandas PK). Clicar numa bolinha edita outro slot e o som passa a ser o dele, mas o LED continua onde o botão está; o próximo toque no botão volta ao slot dele. Como o Salvar grava todos os slots de uma vez, os outros dois voltam antes ao que está gravado (o círculo colorido do Salvar grava os 3 como estão). Se algum slot estiver vazio, o app pergunta e o preenche com Flat. Preamp de −16 a +6 dB por slot (gravado junto com as bandas; o ganho global da DAC fica fixo em −5 dB por segurança). Sem filtros LS/HS/LP/HP por enquanto. O app não troca o slot do botão nem escolhe o slot de início.
 
 ⁶ Preamp de −16 a +6 dB gravado junto com as bandas (byte [34] do registro, como na JCALLY JM98 Max); o ganho global da DAC fica fixo em −5 dB por segurança.
+
+⁷ **Ainda não testada com o app.** Um slot só, 5 bandas (PK/LS/HS/LP/HP), edição em tempo real e Salvar. Ganho de −12 a 0 dB (ganho digital da própria DAC, aplicado antes do EQ), gravado pelo Salvar junto com as bandas. O firmware de fábrica só aplica um ganho novo quando o volume do sistema muda: depois de mexer no Gain, mexa no volume uma vez (ao reconectar, o ganho salvo já vale).
+
+⁸ **Testada com o app (15/12/2026).** Funciona como a KZ AM02 de fábrica (nota ⁴): um slot só, o azul. O Restaurar fábrica (engrenagem) volta o slot azul ao preset de fábrica do firmware. Ao conectar, o app leva a DAC a ele, edita em tempo real (PK/LS/HS/LP/HP) e o Salvar grava esse slot; a DAC passa a ligar nele. Ganho de −12 a 0 dB (preamp digital da própria DAC, aplicado antes do EQ) só passa a valer quando o volume do sistema muda: depois de mexer, mexa no volume uma vez. **O ganho não é gravado:** o firmware de fábrica o devolve ao valor de fábrica do slot (−6 dB no azul) ao ligar e a cada troca de slot.
+
+⁹ **Ainda não testada com a DAC.** 4 slots (lilás, verde, vermelho e azul, na ordem do botão da DAC), como a KZ AM02 MadCat: lê, edita e grava o slot ativo, troca de slot pelo app e pelo widget do Android, slot de início, restaurar fábrica dos 4 slots. Ganho de −12 a 0 dB por slot, gravado pelo Salvar; um valor novo passa a valer quando o volume do sistema muda (mexa uma vez) ou ao trocar de slot. Usa o mesmo VID:PID da KZ M2 de fábrica: o app as diferencia pelo patch MadCat.
 
 ## MadCatEQ Seletor de Slots (Windows)
 
@@ -163,6 +173,7 @@ Use por sua conta e risco. Gravar parâmetros na DAC altera a configuração do 
 
 - **DanDan Tech**, pela ajuda nos testes com as DACs. Canal no [YouTube](https://www.youtube.com/@dandantech) e grupo no [Telegram](https://t.me/dandantechdesconto).
 - **Moroccan Man Mectonsa**, pela ajuda nos testes com a JCALLY JM98 Max.
+- **Lorenzo Javier**, uma inspiração e um amigo, pela ajuda nos testes com as DACs e pelas sugestões de melhoria no app.
 - **[Audiocular Aura (AuraPEQ)](https://github.com/mandy321/Audiocular-Aura)**, de mandy321, pela ajuda e pela referência no desenvolvimento.
 - **[devicePEQ](https://github.com/jeromeof/devicePEQ)**, de Jerome O'Flaherty (jeromeof), pela referência do protocolo Walkplay.
 - **[KTLAB](https://github.com/eyad-elghareeb/kt0231h)**, de eyad-elghareeb, a partir do [kt02h20-control](https://github.com/gxcreator/kt02h20-control) de gxcreator, pela referência nas DACs KT.
