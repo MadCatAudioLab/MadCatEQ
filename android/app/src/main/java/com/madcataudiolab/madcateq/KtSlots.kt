@@ -17,12 +17,19 @@ import android.os.SystemClock
  */
 object KtSlots {
 
-    class Prof(val vid: Int, val pid: Int, val hash: Long, val cave: Int, val ramMode: Int)
+    /**
+     * sig: valor exigido em [cave] (0 = qualquer valor ≠ FFFFFFFF). pal[m] = cor do modo m na ordem do widget
+     * (0 lilás, 1 azul, 2 verde, 3 vermelho); o widget guarda e envia sempre o índice da cor. mask: bits do modo na RAM.
+     */
+    class Prof(val vid: Int, val pid: Int, val hash: Long, val cave: Int, val ramMode: Int,
+               val sig: Long = 0L, val pal: IntArray = intArrayOf(0, 1, 2, 3), val mask: Long = 0xFFFFL)
 
-    /** Mesmos valores de KZC04 e JM12 no index.html. */
+    /** Mesmos valores de KZC04, JM12 e KZM2 no index.html. */
     val PROFS = listOf(
         Prof(0x31B2, 0x0313, 0x65663837L, 0x8F850, 0x41504),   // KZ AM02 MadCat / QKZ TC Max MadCat
         Prof(0x31B2, 0x2003, 0x32373734L, 0x8F540, 0x4FBA4),   // JCALLY JM12 MadCat
+        // KZ M2 MadCat: mesmo VID:PID da M2 de fábrica; assinatura "KZM2" em 0x8F9C4; modo em u8; modos 0..3 = lilás, verde, vermelho, azul
+        Prof(0x31B2, 0x0331, 0x36363538L, 0x8F9C4, 0x41508, sig = 0x324D5A4BL, pal = intArrayOf(0, 2, 3, 1), mask = 0xFFL),
     )
     private const val RID = 0x4B
     private const val R_HASH = 0x10
@@ -45,21 +52,25 @@ object KtSlots {
         val epIn: UsbEndpoint, val epOut: UsbEndpoint?, val outLen: Int, val ids: Boolean
     )
 
-    /** Lê o modo (0..3) ou troca para m e devolve o modo lido depois. */
+    /** Lê o slot ou troca para o slot c e devolve o slot lido depois (sempre como índice da cor do widget). */
     fun run(um: UsbManager, d: UsbDevice, p: Prof, setTo: Int?): Int {
         val c = um.openDevice(d) ?: throw Exception("não foi possível abrir a DAC")
         var s: Sess? = null
         try {
             s = claim(d, c) ?: throw Exception("interface 0x4B não encontrada")
             if ((xfer(s, R_HASH, 0x52, 0) and 0xFFFFFFFFL) != p.hash) throw NotMadCat()
-            if (mem32(s, p.cave) == 0xFFFFFFFFL) throw NotMadCat()   // sem o patch: troca de slot não é segura
+            val cv = mem32(s, p.cave)
+            if (cv == 0xFFFFFFFFL || (p.sig != 0L && cv != p.sig)) throw NotMadCat()   // sem o patch: troca de slot não é segura
             if (setTo != null && setTo in 0..3) {
-                xfer(s, R_MODE, 0x57, setTo.toLong())   // mesmo efeito do botão físico
-                SystemClock.sleep(SETTLE)
+                val mode = p.pal.indexOf(setTo)
+                if (mode in 0..3) {
+                    xfer(s, R_MODE, 0x57, mode.toLong())   // mesmo efeito do botão físico
+                    SystemClock.sleep(SETTLE)
+                }
             }
-            val m = (mem32(s, p.ramMode) and 0xFFFF).toInt()
+            val m = (mem32(s, p.ramMode) and p.mask).toInt()
             if (m !in 0..3) throw Exception("modo inválido na RAM")
-            return m
+            return p.pal[m]
         } finally {
             if (s != null) try { c.releaseInterface(s.intf) } catch (_: Exception) {}
             try { c.close() } catch (_: Exception) {}
