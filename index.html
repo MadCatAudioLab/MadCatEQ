@@ -1419,7 +1419,7 @@ const multiBase=Object.assign({},ktBase,{
   if(s8(t.g)<=this.PRE.max*2)await this.writeGainByte(t.g);   // ganho positivo nunca é escrito
   await sleep(this.SETTLE);
   this.mode=await this.readMode();
-  if(this.mode!==R)log(this.RN?'A DAC não passou ao 4º slot (está no slot '+(this.mode+1)+'); a primeira edição deve levá-la a ele.':'A DAC não passou ao slot vermelho (está no '+SLOT_INFO[this.mode].n+'); a primeira edição deve levá-la a ele.',1);
+  if(this.mode!==R)log(this.RN?'A DAC não passou ao slot '+this.RN+' (está no slot '+(this.mode+1)+'); a primeira edição deve levá-la a ele.':'A DAC não passou ao slot vermelho (está no '+SLOT_INFO[this.mode].n+'); a primeira edição deve levá-la a ele.',1);
  },
  async readMode(){const m=(await KT.mem32(this.RAM_MODE))&(this.MODE_MASK||0xFFFF);if(m>3)throw new Error('modo inválido na RAM ('+hx(m)+')');return m},
  async read(){
@@ -1564,18 +1564,42 @@ const JM12=Object.assign({},multiBase,{
 // Dump de 15/12 (flash 0x80000–0x8FFFF, SHA-256 f5fa1f40…): VID:PID 31B2:0331. Mesma família de firmware da KZ AM02 de fábrica (botão com 4 modos,
 // tabela de ganhos por modo em 0x8E840 = RAM 0x41450, 4 presets de 5 bandas em 0x8E844 = RAM 0x41454, regs em RAM 0x424A0), mas com outros
 // endereços e o modo num byte só (RAM 0x41508; o byte seguinte é um flag): máscara 0xFF. Sem patch MadCat: o app trata a DAC como a AM02 de
-// fábrica, um slot só, o 4º (modo 3): escrever banda (r 0x24–0x2F) faz o firmware copiar os regs para o 4º slot e passar a ele; o 0x53 grava
+// fábrica, um slot só, o azul (modo 3): escrever banda (r 0x24–0x2F) faz o firmware copiar os regs para o 4º slot e passar a ele; o 0x53 grava
 // esse slot no bloco 0x82000 e a DAC liga nele. CAVE 0x8F900 = área livre depois do fim da imagem (0x8F890): sempre 0xFFFFFFFF.
 // Ganho = r 0x66 byte 0 (dB×2, byte 1 = 0x02): o laço de áudio (mensagem 5, 0x86bd0) soma o byte ao volume do host de cada canal, antes do EQ
 // (preamp de verdade), e só vale ≤ 0. Escrita 0x57 do r 0x66 só guarda: soa quando o volume do sistema muda. NÃO persiste: no boot e a cada
 // troca de modo o firmware sobrescreve o byte com a tabela de ganhos do modo (0x84a04–0x84a12; de fábrica 0, −6, −6, −6 dB); ir para o 4º
-// slot por escrita de banda também põe −6 dB (o app reescreve o ganho depois das bandas, como na AM02 de fábrica). 0x43 nunca é enviado.
+// slot (azul) por escrita de banda também põe −6 dB (o app reescreve o ganho depois das bandas, como na AM02 de fábrica). 0x43 nunca é enviado.
 const KZM2=Object.assign({},multiBase,{
- id:'kzm2',name:'KZ Acoustics M2',vid:0x31B2,pid:0x0331,redQuirk:true,STOCK_OK:true,RN:'4º',
- stockMsg:'Firmware de fábrica: o app edita e grava só o 4º slot do botão.',
+ id:'kzm2',name:'KZ Acoustics M2',vid:0x31B2,pid:0x0331,redQuirk:true,STOCK_OK:true,RN:'azul',
+ stockMsg:'Firmware de fábrica: o app edita e grava só o slot azul.',
  FW_HASH:0x36363538,CAVE:0x8F900,RAM_GT:0x41450,RAM_PRE:0x41454,RAM_MODE:0x41508,MODE_MASK:0xFF,FL_GT:0x8E840,FL_PRE:0x8E844,
- preTip:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no 4º).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
+ preTip:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no azul).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
  fwMsg:'Este driver é para a DAC com o firmware de fábrica 1.11 (git 8566544).',
+ // Restaurar fábrica (15/12): o slot azul volta ao preset de fábrica do firmware (tabela FL_PRE, modo 3, e ganho da tabela FL_GT = −6 dB),
+ // gravado pelo Salvar de sempre (0x53). Não usa o 0x43 (apagar o 0x82000 daria o mesmo som, mas nenhum driver o envia).
+ async open(){
+  await multiBase.open.call(this);
+  this.fac=null;
+  if(this.stock&&!this.noRead){
+   const w=[];for(let i=0;i<10;i++)w.push(await KT.mem32(this.FL_PRE+40*3+4*i));
+   const g=((await KT.mem32(this.FL_GT))>>>24)&255;
+   this.fac={w,g};this.factory=this.factoryBlue;
+  }else this.factory=null;
+ },
+ factPre(){return s8(this.fac.g)/2},
+ factTxt(){const L=[];for(let i=0;i<5;i++){const b=this.dec(this.fac.w[2*i],this.fac.w[2*i+1]);L.push((b.type==='PK'?'':b.type+' ')+b.fc+' Hz '+fmt(b.gain)+' dB Q '+b.q)}return L.join('\n')},
+ async factoryBlue(){
+  if(ro||this.noRead||!this.fac)throw new Error('modo só leitura');
+  if((await this.readMode())!==3)throw new Error('a DAC não está no slot azul; nada foi gravado');
+  const bs=[];for(let i=0;i<5;i++)bs.push(this.dec(this.fac.w[2*i],this.fac.w[2*i+1]));
+  for(let i=0;i<10;i++)if(this.enc(bs[i>>1])[i&1]!==this.fac.w[i])throw new Error('tabela de fábrica fora do formato esperado; nada foi gravado');
+  const pre=this.factPre();
+  this.invalidate();
+  await this.syncKT(bs,pre);await this.verifyKT(bs,pre);
+  await KT.flash();
+  return{bands:bs,pre};
+ },
  noPatch:'Firmware de fábrica detectado.'
 });
 
@@ -2141,7 +2165,7 @@ const DRV=[TCMAX,JM12S,SNDBR,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEAR
 // restaurar fábrica só se o nome USB da DAC aberta casa com o da tabela FACT do driver (FPN)
 const factOk=()=>!!(dev&&D&&D.factory&&(!D.FPN||D.FPN.test(dev.productName||'')));
 // EQ de fábrica do driver em texto (para o aviso de confirmação)
-const factTxt=()=>(D.FACT||[]).map(r=>{const b=r.trim().split(/\s+/).map(x=>parseInt(x,16)),f=b[20]|b[21]<<8,q=(b[22]|b[23]<<8)/256,g=s16(b[24]|b[25]<<8)/256;const t={1:'LS ',3:'HS ',4:'LP ',5:'HP '}[b[26]]||'';return t+f+' Hz '+fmt(Math.round(g*10)/10)+' dB Q'+(Math.round(q*100)/100)}).join('\n');
+const factTxt=()=>D.factTxt?D.factTxt():(D.FACT||[]).map(r=>{const b=r.trim().split(/\s+/).map(x=>parseInt(x,16)),f=b[20]|b[21]<<8,q=(b[22]|b[23]<<8)/256,g=s16(b[24]|b[25]<<8)/256;const t={1:'LS ',3:'HS ',4:'LP ',5:'HP '}[b[26]]||'';return t+f+' Hz '+fmt(Math.round(g*10)/10)+' dB Q'+(Math.round(q*100)/100)}).join('\n');
 const drvOf=d=>{const L=DRV.filter(x=>x.vid===d.vendorId&&x.pid===d.productId);return L.find(x=>x.PN&&x.PN.test(d.productName||''))||L.find(x=>!x.PN)};
 
 // =====================================================================
@@ -3469,13 +3493,20 @@ async function factorySingle(){
  if(!dev||!D||!D.factory||D.multi||saving)return;
  if(!factOk())return toast('Restaurar fábrica indisponível: a DAC não foi reconhecida com segurança. Nada foi gravado.',1);
  if(ro)return toast('Modo só leitura: nada foi gravado na DAC.',1);
- if(!confirm('Restaurar fábrica?\n\nAs bandas da DAC voltam ao EQ de fábrica do firmware e isso é gravado na DAC (ganho 0 dB):\n\n'+factTxt()+'\n\nO que está na tela e não foi salvo como Custom se perde; os Customs do app não são afetados.'))return;
+ if(!confirm('Restaurar fábrica?\n\nAs bandas da DAC voltam ao EQ de fábrica do firmware e isso é gravado na DAC (ganho '+fmt(D.factPre?D.factPre():0)+' dB):\n\n'+factTxt()+'\n\nO que está na tela e não foi salvo como Custom se perde; os Customs do app não são afetados.'))return;
  clearTimeout(liveT);liveT=0;saving=true;$('sv').disabled=true;
  try{
   while(busy||polling)await sleep(20);
   busy=true;let r;
   try{toast('Restaurando o EQ de fábrica…');r=await D.factory()}finally{busy=false}
   D.invalidate();
+  if(D.reboot){   // KT: o 0x53 reinicia a DAC; relê ao voltar e confere com o que foi gravado
+   expectAfter={bands:r.bands,pre:r.pre};dac=null;select(-1,false);
+   toast('EQ de fábrica gravado. A DAC reinicia e reconecta sozinha.');
+   const d0=dev,n0=discN;
+   setTimeout(()=>{if(dev===d0&&dev&&!opening&&discN===n0){toast('Relendo a DAC…');readDac().catch(()=>{})}},4000);
+   return;
+  }
   await readDac();
   toast(r.bad?'Fábrica enviada, mas '+r.bad+' banda(s) voltaram diferentes na releitura.':'EQ de fábrica restaurado e gravado (conferido byte a byte).',!!r.bad);
  }catch(x){D.invalidate();log('Erro ao restaurar: '+x.message,1)}
@@ -3960,7 +3991,7 @@ const P=[
 ['A DAC conectada não toca este tipo.','The connected DAC does not play this type.'],
 ['A DAC não aceitou o ganho de ','The DAC did not accept the gain of '],
 ['A DAC não passou ao slot vermelho (está no ','The DAC did not switch to the red slot (it is on '],
-['A DAC não passou ao 4º slot (está no slot ','The DAC did not switch to the 4th slot (it is on slot '],
+['A DAC não passou ao slot azul (está no slot ','The DAC did not switch to the blue slot (it is on slot '],
 ['A DAC não respondeu à leitura de firmware (0x0C). Modo só leitura: nada será escrito.','The DAC did not answer the firmware read (0x0C). Read-only mode: nothing will be written.'],
 ['A DAC não respondeu à leitura do EQ: parto de Flat. Nada foi escrito.','The DAC did not answer the EQ read: starting from Flat. Nothing was written.'],
 ['A DAC passa a ligar no slot ','The DAC now boots on slot '],
@@ -3973,6 +4004,7 @@ const P=[
 ['Conferido depois do reinício: bandas','Checked after restart: bands'],
 ['Depois do reinício a DAC voltou diferente do que foi gravado:','After the restart the DAC came back different from what was saved:'],
 ['DAC não suportada.','Unsupported DAC.'],
+['EQ de fábrica gravado. A DAC reinicia e reconecta sozinha.','Factory EQ saved. The DAC restarts and reconnects by itself.'],
 ['EQ de fábrica restaurado e gravado (conferido byte a byte).','Factory EQ restored and saved (verified byte by byte).'],
 ['Erro ao restaurar: ','Error restoring: '],
 ['Erro ao salvar: ','Error saving: '],
@@ -4009,8 +4041,8 @@ const P=[
 ['Imagem carregada. Para levá-la ao HTML do fone: engrenagem → Baixar HTML do fone.','Image loaded. To include it in the headphone HTML: gear → Download headphone HTML.'],
 ['Interface sem o report FiiO 0x02. Modo só leitura.','Interface without the FiiO 0x02 report. Read-only mode.'],
 ['KZ AM02 com firmware de fábrica: o app edita e grava só o slot vermelho.','KZ AM02 with factory firmware: the app edits and saves only the red slot.'],
-['Firmware de fábrica: o app edita e grava só o 4º slot do botão.','Factory firmware: the app edits and saves only the button\'s 4th slot.'],
-['Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no 4º).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain, from −12 to 0 dB (preamp, before the EQ).\nIt takes effect when the system volume changes: after moving it, nudge the volume once.\nOn this DAC the Gain is not saved: on reconnect, or when switching slots, it goes back to the slot\'s factory value (−6 dB on the 4th).\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
+['Firmware de fábrica: o app edita e grava só o slot azul.','Factory firmware: the app edits and saves only the blue slot.'],
+['Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no azul).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain, from −12 to 0 dB (preamp, before the EQ).\nIt takes effect when the system volume changes: after moving it, nudge the volume once.\nOn this DAC the Gain is not saved: on reconnect, or when switching slots, it goes back to the slot\'s factory value (−6 dB on the blue one).\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Nada mudou: os ','Nothing changed: the '],
 ['Nesta DAC escrever banda muda o ganho; o app reescreve o ganho depois das bandas.','On this DAC, writing a band changes the gain; the app rewrites the gain after the bands.'],
 ['Não consegui ler o slot do botão; assumindo o amarelo.','Could not read the button slot; assuming yellow.'],
@@ -4028,7 +4060,7 @@ const P=[
 ['Restaurar fábrica (','Restore factory ('],
 ['Restaurar fábrica da ','Restore factory of '],
 ['Restaurar fábrica indisponível: a DAC não foi reconhecida com segurança. Nada foi gravado.','Restore factory unavailable: the DAC was not safely recognized. Nothing was saved.'],
-['Restaurar fábrica?\n\nAs bandas da DAC voltam ao EQ de fábrica do firmware e isso é gravado na DAC (ganho 0 dB):\n\n','Restore factory?\n\nThe DAC bands return to the firmware\'s factory EQ and this is saved to the DAC (gain 0 dB):\n\n'],
+['Restaurar fábrica?\n\nAs bandas da DAC voltam ao EQ de fábrica do firmware e isso é gravado na DAC (ganho ','Restore factory?\n\nThe DAC bands return to the firmware\'s factory EQ and this is saved to the DAC (gain '],
 ['Salvar no slot ','Save to slot '],
 ['Salvar todos?\n\nGrava na DAC os ','Save all?\n\nWrites to the DAC the '],
 ['Sem DAC conectada, o máximo é ','With no DAC connected, the maximum is '],

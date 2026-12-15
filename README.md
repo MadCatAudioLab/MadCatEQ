@@ -60,7 +60,7 @@
 
 ⁷ **Not yet tested with the app.** Single slot, 5 bands (PK/LS/HS/LP/HP), real-time editing and Save. Gain from −12 to 0 dB (the DAC's own digital gain, applied before the EQ), saved by Save together with the bands. The factory firmware only applies a new gain when the system volume changes: after moving the Gain, nudge the volume once (after reconnecting, the saved gain is already in effect).
 
-⁸ **Not yet tested with the app.** Behaves like the factory KZ AM02 (note ⁴): single slot, the button's 4th one. On connect the app moves the DAC to it, edits in real time (PK/LS/HS/LP/HP) and Save writes it; the DAC then boots on that slot. Gain from −12 to 0 dB (the DAC's digital preamp, applied before the EQ) only takes effect when the system volume changes: after moving it, nudge the volume once. **The gain is not saved:** the factory firmware resets it to the slot's factory value (−6 dB on the 4th slot) at boot and whenever the slot changes.
+⁸ **Tested with the app (Dec 15, 2026).** Behaves like the factory KZ AM02 (note ⁴): single slot, the blue one. Factory restore (gear menu) brings the blue slot back to the firmware's factory preset. On connect the app moves the DAC to it, edits in real time (PK/LS/HS/LP/HP) and Save writes it; the DAC then boots on that slot. Gain from −12 to 0 dB (the DAC's digital preamp, applied before the EQ) only takes effect when the system volume changes: after moving it, nudge the volume once. **The gain is not saved:** the factory firmware resets it to the slot's factory value (−6 dB on the blue slot) at boot and whenever the slot changes.
 
 ## MadCatEQ Slot Selector (Windows)
 

@@ -60,7 +60,7 @@
 
 ⁷ **Ainda não testada com o app.** Um slot só, 5 bandas (PK/LS/HS/LP/HP), edição em tempo real e Salvar. Ganho de −12 a 0 dB (ganho digital da própria DAC, aplicado antes do EQ), gravado pelo Salvar junto com as bandas. O firmware de fábrica só aplica um ganho novo quando o volume do sistema muda: depois de mexer no Gain, mexa no volume uma vez (ao reconectar, o ganho salvo já vale).
 
-⁸ **Ainda não testada com o app.** Funciona como a KZ AM02 de fábrica (nota ⁴): um slot só, o 4º do botão. Ao conectar, o app leva a DAC a ele, edita em tempo real (PK/LS/HS/LP/HP) e o Salvar grava esse slot; a DAC passa a ligar nele. Ganho de −12 a 0 dB (preamp digital da própria DAC, aplicado antes do EQ) só passa a valer quando o volume do sistema muda: depois de mexer, mexa no volume uma vez. **O ganho não é gravado:** o firmware de fábrica o devolve ao valor de fábrica do slot (−6 dB no 4º) ao ligar e a cada troca de slot.
+⁸ **Testada com o app (15/12/2026).** Funciona como a KZ AM02 de fábrica (nota ⁴): um slot só, o azul. O Restaurar fábrica (engrenagem) volta o slot azul ao preset de fábrica do firmware. Ao conectar, o app leva a DAC a ele, edita em tempo real (PK/LS/HS/LP/HP) e o Salvar grava esse slot; a DAC passa a ligar nele. Ganho de −12 a 0 dB (preamp digital da própria DAC, aplicado antes do EQ) só passa a valer quando o volume do sistema muda: depois de mexer, mexa no volume uma vez. **O ganho não é gravado:** o firmware de fábrica o devolve ao valor de fábrica do slot (−6 dB no azul) ao ligar e a cada troca de slot.
 
 ## MadCatEQ Seletor de Slots (Windows)
 
