@@ -28,7 +28,7 @@
 | KZ M2 MadCat ¹ ⁹ | KT02F20B | 31B2:0331 |
 | 12 a.m. MadCat | CB1200au (Walkplay) | 3302:C226 |
 
-¹ Modified firmware, not distributed here.
+¹ Modified firmware. KZ M2 MadCat and JCALLY JM12 MadCat can be installed from the app with **Go Mad** (below); the others are not distributed here.
 
 ### With factory firmware
 
@@ -64,6 +64,15 @@
 ⁸ **Tested with the app (Dec 15, 2026).** Behaves like the factory KZ AM02 (note ⁴): single slot, the blue one. Factory restore (gear menu) brings the blue slot back to the firmware's factory preset. On connect the app moves the DAC to it, edits in real time (PK/LS/HS/LP/HP) and Save writes it; the DAC then boots on that slot. Gain from −12 to 0 dB (the DAC's digital preamp, applied before the EQ) only takes effect when the system volume changes: after moving it, nudge the volume once. **The gain is not saved:** the factory firmware resets it to the slot's factory value (−6 dB on the blue slot) at boot and whenever the slot changes.
 
 ⁹ **Tested with the app (Dec 16, 2026).** 4 slots (lilac, green, red and blue, in the order of the DAC's button), like the KZ AM02 MadCat: reads, edits and saves the active slot, slot switching from the app and the Android widget, boot slot, factory restore of the 4 slots. Gain from −12 to 0 dB per slot, saved by Save; a new value takes effect when the system volume changes (nudge it once) or when the slot changes. Uses the same VID:PID as the factory KZ M2: the app tells them apart by the MadCat patch.
+
+## Go Mad: upgrade to MadCat firmware (Windows/macOS/Linux, Chrome or Edge)
+
+The gear menu shows a cat paw **Go Mad** item when a supported DAC with its **factory firmware** is connected: KZ M2 (→ KZ M2 MadCat) or JCALLY JM12 (→ JCALLY JM12 MadCat v13). Both firmwares are built into the app.
+
+- Before anything is written, the app checks (read-only) that the DAC has exactly the factory firmware of that model, and downloads a copy of it (`KZ_Acoustics_M2_stock.bin` / `JCALLY_JM12_stock.bin`) so you can go back with the official KT tool.
+- No cross-flash: each DAC only gets its own MadCat firmware, and the chip reported by the DAC's bootloader must match.
+- Then just a progress bar. The browser asks once to choose the DAC's serial port. Don't unplug the DAC or close the page until it says it's done.
+- Tested on the KZ M2 (Dec 16, 2026). Not available in the Android app.
 
 ## MadCatEQ Slot Selector (Windows)
 
