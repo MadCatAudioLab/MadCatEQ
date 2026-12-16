@@ -72,7 +72,7 @@ The gear menu shows a cat paw **Go Mad** item when a supported DAC with its **fa
 - Before anything is written, the app checks (read-only) that the DAC has exactly the factory firmware of that model, and downloads a copy of it (`KZ_Acoustics_M2_stock.bin` / `JCALLY_JM12_stock.bin`) so you can go back with the official KT tool.
 - No cross-flash: each DAC only gets its own MadCat firmware, and the chip reported by the DAC's bootloader must match.
 - Then just a progress bar. The browser asks once to choose the DAC's serial port. Don't unplug the DAC or close the page until it says it's done.
-- Tested on the KZ M2 (Dec 16, 2026). Not available in the Android app.
+- Tested on the KZ M2 and JCALLY JM12 (Dec 16, 2026). Not available in the Android app.
 
 ## MadCatEQ Slot Selector (Windows)
 
