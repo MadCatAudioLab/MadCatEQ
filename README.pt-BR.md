@@ -69,7 +69,7 @@
 
 A engrenagem mostra o item **Go Mad** (pata de gato) quando uma DAC suportada com o **firmware de fábrica** está conectada: KZ M2 (→ KZ M2 MadCat) ou JCALLY JM12 (→ JCALLY JM12 MadCat v13). Os dois firmwares vêm dentro do app.
 
-- Antes de gravar qualquer coisa, o app confere (só leitura) que a DAC tem exatamente o firmware de fábrica daquele modelo e baixa uma cópia dele (`KZ_Acoustics_M2_stock.bin` / `JCALLY_JM12_stock.bin`), para voltar com o gravador oficial da KT.
+- Antes de gravar qualquer coisa, o app confere (só leitura) que a DAC tem exatamente o firmware de fábrica daquele modelo e baixa uma cópia dele (`KZ_Acoustics_M2_stock.bin` / `KT02H20_HIFI_Audio_stock.bin`), para voltar com o gravador oficial da KT.
 - Sem cross-flash: cada DAC só recebe o MadCat dela, e o chip informado pelo gravador da DAC tem de bater.
 - Depois, só uma barra de progresso. O navegador pede uma vez para escolher a porta serial da DAC. Não desconecte a DAC nem feche a página até aparecer que terminou.
 - Testado na KZ M2 e na JCALLY JM12 (16/12/2026). Não disponível no app Android.

@@ -4346,6 +4346,12 @@ async function goMadOpen(){
  gmShow(t.name+' de fábrica conferida. O Go Mad baixa uma cópia do firmware de fábrica e grava a '+t.mad+'.\nNão desconecte a DAC nem feche esta página até o fim.',0,{t:'Go Mad',f:goMadRun});
 }
 // ---- passo 2: baixar o stock, entrar no bootloader, gravar ----
+// <DAC>_stock.bin, com <DAC> = nome USB (o que o Windows mostra), igual ao MadCat Extrator KT Chips v5; sem nome USB, o da tabela
+function gmStockName(t,v,prod){
+ const n=(prod||'').trim().replace(/[^\w.-]+/g,'_');
+ if(!n)return v==='adaptive'?t.fileAd:t.file;
+ return n+(v==='adaptive'?'_stock_adaptive.bin':'_stock.bin');
+}
 async function goMadRun(){
  const t=GOMAD.t;
  if(GOMAD.run||!t||gmTarget()!==t||!GOMAD.variant||GOMAD.okDev!==dev)return;   // só depois da conferência aprovada, na mesma DAC
@@ -4354,7 +4360,7 @@ async function goMadRun(){
  // cópia do firmware que está na DAC
  const st=S.slice();
  if(GOMAD.variant==='adaptive')for(const x of t.adapt)st[x-0x80000]=0x09;
- saveFile(GOMAD.variant==='adaptive'?t.fileAd:t.file,'application/octet-stream',st);
+ saveFile(gmStockName(t,GOMAD.variant,dev.productName),'application/octet-stream',st);
  // imagem a gravar: MadCat completada com 0xFF até 256 KB
  const img=new Uint8Array(GOMAD.FLASH).fill(0xFF);img.set(M);
  if(String.fromCharCode(...M.slice(0x10,0x18))!==t.chip||M[15]===0x31||((M[0x1C]|M[0x1D]<<8|M[0x1E]<<16|M[0x1F]<<24)>>>0)!==M.length)return gmFail('arquivo interno inválido',false);
