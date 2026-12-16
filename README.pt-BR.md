@@ -24,7 +24,7 @@
 |---|---|---|
 | KZ AM02 MadCat ¹ | KT02F20B | 31B2:0313 |
 | QKZ TC Max MadCat ¹ | KT02F20B | 31B2:0313 |
-| JCALLY JM12 MadCat ¹ | KT02H20B | 31B2:2003 |
+| JCALLY JM12 MadCat ¹ | KT02H20B | 31B2:0111 (v13) · 31B2:2003 (até a v12) |
 | KZ M2 MadCat ¹ ⁹ | KT02F20B | 31B2:0331 |
 | 12 a.m. MadCat | CB1200au (Walkplay) | 3302:C226 |
 
@@ -78,7 +78,7 @@ Programa para Windows que troca o slot ativo das DACs de 4 slots com firmware Ma
 
 Para editar o EQ, use o MadCatEQ no navegador. O atalho "Editar no app" do programa abre um editor embutido que reconhece só a KZ AM02 e a QKZ TC Max MadCat.
 
-**Funciona com:** KZ AM02 MadCat, QKZ TC Max MadCat e JCALLY JM12 MadCat. O programa confere o firmware MadCat antes de enviar qualquer comando e ignora as DACs de fábrica.
+**Funciona com:** KZ AM02 MadCat, QKZ TC Max MadCat e JCALLY JM12 MadCat v13 (31B2:0111; a v12 e anteriores, em 31B2:2003, deixaram de ser reconhecidas). O programa confere o firmware MadCat antes de enviar qualquer comando e ignora as DACs de fábrica.
 
 **Requisitos:** Windows 10 ou 11. Usa o .NET Framework 4, que já vem no Windows: não precisa instalar nada. As configurações ficam em `%AppData%\MadCatEQ Seletor de Slots`. Para remover, basta apagar o exe e essa pasta.
 

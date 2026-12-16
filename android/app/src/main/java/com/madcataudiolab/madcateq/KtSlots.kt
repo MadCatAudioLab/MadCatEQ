@@ -24,10 +24,12 @@ object KtSlots {
     class Prof(val vid: Int, val pid: Int, val hash: Long, val cave: Int, val ramMode: Int,
                val sig: Long = 0L, val pal: IntArray = intArrayOf(0, 1, 2, 3), val mask: Long = 0xFFFFL)
 
-    /** Mesmos valores de KZC04, JM12 e KZM2 no index.html. */
+    /** Mesmos valores de KZC04, JM12 (0x2003 e 0x0111) e KZM2 no index.html. */
     val PROFS = listOf(
         Prof(0x31B2, 0x0313, 0x65663837L, 0x8F850, 0x41504),   // KZ AM02 MadCat / QKZ TC Max MadCat
-        Prof(0x31B2, 0x2003, 0x32373734L, 0x8F540, 0x4FBA4),   // JCALLY JM12 MadCat
+        Prof(0x31B2, 0x2003, 0x32373734L, 0x8F540, 0x4FBA4),   // JCALLY JM12 MadCat até a v12
+        // JCALLY JM12 MadCat v13: mesmo VID:PID da JM12 de fábrica (e da QKZ TC Max/Soundbrenner de fábrica); o hash "4772" e a cave separam
+        Prof(0x31B2, 0x0111, 0x32373734L, 0x8F540, 0x4FBA4),
         // KZ M2 MadCat: mesmo VID:PID da M2 de fábrica; assinatura "KZM2" em 0x8F9C4; modo em u8; modos 0..3 = lilás, verde, vermelho, azul
         Prof(0x31B2, 0x0331, 0x36363538L, 0x8F9C4, 0x41508, sig = 0x324D5A4BL, pal = intArrayOf(0, 2, 3, 1), mask = 0xFFL),
     )
