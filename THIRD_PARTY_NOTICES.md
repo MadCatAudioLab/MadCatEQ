@@ -88,11 +88,15 @@ O `index.html` traz embutidos os dados abaixo. Eles são distribuídos só para 
 
 ## 3. Protocolos e interoperabilidade / Protocols and interoperability
 
-O MadCatEQ conversa com as DACs por WebHID. Os comandos foram levantados pela observação do tráfego das ferramentas oficiais (site da FiiO, site Walkplay, site da Moondrop e ferramentas da KT Micro), pela análise de dumps de firmware lidos de aparelhos próprios, pela consulta às referências abaixo e por testes em aparelhos próprios, para fins de interoperabilidade. **Nenhum código, firmware ou binário dos fabricantes está incluído neste repositório.**
+O MadCatEQ conversa com as DACs por WebHID. Os comandos foram levantados pela observação do tráfego das ferramentas oficiais (site da FiiO, site Walkplay, site da Moondrop e ferramentas da KT Micro), pela análise de dumps de firmware lidos de aparelhos próprios, pela consulta às referências abaixo e por testes em aparelhos próprios, para fins de interoperabilidade.
 
-Os firmwares modificados "MadCat" citados no app (KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat) **não** são distribuídos aqui.
+**Firmware incluído.** O `index.html` traz embutidas, para a função **Go Mad**, cópias do firmware de fábrica da KZ M2 e da JCALLY JM12 (lidas de aparelhos próprios) e as versões modificadas "MadCat" das duas. A cópia de fábrica serve para conferir a DAC antes da gravação e para o usuário guardar e restaurar o original. Os direitos sobre o firmware original continuam com os respectivos titulares (KZ, JCALLY, KT Micro e seus licenciadores); ele **não** está coberto pela licença MIT deste projeto. A gravação é opcional, por conta e risco do usuário, e pode afetar a garantia ou deixar a DAC sem funcionar. Para pedir a remoção, abra uma *issue* ou escreva para madcataudiolab@gmail.com. Nenhum outro firmware de fabricante está incluído neste repositório.
 
-*MadCatEQ talks to the DACs over WebHID. Commands were identified by observing traffic from the official tools, analyzing firmware dumps read from owned devices, consulting the references below and testing on owned devices, for interoperability. No manufacturer code, firmware or binary is included in this repository. The modified "MadCat" firmwares mentioned in the app are not distributed here.*
+Os demais firmwares modificados "MadCat" citados no app (KZ AM02 MadCat, QKZ TC Max MadCat e 12 a.m. MadCat) **não** são distribuídos aqui.
+
+*MadCatEQ talks to the DACs over WebHID. Commands were identified by observing traffic from the official tools, analyzing firmware dumps read from owned devices, consulting the references below and testing on owned devices, for interoperability.*
+
+*Included firmware. For the Go Mad feature, `index.html` embeds copies of the factory firmware of the KZ M2 and JCALLY JM12 (read from owned devices) and the modified "MadCat" versions of both. The factory copy is used to verify the DAC before flashing and to let the user keep and restore the original. All rights to the original firmware remain with their respective owners (KZ, JCALLY, KT Micro and their licensors); it is not covered by this project's MIT license. Flashing is optional, at the user's own risk, and may affect the warranty or leave the DAC not working. To request removal, open an issue or write to madcataudiolab@gmail.com. No other manufacturer firmware is included in this repository, and the other "MadCat" firmwares mentioned in the app (KZ AM02, QKZ TC Max and 12 a.m. MadCat) are not distributed here.*
 
 ### Referências / References
 
