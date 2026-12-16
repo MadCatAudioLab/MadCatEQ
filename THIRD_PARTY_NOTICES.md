@@ -81,6 +81,7 @@ O `index.html` traz embutidos os dados abaixo. Eles são distribuídos só para 
 | Curvas-alvo dos presets **Ankramutt** | AnkraMutt (ankramutt.squig.link), medições no padrão IEC 711 |
 | Ideia e tabela do **EasyEQ** (região, estilo, target e faixa) | EasyEQ do squig.link do AnkraMutt (ankramutt.squig.link); o cálculo do MadCatEQ foi escrito do zero sobre o motor de Auto EQ do squiglink |
 | Curvas-alvo dos presets **Tanchjim** (Device, Game EQ) | Derivadas dos presets de EQ do aplicativo/firmware da Tanchjim, aplicados a medições no squiglink |
+| Curvas dos presets **Moondrop** | Moondrop (curvas de referência do aplicativo) e HuiHiFi |
 | Presets fixos **Knowledge Zenith (KZ)**, **Tanchjim** e **FiiO** | Parâmetros de EQ publicados ou distribuídos pelos fabricantes |
 
 ---
