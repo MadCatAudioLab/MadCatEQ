@@ -63,7 +63,7 @@
 
 ⁸ **Tested with the app (Dec 15, 2026).** Behaves like the factory KZ AM02 (note ⁴): single slot, the blue one. Factory restore (gear menu) brings the blue slot back to the firmware's factory preset. On connect the app moves the DAC to it, edits in real time (PK/LS/HS/LP/HP) and Save writes it; the DAC then boots on that slot. Gain from −12 to 0 dB (the DAC's digital preamp, applied before the EQ) only takes effect when the system volume changes: after moving it, nudge the volume once. **The gain is not saved:** the factory firmware resets it to the slot's factory value (−6 dB on the blue slot) at boot and whenever the slot changes.
 
-⁹ **Not yet tested with the DAC.** 4 slots (lilac, green, red and blue, in the order of the DAC's button), like the KZ AM02 MadCat: reads, edits and saves the active slot, slot switching from the app and the Android widget, boot slot, factory restore of the 4 slots. Gain from −12 to 0 dB per slot, saved by Save; a new value takes effect when the system volume changes (nudge it once) or when the slot changes. Uses the same VID:PID as the factory KZ M2: the app tells them apart by the MadCat patch.
+⁹ **Tested with the app (Dec 16, 2026).** 4 slots (lilac, green, red and blue, in the order of the DAC's button), like the KZ AM02 MadCat: reads, edits and saves the active slot, slot switching from the app and the Android widget, boot slot, factory restore of the 4 slots. Gain from −12 to 0 dB per slot, saved by Save; a new value takes effect when the system volume changes (nudge it once) or when the slot changes. Uses the same VID:PID as the factory KZ M2: the app tells them apart by the MadCat patch.
 
 ## MadCatEQ Slot Selector (Windows)
 

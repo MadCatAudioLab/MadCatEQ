@@ -63,7 +63,7 @@
 
 ⁸ **Testada com o app (15/12/2026).** Funciona como a KZ AM02 de fábrica (nota ⁴): um slot só, o azul. O Restaurar fábrica (engrenagem) volta o slot azul ao preset de fábrica do firmware. Ao conectar, o app leva a DAC a ele, edita em tempo real (PK/LS/HS/LP/HP) e o Salvar grava esse slot; a DAC passa a ligar nele. Ganho de −12 a 0 dB (preamp digital da própria DAC, aplicado antes do EQ) só passa a valer quando o volume do sistema muda: depois de mexer, mexa no volume uma vez. **O ganho não é gravado:** o firmware de fábrica o devolve ao valor de fábrica do slot (−6 dB no azul) ao ligar e a cada troca de slot.
 
-⁹ **Ainda não testada com a DAC.** 4 slots (lilás, verde, vermelho e azul, na ordem do botão da DAC), como a KZ AM02 MadCat: lê, edita e grava o slot ativo, troca de slot pelo app e pelo widget do Android, slot de início, restaurar fábrica dos 4 slots. Ganho de −12 a 0 dB por slot, gravado pelo Salvar; um valor novo passa a valer quando o volume do sistema muda (mexa uma vez) ou ao trocar de slot. Usa o mesmo VID:PID da KZ M2 de fábrica: o app as diferencia pelo patch MadCat.
+⁹ **Testada com o app (16/12/2026).** 4 slots (lilás, verde, vermelho e azul, na ordem do botão da DAC), como a KZ AM02 MadCat: lê, edita e grava o slot ativo, troca de slot pelo app e pelo widget do Android, slot de início, restaurar fábrica dos 4 slots. Ganho de −12 a 0 dB por slot, gravado pelo Salvar; um valor novo passa a valer quando o volume do sistema muda (mexa uma vez) ou ao trocar de slot. Usa o mesmo VID:PID da KZ M2 de fábrica: o app as diferencia pelo patch MadCat.
 
 ## MadCatEQ Seletor de Slots (Windows)
 
