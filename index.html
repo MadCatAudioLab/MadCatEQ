@@ -218,14 +218,18 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 /* Go Mad: upgrade KZ M2 → KZ M2 MadCat (só barra de progresso) */
 #paw{box-sizing:content-box;padding:8px;margin:-8px -8px -8px -2px;vertical-align:-2px;cursor:default;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media(max-width:559px){html.apk h1:has(.dots) #paw{display:none}}   /* em pé, as bolinhas dos slots ocupam o lugar */
-#paw.j{animation:pawj .12s linear 8}@keyframes pawj{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
-#mq{position:fixed;inset:0;z-index:60;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
+#paw.j{animation:pawj .12s linear 3}@keyframes pawj{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+#pwB{position:fixed;z-index:58;max-width:min(270px,calc(100vw - 24px));box-sizing:border-box;padding:9px 13px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--fg);box-shadow:0 8px 24px #0006;font-size:14px;font-weight:600;line-height:1.35;pointer-events:none;animation:pwb .16s ease-out}
+#pwB[hidden]{display:none}@keyframes pwb{from{opacity:0;transform:translateY(-5px)}}
+#mq{position:fixed;inset:0;z-index:60;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:16px;-webkit-user-select:none;user-select:none}
 #mq[hidden]{display:none}
-#mqB{width:min(320px,100%);border:1px solid var(--bd);border-radius:14px;padding:18px;background:var(--bg);color:var(--fg);box-shadow:0 10px 30px #0006;text-align:center}
-#mqB h2{font-size:18px;margin:0 0 14px}
-#mqB input{width:100%;box-sizing:border-box;height:40px;border-radius:20px;text-align:center;font-size:16px}
-#mqB button{margin-top:12px;padding:8px 24px;border-radius:18px;font-weight:600}
-#mqB.no{animation:mqn .3s}@keyframes mqn{25%,75%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
+#mqT{margin:0;max-width:440px;color:#fff;font-size:22px;font-weight:700;line-height:1.35;text-align:center;text-wrap:balance}
+#mqP{width:min(210px,52vw);height:min(210px,52vw);padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:mqs .22s linear infinite}
+#mqP svg{display:block;width:100%;height:100%;transition:transform .12s}
+#mqP:focus{outline:none}
+@keyframes mqs{25%{transform:translate(-1.5px,1px) rotate(-1.2deg)}75%{transform:translate(1.5px,-1px) rotate(1.2deg)}}
+#mq.go #mqP{animation:pawj .12s linear 8;color:#e5484d}#mq.go #mqP svg{transform:scale(.8)}
+@media(prefers-reduced-motion:reduce){#paw.j,#mqP,#mq.go #mqP,#pwB{animation:none}}
 .xq{width:100%;box-sizing:border-box;height:32px;border-radius:16px;padding:0 12px;font-size:14px}
 .gh.sub.xf{height:30px;font-size:13px;font-weight:500}.gh.sub.xf .bn{font-size:13px}
 .xl{display:flex;flex-direction:column;gap:4px}.it.cl .pb{opacity:.6}
@@ -375,7 +379,8 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 <div id="upd" hidden><div id="updB" role="dialog" aria-modal="true" aria-labelledby="updT"><h2 id="updT"></h2><p id="updP"></p><div class="bt"><button id="updN">Agora não</button><button class="p" id="updY">Atualizar</button></div></div></div>
 <div id="busy" hidden>Gerando Auto EQ…</div>
 <div id="gom" hidden><div id="gomB" role="dialog" aria-modal="true" aria-labelledby="gomH"><h2 id="gomH"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="5.2" cy="10.2" rx="2" ry="2.6" transform="rotate(-20 5.2 10.2)"/><ellipse cx="9.3" cy="5.9" rx="2.1" ry="2.8" transform="rotate(-8 9.3 5.9)"/><ellipse cx="14.7" cy="5.9" rx="2.1" ry="2.8" transform="rotate(8 14.7 5.9)"/><ellipse cx="18.8" cy="10.2" rx="2" ry="2.6" transform="rotate(20 18.8 10.2)"/><path d="M12 11.2c-2.9 0-6.3 3.9-6.3 6.6 0 1.9 1.4 2.9 3.1 2.9 1.3 0 2.1-.6 3.2-.6s1.9.6 3.2.6c1.7 0 3.1-1 3.1-2.9 0-2.7-3.4-6.6-6.3-6.6z"/></svg>Go Mad</h2><p id="gomT"></p><div id="gomP"><i id="gomBar"></i></div><div class="bt"><button id="gomX">Fechar</button><button class="p" id="gomGo" hidden>Go Mad</button></div></div></div>
-<div id="mq" hidden><form id="mqB" role="dialog" aria-modal="true" aria-labelledby="mqH"><h2 id="mqH">O que você diz?</h2><input id="mqI" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-labelledby="mqH"><button class="p" id="mqO">OK</button></form></div>
+<div id="pwB" role="status" hidden></div>
+<div id="mq" role="dialog" aria-modal="true" aria-labelledby="mqT" hidden><p id="mqT"></p><button id="mqP" aria-labelledby="mqT"></button></div>
 <div id="toast"></div>
 <div id="tip"></div>
 
@@ -2739,7 +2744,7 @@ async function xPick(s){
   if(FR===fr0&&pq===PEQ&&key===pkey())go();else paintSide();   // trocou a FR, as restrições ou a DAC no meio: vale o próximo toque
  }catch(x){if(xJob===s)xJob=null;log('Erro no cálculo do Auto EQ: '+x.message,1);paintSide()}
 }
-function xSnd(C){   // miado curto sintetizado: serra com três formantes móveis + sopro
+function xSnd(C,D){   // miado curto sintetizado: serra com três formantes móveis + sopro
  const t=C.currentTime+.03,T=1.15,o=C.createOscillator(),o2=C.createOscillator(),out=C.createGain(),mx=C.createGain();
  const cv=(p,a)=>{p.setValueAtTime(a[0][1],t);a.slice(1).forEach(([x,v])=>p.linearRampToValueAtTime(v,t+x*T))};
  o.type='sawtooth';o2.type='square';
@@ -2752,26 +2757,88 @@ function xSnd(C){   // miado curto sintetizado: serra com três formantes móvei
  const ns=C.createBufferSource(),nf=C.createBiquadFilter(),ng=C.createGain();ns.buffer=nb;nf.type='highpass';nf.frequency.value=3500;
  ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.10,t+.03);ng.gain.exponentialRampToValueAtTime(.001,t+.35);ns.connect(nf);nf.connect(ng);ng.connect(out);
  cv(out.gain,[[0,0],[.05,.16],[.25,.34],[.6,.28],[.85,.14],[1,0]]);
- out.connect(C.destination);
+ out.connect(D);
  [o,o2,lf,ns].forEach(n=>{n.start(t);n.stop(t+T+.05)});return T;
 }
+// vozes sintetizadas: [duração s, volume, tom [[x,Hz]], abertura da boca [[x,0–1]], rouquidão 0–1, ar 0–1]; x = 0–1 da duração
+const XV={
+ a:[.42,.5,[[0,520],[.25,760],[.6,720],[1,480]],[[0,.1],[.35,.9],[1,.2]],0,.05],
+ b:[.3,.55,[[0,640],[.2,820],[1,430]],[[0,.3],[.3,1],[1,.1]],.15,.08],
+ c:[.75,.5,[[0,420],[.2,600],[.5,560],[.75,610],[1,330]],[[0,.1],[.3,.7],[.55,.45],[.75,.9],[1,.1]],.3,.06],
+ d:[1.1,.5,[[0,430],[.2,700],[.55,740],[1,310]],[[0,0],[.3,1],[.65,.8],[1,0]],.12,.06],
+ e:[.95,.85,[[0,300],[.3,470],[.7,430],[1,210]],[[0,.1],[.4,.6],[1,.1]],.6,.12],
+ f:[1.25,1.9,[[0,105],[.3,150],[.7,135],[1,90]],[[0,.1],[.4,.45],[1,.1]],.9,.08]
+};
+function xNoise(C,T){const b=C.createBuffer(1,Math.ceil(C.sampleRate*T),C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=C.createBufferSource();n.buffer=b;return n}
+function xCv(p,a,t,T){p.setValueAtTime(a[0][1],t);a.slice(1).forEach(([x,v])=>p.linearRampToValueAtTime(v,t+x*T))}
+function xVoice(C,D,k){
+ const t=C.currentTime+.03;
+ if(k==='x')return xSnd(C,D);
+ const gn=v=>{const g=C.createGain();g.gain.value=v;return g},bq=(ty,f,q)=>{const b=C.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;return b},out=gn(0);out.connect(D);
+ const run=(T,...n)=>n.forEach(x=>{x.start(t);x.stop(t+T+.05)}),osc=(ty,f)=>{const o=C.createOscillator();o.type=ty;o.frequency.value=f;return o};
+ if(k==='h'){   // sopro
+  const T=.95,n=xNoise(C,T+.1);[[2600,1.1,.5],[5200,1.2,1],[8200,1.5,.6]].forEach(([f,q,a])=>{const b=bq('bandpass',f,q),g=gn(a);n.connect(b);b.connect(g);g.connect(out)});
+  xCv(out.gain,[[0,0],[.05,.55],[.35,.42],[.7,.2],[1,0]],t,T);run(T,n);return T;
+ }
+ if(k==='r'){   // ronronado: pulsos de ~25 Hz, solta e puxa o ar
+  const T=2.4,n=xNoise(C,T+.1),l=bq('lowpass',420,.8),h=bq('highpass',70,.7),am=gn(0),p=osc('sawtooth',25),pg=gn(.9),o=osc('sawtooth',50),og=gn(.35);
+  xCv(p.frequency,[[0,24],[.5,24],[.52,28],[1,27]],t,T);
+  n.connect(l);o.connect(og);og.connect(l);l.connect(h);h.connect(am);p.connect(pg);pg.connect(am.gain);am.connect(out);
+  xCv(out.gain,[[0,0],[.1,1.7],[.42,1.4],[.5,.25],[.6,1.25],[.9,1],[1,0]],t,T);run(T,n,p,o);return T;
+ }
+ const[T,vol,pit,op,ro,ar]=XV[k],o=osc('sawtooth',200),o2=osc('triangle',200),mx=gn(1),n=xNoise(C,T+.1),na=gn(ar);
+ xCv(o.frequency,pit,t,T);xCv(o2.frequency,pit,t,T);
+ const vb=osc('sine',6.5),vg=gn(9);vb.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);
+ const am=gn(1-ro*.45),rr=osc('sawtooth',k==='f'?27:38),rg=gn(ro*.45);rr.connect(rg);rg.connect(am.gain);   // rouquidão
+ o.connect(mx);o2.connect(mx);n.connect(na);na.connect(mx);mx.connect(am);
+ [[380,950,4,1],[1100,1900,6,.7],[2700,3300,8,.35]].forEach(([lo,hi,q,a])=>{const b=bq('bandpass',lo,q),g=gn(a);xCv(b.frequency,op.map(([x,v])=>[x,lo+(hi-lo)*v]),t,T);am.connect(b);b.connect(g);g.connect(out)});
+ xCv(out.gain,[[0,0],[.08,vol*.7],[.3,vol],[.65,vol*.75],[1,0]],t,T);
+ run(T,o,o2,vb,rr,n);return T;
+}
+let xC=null,xG=null,xTm=0;
+function xPlay(k){   // um som por vez: o novo corta o anterior. Devolve a duração (0 = sem áudio)
+ try{
+  clearTimeout(xTm);
+  if(!xC)xC=new(window.AudioContext||window.webkitAudioContext)();
+  const C=xC;C.resume();if(xG)xG.gain.setTargetAtTime(0,C.currentTime,.012);
+  xG=C.createGain();xG.connect(C.destination);
+  const T=xVoice(C,xG,k);xTm=setTimeout(()=>{xC=xG=null;C.close()},T*1000+1500);return T;
+ }catch(x){return 0}
+}
+const XW={
+ pt:[['Ei! Isso é a minha pata. Restam 6 vidas.','a'],['De novo? Cinco. E eu estou contando.','b'],['Você pisa assim em todo mundo? Quatro.','c'],['Três. Essa era a minha vida favorita.','d'],['Duas. Já estou afiando as unhas.','f'],['Última vida. Quer mesmo me ver Mad?','h'],'Agora eu fiquei Mad.','Foi o que eu pensei.'],
+ en:[["Hey! That's my paw. 8 lives left.",'a'],["Again? Seven. And yes, I'm counting.",'b'],['Six. Curiosity was supposed to kill me, not you.','c'],['Five. Do you step on everyone like this?','e'],['Four. That one was my favorite.','d'],['Three. I know where you keep your IEMs.','e'],['Two. Claws are out.','f'],['Last life. Do you really want me to go Mad?','h'],"Now I'm Mad.","That's what I thought."]
+};
 function setupPaw(){
- let n=0,t0=0;const w=$('paw'),m=$('mq'),i=$('mqI'),shut=()=>{m.hidden=true;i.value=''};
+ let n=0,lg='',tm=0,t0=0,end=false;const w=$('paw'),b=$('pwB'),m=$('mq'),p=$('mqP');
  if(lsGet('mcX'))xLoad().catch(()=>{});
- w.onclick=()=>{
-  const t=performance.now();n=t-t0<1200?n+1:1;t0=t;
-  if(XT||n<(I18N.lang==='en'?9:7))return;
-  n=0;m.hidden=false;i.focus();
+ p.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+w.innerHTML+'</svg>';
+ const jig=()=>{w.classList.remove('j');void w.getBoundingClientRect();w.classList.add('j')};
+ const hide=()=>{clearTimeout(tm);b.hidden=true};
+ const say=s=>{   // balão logo abaixo da pata
+  hide();b.textContent=s;b.hidden=false;
+  const r=w.getBoundingClientRect(),c=document.documentElement.clientWidth;
+  b.style.top=r.bottom+2+'px';b.style.left=Math.max(12,Math.min(r.left+r.width/2-28,c-b.offsetWidth-12))+'px';tm=setTimeout(hide,4000);
  };
- m.onclick=e=>{if(e.target===m)shut()};
- m.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')shut()};
- $('mqB').onsubmit=async e=>{
-  e.preventDefault();
-  if(hash(i.value.toLowerCase().replace(/[^a-z]/g,''))!=='2uorph'){i.value='';i.focus();const b=$('mqB');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
-  shut();w.classList.add('j');let T=0;
-  try{const C=new(window.AudioContext||window.webkitAudioContext)();C.resume();T=xSnd(C);setTimeout(()=>C.close(),T*1000+400)}catch(x){}   // sem áudio: segue sem o som
-  await sleep(T*1000);w.classList.remove('j');
-  try{await xLoad();lsSet('mcX',1)}catch(x){log('Erro: '+x.message,1)}
+ const L=()=>XW[I18N.lang==='en'?'en':'pt'];
+ w.onclick=()=>{
+  if(XT||lsGet('mcX')){jig();xPlay('r');return}
+  if(lg!==I18N.lang){lg=I18N.lang;n=0}
+  const x=L(),[s,v]=x[n++];xPlay(v);
+  if(n<x.length-2){jig();say(s);return}
+  hide();$('mqT').textContent=s;m.hidden=false;t0=performance.now();p.focus({preventScroll:true});
+ };
+ const early=()=>end||performance.now()-t0<500;   // quem vem tocando rápido não fecha nem pisa sem querer
+ const quit=()=>{if(early())return;m.hidden=true;n=0;say(L().at(-1));xPlay('b')};
+ m.onmousedown=e=>e.preventDefault();   // o foco fica na pata (Esc)
+ m.onclick=e=>{if(e.target===m)quit()};
+ m.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')quit();else if(e.key==='Tab')e.preventDefault()};
+ p.onclick=async()=>{
+  if(early())return;
+  end=true;m.classList.add('go');$('mqT').textContent=L().at(-2);
+  const T=xPlay('x');
+  try{await Promise.all([xLoad().then(()=>lsSet('mcX',1)),sleep(Math.max(1600,T*1000))])}catch(x){log('Erro: '+x.message,1)}
+  m.hidden=true;m.classList.remove('go');end=false;n=0;
  };
 }
 function setupSide(){
@@ -3945,7 +4012,7 @@ const X={ /* texto inteiro (exato) */
 'Normalizar em Hz':'Normalize at Hz','Normalizar em dB':'Normalize at dB',
 'Normalização':'Normalization',
 'Não':'No','Sim':'Yes',
-'O que você diz?':'What do you say?','Buscar…':'Search…','Nada encontrado.':'Nothing found.',
+'Buscar…':'Search…','Nada encontrado.':'Nothing found.',
 'Padrão':'Default',
 'Parâmetros dos presets':'Preset parameters',
 'Remover a imagem.':'Remove the image.',
