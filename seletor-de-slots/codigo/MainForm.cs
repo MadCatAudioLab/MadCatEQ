@@ -481,7 +481,7 @@ namespace MadCat
 				}
 				try
 				{
-					dac.Xfer(K.R_MODE, K.C_WR, (uint)m);
+					dac.Xfer(K.R_MODE, K.C_WR, (uint)dac.P.Mode(m));
 					connected = true;
 					devName = dac.Name;
 					mode = m;
@@ -508,13 +508,13 @@ namespace MadCat
 			connected = true;
 			try
 			{
-				uint num = dac.Xfer(dac.P.RamMode, K.C_MEM, 0u) & 0xFFFFu;
+				uint num = dac.Xfer(dac.P.RamMode, K.C_MEM, 0u) & dac.P.ModeMask;
 				if (num < 4)
 				{
-					mode = (int)num;
-					if (cfg.Boot != (int)num)
+					mode = dac.P.Color((int)num);
+					if (cfg.Boot != mode)
 					{
-						cfg.Boot = (int)num;
+						cfg.Boot = mode;
 						cfg.Save();
 					}
 				}
@@ -533,10 +533,10 @@ namespace MadCat
 			}
 			try
 			{
-				uint num = dac.Xfer(dac.P.RamMode, K.C_MEM, 0u) & 0xFFFFu;
+				uint num = dac.Xfer(dac.P.RamMode, K.C_MEM, 0u) & dac.P.ModeMask;
 				if (num < 4)
 				{
-					mode = (int)num;
+					mode = dac.P.Color((int)num);
 				}
 				connected = true;
 			}
@@ -854,7 +854,7 @@ namespace MadCat
 						}
 						if (cfg.Boot >= 0)
 						{
-							stringBuilder.Append("&boot=" + cfg.Boot);
+							stringBuilder.Append("&boot=" + dac.P.Mode(cfg.Boot));
 						}
 						Send(stream, 200, "text/plain; charset=utf-8", stringBuilder.ToString());
 					}
@@ -888,11 +888,12 @@ namespace MadCat
 			string value;
 			bool flag = f.TryGetValue("dev", out value) && value == "1";
 			bool flag2 = f.TryGetValue("ready", out value) && value == "1";
-			if (f.TryGetValue("mode", out value))
+			// o app fala em slots da DAC (modo do firmware); o Seletor guarda a cor
+			if (f.TryGetValue("mode", out value) && int.TryParse(value, out result))
 			{
-				int.TryParse(value, out result);
+				result = dac.P.Color(result);
 			}
-			if (f.TryGetValue("boot", out value) && int.TryParse(value, out var result2) && result2 >= 0 && result2 < 4 && result2 != cfg.Boot)
+			if (f.TryGetValue("boot", out value) && int.TryParse(value, out var result2) && result2 >= 0 && result2 < 4 && (result2 = dac.P.Color(result2)) != cfg.Boot)
 			{
 				cfg.Boot = result2;
 				cfg.Save();
@@ -935,7 +936,7 @@ namespace MadCat
 				lastTrayMode = -2;
 			}
 			Ui();
-			return "sel=" + num;
+			return "sel=" + ((num < 0) ? num : dac.P.Mode(num));
 		}
 
 		private static byte[] Html()
@@ -1082,7 +1083,7 @@ namespace MadCat
 			{
 				dac.Xfer(r, K.C_WR, v);
 			};
-			int num = (int)(func(p.RamMode) & 0xFFFF);
+			int num = (int)(func(p.RamMode) & p.ModeMask);
 			if (num > 3)
 			{
 				return "modo inválido";
@@ -1181,7 +1182,7 @@ namespace MadCat
 			{
 				action(num);
 			}
-			if ((func(p.RamMode) & 0xFFFF) != num)
+			if ((func(p.RamMode) & p.ModeMask) != num)
 			{
 				return "a DAC não ficou no slot certo; nada foi gravado";
 			}
@@ -1207,7 +1208,7 @@ namespace MadCat
 			catch
 			{
 			}
-			cfg.Boot = num;
+			cfg.Boot = p.Color(num);
 			cfg.Save();
 			dac.Close();
 			return null;

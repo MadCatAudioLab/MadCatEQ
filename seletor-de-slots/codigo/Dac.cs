@@ -51,7 +51,7 @@ namespace MadCat
 			}
 			if (list.Count == 0 && !quiet)
 			{
-				Log.W("nenhuma interface HID de DAC suportada (vid_31b2&pid_0313 ou vid_31b2&pid_0111) encontrada");
+				Log.W("nenhuma interface HID de DAC suportada (vid_31b2&pid_0313, vid_31b2&pid_0111 ou vid_31b2&pid_0331) encontrada");
 				quiet = true;
 			}
 			foreach (string item in list)
@@ -94,6 +94,12 @@ namespace MadCat
 					if (num != devProfile.FwHash)
 					{
 						Log.W("  firmware não reconhecido para " + devProfile.DefName);
+						Close();
+						continue;
+					}
+					if (devProfile.SigAddr != 0 && Xfer(devProfile.SigAddr, K.C_MEM, 0u) != devProfile.Sig)
+					{
+						Log.W("  sem o patch MadCat (firmware de fábrica?): " + devProfile.DefName);
 						Close();
 						continue;
 					}
