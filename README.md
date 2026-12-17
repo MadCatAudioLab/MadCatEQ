@@ -92,7 +92,7 @@ To edit the EQ, use MadCatEQ in the browser. The program's "Editar no app" (Edit
 
 **Works with:** KZ AM02 MadCat, QKZ TC Max MadCat and JCALLY JM12 MadCat v13 (31B2:0111; v12 and earlier, at 31B2:2003, are no longer listed). The program checks for the MadCat firmware before sending any command and ignores factory-firmware DACs.
 
-**Requirements:** Windows 10 or 11. It uses .NET Framework 4, which already comes with Windows: nothing to install. Settings are kept in `%AppData%\MadCatEQ Seletor de Slots`. To remove it, just delete the exe and that folder.
+**Requirements:** Windows 10 or 11. It uses .NET Framework 4, which already comes with Windows: nothing to install. Settings are kept in `%AppData%\MadCatEQ Seletor de Slots`. To remove it, just delete the exe and that folder. The source code is in [`seletor-de-slots/codigo`](seletor-de-slots/codigo/).
 
 ## Android app
 

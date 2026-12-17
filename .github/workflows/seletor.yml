@@ -1,0 +1,22 @@
+name: Seletor de Slots
+on:
+  push:
+    paths: ['seletor-de-slots/codigo/**', '.github/workflows/seletor.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build -c Release
+        working-directory: seletor-de-slots/codigo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seletor-de-slots
+          path: seletor-de-slots/codigo/bin/Release/net40/*.exe
+          if-no-files-found: error
