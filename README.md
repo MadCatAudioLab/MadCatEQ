@@ -24,7 +24,7 @@
 |---|---|---|
 | KZ AM02 MadCat ¹ | KT02F20B | 31B2:0313 |
 | QKZ TC Max MadCat ¹ | KT02F20B | 31B2:0313 |
-| JCALLY JM12 MadCat ¹ | KT02H20B | 31B2:0111 (v13) · 31B2:2003 (up to v12) |
+| JCALLY JM12 MadCat ¹ | KT02H20B | 31B2:0111 |
 | KZ M2 MadCat ¹ ⁹ | KT02F20B | 31B2:0331 |
 | 12 a.m. MadCat | CB1200au (Walkplay) | 3302:C226 |
 
