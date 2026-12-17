@@ -1,10 +1,12 @@
 name: Seletor de Slots
+# Compila o Seletor no Windows quando o código muda e atualiza o exe publicado em seletor-de-slots/.
 on:
   push:
+    branches: [main]
     paths: ['seletor-de-slots/codigo/**', '.github/workflows/seletor.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   compilar:
     runs-on: windows-latest
@@ -20,3 +22,12 @@ jobs:
           name: seletor-de-slots
           path: seletor-de-slots/codigo/bin/Release/net40/*.exe
           if-no-files-found: error
+      - name: Atualizar o exe publicado
+        shell: bash
+        run: |
+          cp "seletor-de-slots/codigo/bin/Release/net40/MadCatEQ Seletor de Slots.exe" "seletor-de-slots/MadCatEQ Seletor de Slots.exe"
+          sha256sum "seletor-de-slots/MadCatEQ Seletor de Slots.exe"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "seletor-de-slots/MadCatEQ Seletor de Slots.exe"
+          git diff --cached --quiet || { git commit -m "Seletor de Slots: exe compilado do código"; git push; }
