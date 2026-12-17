@@ -26,6 +26,7 @@ object KtSlots {
 
     /** Mesmos valores de KZC04, JM12 (0x2003 e 0x0111) e KZM2 no index.html. */
     val PROFS = listOf(
+        // a KZ AM02 nova de fábrica (V01.0, hash "33e2") tem o mesmo VID:PID: o hash a separa (NotMadCat)
         Prof(0x31B2, 0x0313, 0x65663837L, 0x8F850, 0x41504),   // KZ AM02 MadCat / QKZ TC Max MadCat
         Prof(0x31B2, 0x2003, 0x32373734L, 0x8F540, 0x4FBA4),   // JCALLY JM12 MadCat até a v12
         // JCALLY JM12 MadCat v13: mesmo VID:PID da JM12 de fábrica (e da QKZ TC Max/Soundbrenner de fábrica); o hash "4772" e a cave separam

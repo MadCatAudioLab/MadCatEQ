@@ -28,7 +28,7 @@
 | KZ M2 MadCat ¹ ⁹ | KT02F20B | 31B2:0331 |
 | 12 a.m. MadCat | CB1200au (Walkplay) | 3302:C226 |
 
-¹ Firmware modificado. A KZ M2 MadCat e a JCALLY JM12 MadCat podem ser instaladas pelo próprio app com o **Go Mad** (abaixo); as outras não são distribuídas aqui.
+¹ Firmware modificado. A KZ M2 MadCat, a KZ AM02 MadCat e a JCALLY JM12 MadCat podem ser instaladas pelo próprio app com o **Go Mad** (abaixo); as outras não são distribuídas aqui.
 
 ### Com firmware de fábrica
 
@@ -38,7 +38,8 @@
 | JCALLY PJ3 ² | KT0231H | 31B2:1132 |
 | QKZ TC Max | KT02F20B | 31B2:0111 |
 | JCALLY JM12 ³ | KT02H20B | 31B2:0111 |
-| KZ AM02 ⁴ | KT02F20B | 31B2:0313 |
+| KZ AM02 ("Acoustics C04", V01.03) ⁴ | KT02F20B | 31B2:0313 |
+| KZ AM02 ("KZ Acoustics C04", V01.0) ¹⁰ | KT02F20B | 31B2:0313 |
 | Hi-MAX | CB1200au (Walkplay) | 3302:12CA |
 | Tanchjim Bunny Gaming | CB1200au (Walkplay) | 3302:C226 |
 | EPZ G20 Pro | CB1200au (Walkplay) | 3302:C217 |
@@ -65,14 +66,16 @@
 
 ⁹ **Testada com o app (16/12/2026).** 4 slots (lilás, verde, vermelho e azul, na ordem do botão da DAC), como a KZ AM02 MadCat: lê, edita e grava o slot ativo, troca de slot pelo app e pelo widget do Android, slot de início, restaurar fábrica dos 4 slots. Ganho de −12 a 0 dB por slot, gravado pelo Salvar; um valor novo passa a valer quando o volume do sistema muda (mexa uma vez) ou ao trocar de slot. Usa o mesmo VID:PID da KZ M2 de fábrica: o app as diferencia pelo patch MadCat.
 
+¹⁰ **Ainda não testada com o app.** Mesma DAC com outro firmware de fábrica; o app a reconhece pelo nome USB. Edita em tempo real o slot em uso (5 bandas, PK/LS/HS/LP/HP). Ganho de −12 a 0 dB: depois de mexer, mexa no volume do sistema uma vez. **Este firmware não guarda o EQ:** ao religar, ou ao apertar o botão da DAC, voltam os valores de fábrica; o Salvar aplica e guarda como Custom no app. De fábrica, ela só aparece no computador com um fone conectado.
+
 ## Go Mad: upgrade para o firmware MadCat (Windows/macOS/Linux, Chrome ou Edge)
 
-A engrenagem mostra o item **Go Mad** (pata de gato) quando uma DAC suportada com o **firmware de fábrica** está conectada: KZ M2 (→ KZ M2 MadCat) ou JCALLY JM12 (→ JCALLY JM12 MadCat v13). Os dois firmwares vêm dentro do app.
+A engrenagem mostra o item **Go Mad** (pata de gato) quando uma DAC suportada com o **firmware de fábrica** está conectada: KZ M2 (→ KZ M2 MadCat), KZ AM02 V01.0 (→ KZ AM02 MadCat) ou JCALLY JM12 (→ JCALLY JM12 MadCat v13). Os firmwares MadCat vêm dentro do app.
 
-- Antes de gravar qualquer coisa, o app confere (só leitura) que a DAC tem exatamente o firmware de fábrica daquele modelo e baixa uma cópia dele (`KZ_Acoustics_M2_stock.bin` / `KT02H20_HIFI_Audio_stock.bin`), para voltar com o gravador oficial da KT.
+- Antes de gravar qualquer coisa, o app lê o firmware de fábrica da própria DAC (uns 6 minutos, com a página visível) e baixa o arquivo (`<nome da DAC>_stock.bin`), para voltar com o gravador oficial da KT. Só libera a gravação se ele for um firmware de fábrica conhecido daquele modelo.
 - Sem cross-flash: cada DAC só recebe o MadCat dela, e o chip informado pelo gravador da DAC tem de bater.
 - Depois, só uma barra de progresso. O navegador pede uma vez para escolher a porta serial da DAC. Não desconecte a DAC nem feche a página até aparecer que terminou.
-- Testado na KZ M2 e na JCALLY JM12 (16/12/2026). Não disponível no app Android.
+- Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026). O upgrade da KZ AM02 e a leitura do firmware pela DAC ainda não foram testados em DAC real. Não disponível no app Android.
 
 ## MadCatEQ Seletor de Slots (Windows)
 
