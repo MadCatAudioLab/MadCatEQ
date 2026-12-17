@@ -66,7 +66,7 @@
 
 ⁹ **Testada com o app (16/12/2026).** 4 slots (lilás, verde, vermelho e azul, na ordem do botão da DAC), como a KZ AM02 MadCat: lê, edita e grava o slot ativo, troca de slot pelo app e pelo widget do Android, slot de início, restaurar fábrica dos 4 slots. Ganho de −12 a 0 dB por slot, gravado pelo Salvar; um valor novo passa a valer quando o volume do sistema muda (mexa uma vez) ou ao trocar de slot. Usa o mesmo VID:PID da KZ M2 de fábrica: o app as diferencia pelo patch MadCat.
 
-¹⁰ **Ainda não testada com o app.** Mesma DAC com outro firmware de fábrica; o app a reconhece pelo nome USB. Edita em tempo real o slot em uso (5 bandas, PK/LS/HS/LP/HP). Ganho de −12 a 0 dB: depois de mexer, mexa no volume do sistema uma vez. **Este firmware não guarda o EQ:** ao religar, ou ao apertar o botão da DAC, voltam os valores de fábrica; o Salvar aplica e guarda como Custom no app. De fábrica, ela só aparece no computador com um fone conectado.
+¹⁰ **Testada com o app (17/12/2026).** Mesma DAC com outro firmware de fábrica; o app a reconhece pelo nome USB. Edita em tempo real o slot em uso (5 bandas, PK/LS/HS/LP/HP). Ganho de −12 a 0 dB: depois de mexer, mexa no volume do sistema uma vez. **Este firmware não guarda o EQ:** ao religar, ou ao apertar o botão da DAC, voltam os valores de fábrica; o Salvar aplica e guarda como Custom no app. De fábrica, ela só aparece no computador com um fone conectado.
 
 ## Go Mad: upgrade para o firmware MadCat (Windows/macOS/Linux, Chrome ou Edge)
 
@@ -75,7 +75,7 @@ A engrenagem mostra o item **Go Mad** (pata de gato) quando uma DAC suportada co
 - Antes de gravar qualquer coisa, o app lê o firmware de fábrica da própria DAC (uns 6 minutos, com a página visível) e baixa o arquivo (`<nome da DAC>_stock.bin`), para voltar com o gravador oficial da KT. Só libera a gravação se ele for um firmware de fábrica conhecido daquele modelo.
 - Sem cross-flash: cada DAC só recebe o MadCat dela, e o chip informado pelo gravador da DAC tem de bater.
 - Depois, só uma barra de progresso. O navegador pede uma vez para escolher a porta serial da DAC. Não desconecte a DAC nem feche a página até aparecer que terminou.
-- Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026). O upgrade da KZ AM02 e a leitura do firmware pela DAC ainda não foram testados em DAC real. Não disponível no app Android.
+- Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026) e na KZ AM02 V01.0 (17/12/2026), esta já com a leitura do firmware pela própria DAC. Não disponível no app Android.
 
 ## MadCatEQ Seletor de Slots (Windows)
 

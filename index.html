@@ -4506,7 +4506,7 @@ const GM_T=[
  // KZ AM02 nova (V01.0, 33e284f) → KZ AM02 MadCat (base V01.03 da própria KZ para a mesma DAC): mesmo chip e VID:PID; botão (pino 5), LEDs
  // (pinos 0, 1, 4) e a configuração do codec são iguais nos dois firmwares (comparado no código em 17/12/2026). Ainda não testado na DAC.
  {id:'kzam02',drv:'kzc04n',name:'KZ AM02',mad:'KZ AM02 MadCat',chip:'KT02F20B',hash:0x32653333,
-  isStock:()=>true,novo:true,emptyAt:0x8F850,                                        // na MadCat: início da cave
+  isStock:()=>true,emptyAt:0x8F850,                                        // na MadCat: início da cave
   known:{'55e4f9b585a76c3453318f1fa42afd16476e2a9eae605d8afd1ebb0ec692ef1a':'stock',
          'd1b8ab0269af00d082287debf3be180b31049da7e2ad2ac477aba08af54098c4':'adaptive',
          'df06962c2bf1feef1106d02642f6ddeee5d162ab633ded224d22de197c26954e':'adaptive'},   // adaptive = chamadas + sem a trava do fone
