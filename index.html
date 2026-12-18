@@ -231,6 +231,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 #mq.go #mqP{animation:pawj .12s linear 8;color:#e5484d}#mq.go #mqP svg{transform:scale(.8)}
 @media(prefers-reduced-motion:reduce){#paw.j,#mqP,#mq.go #mqP,#pwB{animation:none}}
 .xq{width:100%;box-sizing:border-box;height:32px;border-radius:16px;padding:0 12px;font-size:14px}
+.gh .clw{flex:none;margin-left:14px;transform:translateY(-1px)}
 .gh.sub.xf{height:30px;font-size:13px;font-weight:500}.gh.sub.xf .bn{font-size:13px}
 .xl{display:flex;flex-direction:column;gap:4px}.it.cl .pb{opacity:.6}
 #gmMad{display:flex;align-items:center;gap:8px;font-weight:700}
@@ -2766,11 +2767,13 @@ function paintSide(){
  if(LEG.length){tot+=LEG.length;h+='<div class="grp"><button class="gh'+(OPEN.leg?' open':'')+'" data-g="leg">'+IC.leg+GT.leg+'<span class="cnt">'+LEG.length+'</span></button>'+(OPEN.leg?'<div class="gl">'+LEG.map(itemHtml).join('')+'</div>':'')+'</div>'}
  h+='<div class="grp"><div class="cgr"><button class="gh'+(OPEN.cus?' open':'')+'" data-g="cus" data-tip="Abrir/fechar os presets Custom." aria-expanded="'+OPEN.cus+'">'+IC.cus+GT.cus+'<span class="cnt">'+CUS.length+'</span></button><button id="cadd" aria-label="Criar preset Custom" data-tip="Criar um preset Custom a partir do que está na tela.">'+IC.plus+'</button></div>'+(OPEN.cus?'<div class="gl">'+(CUS.length?CUS.map(itemHtml).join(''):'<span class="m">Nenhum Custom ainda: use o + ou o Salvar.</span>')+'</div>':'')+'</div>';
  tot+=CUS.length;
- if(window.MCAndroid&&h)h='<div class="grp"><button class="gh'+(OPEN.pre?' open':'')+'" data-g="pre" data-tip="Abrir/fechar os presets (marcas e Custom)." aria-expanded="'+OPEN.pre+'">'+IC.dev+'Presets<span class="cnt">'+tot+'</span></button>'+(OPEN.pre?'<div class="gl">'+h+'</div>':'')+'</div>';
+ if(window.MCAndroid&&h)h='<div class="grp"><button class="gh'+(OPEN.pre?' open':'')+'" data-g="pre" data-tip="Abrir/fechar os presets (marcas e Custom)." aria-expanded="'+OPEN.pre+'">'+IC.dev+'Presets'+(XT?'<svg class="clw" viewBox="0 0 30 26" width="34" height="29" fill="currentColor" aria-hidden="true"><path d="'+CLAW+'"/></svg>':'')+'<span class="cnt">'+tot+'</span></button>'+(OPEN.pre?'<div class="gl">'+h+'</div>':'')+'</div>';
  const xa=document.activeElement,xg=xa&&xa.dataset&&xa.dataset.xq,xp=xg?xa.selectionStart:0;
  $('groups').innerHTML=h;
  if(xg){const e=document.querySelector('[data-xq="'+xg+'"]');if(e){e.focus();e.setSelectionRange(xp,xp)}}
 }
+// garras na aba Presets do app Android, depois de liberado (18/12)
+const CLAW='M3 17L3.8 16.5L4.6 15.9L5.3 15.3L6.1 14.8L6.5 14L7.3 13.4L8.2 12.9L8.3 11.9L9 11.3L10.1 10.9L9.9 9.7L10.4 8.9L11.4 8.5L11.4 7.4L11.8 6.5L12.2 5.7L12.5 4.8L13 4L13 4L12.4 4.7L11.7 5.3L11 5.9L10.4 6.6L10.1 7.5L9.1 7.9L8.5 8.6L8.4 9.7L7.4 10.1L6.8 10.7L6.6 11.7L5.8 12.3L5.2 13L4.9 13.9L4.3 14.6L3.8 15.3L3.3 16.1L3 17ZM6 23L7.2 22.1L8.2 21.2L9.2 20.2L10.5 19.4L11.2 18.2L12.1 17.1L13.1 16.1L13.8 15L14.6 13.9L16 13.2L16.2 11.5L17 10.4L18.1 9.5L18.4 8L19.1 6.7L19.7 5.5L20.3 4.2L21 3L21 3L20.1 4.1L19.1 5L18.1 6L17.2 7.1L16.6 8.4L15.4 9.2L14.5 10.2L14.1 11.7L12.8 12.5L12 13.6L11.2 14.8L10.4 15.9L9.6 17L9 18.3L8 19.3L7.3 20.5L6.6 21.7L6 23ZM11 24L12.1 23.2L13 22.4L13.9 21.5L15.3 21L15.8 19.7L16.7 18.8L18.2 18.4L18.2 16.7L19.1 15.8L20.4 15.2L20.5 13.8L21.2 12.7L22.2 11.8L22.6 10.5L23.2 9.4L23.8 8.3L24.3 7.1L25 6L25 6L24.2 7L23.2 7.8L22.3 8.7L21.4 9.6L20.8 10.7L19.7 11.5L18.9 12.5L18.5 13.8L17.3 14.5L16.4 15.4L16.4 16.9L15.1 17.5L14.3 18.5L13.9 19.9L12.8 20.6L12.2 21.7L11.5 22.8L11 24ZM17 23L17.8 22.5L18.6 21.9L19.4 21.3L20.5 21L20.7 19.9L21.5 19.4L22.5 19L22.7 17.9L23.4 17.2L24.3 16.8L24.6 15.8L25.1 15L25.7 14.3L26.1 13.4L26.6 12.5L27 11.7L27.5 10.8L28 10L28 10L27.4 10.7L26.6 11.3L25.9 11.9L25.2 12.6L24.7 13.4L23.9 14L23.3 14.7L22.9 15.6L22 16.1L21.4 16.8L21.1 17.8L20.2 18.3L19.6 19L19.4 20.1L18.5 20.6L17.9 21.3L17.4 22.1L17 23Z';
 // ---- curvas comprimidas (bloco crv): gzip de [tamanho do índice][índice JSON][2ª diferença por ponto, passo s dB] na grade f_values.
 // O PEQ de cada uma só é calculado no clique e fica guardado como o dos outros presets.
 let XT=null,XON=[],xJob=null;
