@@ -2566,7 +2566,7 @@ async function writeDac(s,slot){
 // Presets: Device e Game EQ (Auto EQ da FR do fone para cada alvo), Customs (de todas as DACs) e fixos antigos do CFG
 // =====================================================================
 let FIX=[],LEG=[],CUS=[],RAW=[];
-const OPEN={md:false,mdt:false,mdm:false,mdh:false,crit:false,crim:false,tjm:false,kz:false,tj:false,fiio:false,cri:false,cri7:false,epz:false,prc:false,sr:false,ank:false,ea:false,eat:false,eam:false,c7m:false,prm:false,prt:false,dev:false,game:false,iem:false,epzm:false,epzg:false,leg:true,cus:true,pre:false};
+const OPEN={md:false,mdt:false,mdm:false,mdh:false,crit:false,crim:false,tjm:false,kz:false,tj:false,fiio:false,cri:false,cri7:false,epz:false,prc:false,sr:false,ank:false,ea:false,eat:false,eam:false,c7m:false,prm:false,prt:false,c7t:false,dev:false,game:false,iem:false,epzm:false,epzg:false,leg:true,cus:true,pre:false};
 // presets fixos por marca: .txt (preamp + filtros) aplicado cru, sem Auto EQ; liberados desde a abertura, com qualquer DAC.
 // b = [fc, ganho, Q] (PK); p = preamp do arquivo; b nulo = parâmetros ainda não recebidos (item desabilitado)
 const BRANDS=[{g:'kz',n:'Knowledge Zenith®'},{g:'tj',n:'Tanchjim®'},{g:'md',n:'Moondrop®'},{g:'fiio',n:'FiiO®'},{g:'cri',n:'Crinacle® 5128'},{g:'cri7',n:'Crinacle® 711'},{g:'epz',n:'EPZ®'},{g:'prc',n:'Practiphile® 711'},{g:'sr',n:'Super Review® 711'},{g:'ank',n:'Ankramutt® 711'},{g:'ea',n:'EarphoneArchive® 5128'}];
@@ -2734,11 +2734,11 @@ const IC={
  plus:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
  pen:'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
 };
-const GT={dev:'Device',game:'Game EQ',iem:'Targets',leg:'Fixos',cus:'Custom',kz:'Knowledge Zenith®',tj:'Tanchjim®',fiio:'FiiO®',cri:'Crinacle® 5128',cri7:'Crinacle® 711',epz:'EPZ®',prc:'Practiphile® 711',sr:'Super Review® 711',ank:'Ankramutt® 711',epzm:'Music',epzg:'Game',crit:'Targets',md:'Moondrop®',mdt:'Targets',crim:'IEMs',tjm:'IEMs',mdm:'IEMs',mdh:'HuiHiFi',ea:'EarphoneArchive® 5128',eat:'Targets',eam:'IEMs',c7m:'IEMs',prm:'IEMs',prt:'Targets'};
-IC.epzg=IC.game;IC.iem=IC.crit=IC.mdt=IC.crim=IC.tjm=IC.mdm=IC.mdh=IC.eat=IC.eam=IC.c7m=IC.prm=IC.prt=IC.brand;   // Targets (Tanchjim): ícone de fones de ouvido
-const SUBS={tj:['dev','game','iem'],md:['mdt'],cri:['crit'],epz:['epzm','epzg'],prc:['prt'],ea:['eat']};
-const SG=g=>g==='crit'?'cri':g==='eat'?'ea':g==='prt'?'prc':g;   // subaba -> grupo dos alvos (TGTS.g)
-const AQB=['cri7','sr','ank'];   // marcas só com presets Auto EQ, sem subabas   // marcas com subabas de presets Auto EQ (travadas até haver FR)
+const GT={dev:'Device',game:'Game EQ',iem:'Targets',leg:'Fixos',cus:'Custom',kz:'Knowledge Zenith®',tj:'Tanchjim®',fiio:'FiiO®',cri:'Crinacle® 5128',cri7:'Crinacle® 711',epz:'EPZ®',prc:'Practiphile® 711',sr:'Super Review® 711',ank:'Ankramutt® 711',epzm:'Music',epzg:'Game',crit:'Targets',md:'Moondrop®',mdt:'Targets',crim:'IEMs',tjm:'IEMs',mdm:'IEMs',mdh:'HuiHiFi',ea:'EarphoneArchive® 5128',eat:'Targets',eam:'IEMs',c7m:'IEMs',prm:'IEMs',prt:'Targets',c7t:'Targets'};
+IC.epzg=IC.game;IC.iem=IC.crit=IC.mdt=IC.crim=IC.tjm=IC.mdm=IC.mdh=IC.eat=IC.eam=IC.c7m=IC.prm=IC.prt=IC.c7t=IC.brand;   // Targets (Tanchjim): ícone de fones de ouvido
+const SUBS={tj:['dev','game','iem'],md:['mdt'],cri:['crit'],epz:['epzm','epzg'],prc:['prt'],cri7:['c7t'],ea:['eat']};
+const SG=g=>g==='crit'?'cri':g==='eat'?'ea':g==='prt'?'prc':g==='c7t'?'cri7':g;   // subaba -> grupo dos alvos (TGTS.g)
+const AQB=['sr','ank'];   // marcas só com presets Auto EQ, sem subabas   // marcas com subabas de presets Auto EQ (travadas até haver FR)
 function itemHtml(s){
  const i=slots.indexOf(s),on=i===sel,ok=ready(s),c=s.k==='cus';
  const tip=(c?'Custom (vale para todas as DACs)':s.k==='fix'?GT[s.g]+': PEQ calculado da FR do seu fone para o alvo "'+s.name+'"':s.k==='raw'?(s.b?GT[s.g]+': PEQ fixo, aplicado como veio (sem Auto EQ)':'Parâmetros ainda não carregados'):'Preset fixo do arquivo')+(i===dm?'\nÉ o que a DAC tem gravado.':'')+'\nToque para ouvir; o cadeado do gráfico libera a edição.';
