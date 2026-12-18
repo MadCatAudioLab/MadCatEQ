@@ -41,6 +41,7 @@ import kotlin.concurrent.thread
  * continuam valendo quando o HTML muda.
  */
 class MainActivity : AppCompatActivity() {
+    private lateinit var resume: MusicResume
 
     private lateinit var web: WebView
     private lateinit var hid: UsbHid
@@ -115,6 +116,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         hid = UsbHid(this) { s -> web.post { web.evaluateJavascript(s, null) } }
+        resume = MusicResume(applicationContext)
 
         web.settings.apply {
             javaScriptEnabled = true
@@ -238,6 +240,8 @@ class MainActivity : AppCompatActivity() {
 
     /** Objeto MCAndroid da página. Os métodos rodam na thread da ponte do WebView, não na de interface. */
     inner class Bridge {
+        /** Logo antes de gravar numa DAC que reinicia: se há música tocando, manda play quando a DAC voltar. */
+        @JavascriptInterface fun armResume() = resume.arm()
         @JavascriptInterface fun hidList(): String = hid.list()
         @JavascriptInterface fun hidChoose(filters: String, cb: Int) = hid.choose(filters, cb, this@MainActivity::pickDevice)
         @JavascriptInterface fun hidOpen(id: String): String = hid.open(id)

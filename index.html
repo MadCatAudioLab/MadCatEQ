@@ -162,11 +162,11 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 #gm .dz{border-color:#d62828;color:#d62828}
 #gm .m{padding:0 2px}
 /* app Android: atualizações (engrenagem + aviso) */
-#gmUp{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--bd);padding-top:8px;margin-top:2px}
-#gmUp .uh{font-size:11px;letter-spacing:.05em;text-transform:uppercase}
-#gmUpS{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
-#gm #gmUpS button{flex:1 1 0;border:0;border-radius:0;text-align:center;padding:7px 6px;font-size:13.5px}
-#gm #gmUpS button.on{background:var(--ac);color:var(--acf)}
+#gmUp,#gmRs{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--bd);padding-top:8px;margin-top:2px}
+#gmUp .uh,#gmRs .uh{font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+#gmUpS,#gmRsS{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+#gm #gmUpS button,#gm #gmRsS button{flex:1 1 0;border:0;border-radius:0;text-align:center;padding:7px 6px;font-size:13.5px}
+#gm #gmUpS button.on,#gm #gmRsS button.on{background:var(--ac);color:var(--acf)}
 #gmUpI{font-size:12px}
 #upd,#imq,#rsq{position:fixed;inset:0;z-index:57;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
 #updB,#imqB,#rsqB{width:min(340px,100%);border:1px solid var(--bd);border-radius:14px;padding:18px;background:var(--bg);color:var(--fg);box-shadow:0 10px 30px #0006}
@@ -255,6 +255,8 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
   <button id="gmFr" class="dz" hidden data-tip="Volta as bandas da DAC ao EQ de fábrica e grava na DAC.&#10;Os Customs do app não são afetados.">Restaurar fábrica da DAC</button>
   <button id="gmApk" hidden data-tip="Abre no app um MadCatEQ.html do celular (versão mais nova ou o HTML de um fone).&#10;Customs, FR e presets calculados continuam guardados no app.">Abrir HTML no app…</button>
   <button id="gmApkB" hidden data-tip="Volta à versão do MadCatEQ que veio com o app.">Usar o HTML do app</button>
+  <div id="gmRs" hidden><span class="m uh">Retomar a música após Salvar</span>
+   <div id="gmRsS" role="radiogroup" data-tip="Nas DACs que reiniciam ao gravar, o player pausa quando a DAC some por um instante.&#10;Ligado: se havia música tocando ao gravar, o app manda play quando a DAC volta."><button data-v="on" role="radio">Ligado</button><button data-v="off" role="radio">Desligado</button></div></div>
   <div id="gmUp" hidden><span class="m uh">Atualizações do app</span>
    <div id="gmUpS" role="radiogroup"><button data-v="auto" role="radio" data-tip="Ao abrir, o app verifica sozinho uma vez a cada 7 dias.">A cada 7 dias</button><button data-v="manual" role="radio" data-tip="O app só verifica quando você tocar em Verificar atualização.">Só manual</button></div>
    <button id="gmUpN">Verificar atualização</button><span class="m" id="gmUpI"></span></div>
@@ -2462,7 +2464,7 @@ async function multiOp(start,fn,done){
  try{
   while(busy||polling)await sleep(20);
   busy=true;let r;
-  try{toast(start);r=await fn()||{}}finally{busy=false}
+  try{toast(start);armResume();r=await fn()||{}}finally{busy=false}
   if(r.same)return toast(r.same===true?'Nada mudou: os '+SI().length+' slots já estão gravados assim.':r.same);
   if(r.boot!==undefined)bootKnown(r.boot);
   expectAfter=null;select(-1,false);
@@ -2533,6 +2535,7 @@ async function writeDac(s,slot){
    const toSlot=D.multi&&slot>=0&&slot<4;
    let B=toSlot?bootOf():null;if(toSlot&&B===null)B=D.mode;
    // slot ativo que também é o de início: a gravação de sempre; qualquer outro caso: saveTo (o slot de início não muda)
+   armResume();
    if(toSlot&&!(slot===D.mode&&B===slot)){res=await D.saveTo(slot,bs,preamp,B)||{};here=B===slot}
    else res=await D.save(bs,preamp,idx>=0?idx:null)||{};
    if(D.multi)bootKnown(D.mode);
@@ -3737,7 +3740,7 @@ function paintGear(){
  $('gmCsv').disabled=!FR;$('gmHtml').disabled=!FR||!!job;
  $('gmFr').hidden=!(factOk()&&!D.multi);$('gmFr').disabled=ro||saving;
  const apk=!!window.MCAndroid;$('gmApk').hidden=!apk;$('gmApkB').hidden=!(apk&&MCAndroid.isCustomHtml());   // só no app Android
- paintUpd();
+ paintUpd();paintRs();
 }
 // restaurar fábrica das DACs de slot único (tabela FACT do driver): grava os registros originais e confere relendo
 async function factorySingle(){
@@ -3763,6 +3766,19 @@ async function factorySingle(){
  }catch(x){D.invalidate();log('Erro ao restaurar: '+x.message,1)}
  finally{saving=false;$('sv').disabled=false}
 }
+// ---- app Android: retomar a música depois do reinício da DAC (18/12) ----
+// As DACs que reiniciam ao gravar (D.reboot: KT) somem do USB por um instante e o player pausa. Antes de gravar, o app avisa a ponte;
+// ela anota se havia música tocando e, quando a saída USB volta, manda play (como o botão do fone). Só depois de gravar pelo app.
+const RS_K='mcResume';
+const rsHas=()=>!!(window.MCAndroid&&MCAndroid.armResume);
+const rsOn=()=>lsGet(RS_K)!==false;
+function armResume(){if(D&&D.reboot&&rsHas()&&rsOn())try{MCAndroid.armResume()}catch(x){}}
+function paintRs(){
+ const on=rsHas();$('gmRs').hidden=!on;if(!on)return;
+ const v=rsOn()?'on':'off';
+ $('gmRsS').querySelectorAll('button').forEach(b=>{const k=b.dataset.v===v;b.classList.toggle('on',k);b.setAttribute('aria-checked',k)});
+}
+function setupRs(){$('gmRsS').onclick=e=>{const b=e.target.closest('button');if(!b)return;lsSet(RS_K,b.dataset.v==='on');paintRs()}}
 // ---- app Android: verificação de atualização (a cada 7 dias ao abrir, ou só manual) ----
 const UPD_K='mcUpd',UPD_DAYS=7;
 const updHas=()=>!!(window.MCAndroid&&MCAndroid.checkUpdate);
@@ -3805,7 +3821,7 @@ function setupGear(){
  if($('gmMad'))$('gmMad').onclick=()=>{close();goMadOpen()};
  $('gmApk').onclick=()=>{close();MCAndroid.openHtml()};
  $('gmApkB').onclick=()=>{close();if(confirm('Voltar à versão do MadCatEQ que veio com o app?\n\nCustoms, FR e presets calculados continuam guardados.'))MCAndroid.useBundledHtml()};
- setupUpd(close);
+ setupUpd(close);setupRs();
  $('gmLang').onclick=()=>{close();I18N.set(I18N.lang==='en'?'pt':'en')};
  $('gmRst').onclick=()=>{close();askReset()};
  $('gmLd').onclick=()=>{close();$('ldf').click()};
@@ -4071,12 +4087,15 @@ document.addEventListener('DOMContentLoaded',function(){
 const I18N=(()=>{
 const X={ /* texto inteiro (exato) */
 'A cada 7 dias':'Every 7 days',
+'Desligado':'Off',
+'Ligado':'On',
 'Abrir HTML no app…':'Open HTML in app…',
 'Agora não':'Not now',
 'Ajustar enquadramento':'Adjust framing',
 'Ajustar imagem':'Adjust image',
 'Atualizar':'Update',
 'Atualizações do app':'App updates',
+'Retomar a música após Salvar':'Resume music after Save',
 'Auto':'Auto',
 'Baixar .csv':'Download .csv',
 'Baixar FR do fone (.csv)':'Download headphone FR (.csv)',
@@ -4176,6 +4195,7 @@ const P=[
 ['Abre no app um MadCatEQ.html do celular (versão mais nova ou o HTML de um fone).\nCustoms, FR e presets calculados continuam guardados no app.','Opens a MadCatEQ.html from the phone in the app (a newer version or a headphone HTML).\nCustoms, FR and calculated presets stay stored in the app.'],
 ['Ajustar o enquadramento (mover e dar zoom).','Adjust the framing (move and zoom).'],
 ['Altura do eixo vertical do gráfico (com a FR carregada).','Height of the graph\'s vertical axis (with the FR loaded).'],
+['Nas DACs que reiniciam ao gravar, o player pausa quando a DAC some por um instante.\nLigado: se havia música tocando ao gravar, o app manda play quando a DAC volta.','On DACs that restart when saving, the player pauses when the DAC disappears for a moment.\nOn: if music was playing when saving, the app sends play when the DAC comes back.'],
 ['Ao abrir, o app verifica sozinho uma vez a cada 7 dias.','On launch, the app checks by itself once every 7 days.'],
 ['Arraste para mover. Zoom pela roda do mouse, pinça ou pelo controle. Duplo clique volta ao automático.','Drag to move. Zoom with the mouse wheel, pinch or the control. Double-click returns to automatic.'],
 ['Auto EQ (o mesmo do squiglink): gera bandas a partir da FR do fone e de um target.\nO resultado vai para a tela; o disquete salva como Custom.','Auto EQ (same as squiglink): generates bands from the headphone FR and a target.\nThe result goes to the screen; the disk icon saves it as a Custom.'],

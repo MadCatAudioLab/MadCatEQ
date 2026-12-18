@@ -117,6 +117,7 @@ Chrome for Android does not have WebHID yet. The MadCatEQ Android app is the sam
 3. From then on it works like on the computer: presets, editing on the graph or the table, and **Save** to write to the DAC.
 
 - When the DAC restarts after Save (or is unplugged and plugged back in), Android asks for USB permission again: just tap OK and the app reconnects. On 4-slot DACs, checking **Always** in Android's prompt when plugging in the DAC makes the permission automatic (see [Slot widget](#slot-widget)).
+- On DACs that restart when saving, the player (Spotify etc.) pauses when the DAC disappears for a moment. If music was playing when you hit Save, the app sends **play** when the DAC comes back, so the music resumes by itself. In the gear menu, **Resume music after Save** turns this on or off (on by default).
 - Sound keeps playing normally. While the app is connected, the DAC's physical control buttons, if any, may not respond.
 - On the graph, drag a point to change frequency and gain; a **two-finger pinch** changes the Q of the selected band. A long press on a button shows its help.
 - **Load FR**, **Import** and images open Android's file picker. **Export** and the downloads in the gear menu ask where to save.
