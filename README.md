@@ -113,7 +113,7 @@ Chrome for Android does not have WebHID yet. The MadCatEQ Android app is the sam
 ### Use
 
 1. Plug the DAC into the phone's USB-C and open MadCatEQ.
-2. Tap **Connect**. Android asks whether the app may access the USB device: tap **OK**. With more than one DAC plugged in, the app shows a list to choose from.
+2. Tap **Connect** (first time only: after that, on launch the app connects by itself to the plugged-in DAC; if Android has not granted USB permission yet, it shows the prompt right away, just tap OK). Android asks whether the app may access the USB device: tap **OK**. With more than one DAC plugged in, the app shows a list to choose from.
 3. From then on it works like on the computer: presets, editing on the graph or the table, and **Save** to write to the DAC.
 
 - When the DAC restarts after Save (or is unplugged and plugged back in), Android asks for USB permission again: just tap OK and the app reconnects. On 4-slot DACs, checking **Always** in Android's prompt when plugging in the DAC makes the permission automatic (see [Slot widget](#slot-widget)).

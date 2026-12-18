@@ -2299,7 +2299,7 @@ const drvOf=d=>{const L=DRV.filter(x=>x.vid===d.vendorId&&x.pid===d.productId);r
 // =====================================================================
 function onRep(e){if(D)D.onRep(e)}
 async function connect(){
- const ds=await navigator.hid.requestDevice({filters:[...new Set(DRV.map(x=>x.vid+':'+x.pid))].map(k=>{const[v,p]=k.split(':');return{vendorId:+v,productId:+p}})});
+ const ds=await navigator.hid.requestDevice({filters:hidFilters()});
  if(!ds.length)return;
  const drv=drvOf(ds[0]);if(!drv)return log('DAC não suportada.',1);
  const d=drv.pick(ds.filter(x=>drvOf(x)===drv));
@@ -2316,6 +2316,15 @@ async function autoConnect(){
   for(const drv of order){const d=drv.pick(all.filter(x=>drvOf(x)===drv));if(d){await openDev(d);return}}
  }catch(x){}
 }
+// ao abrir o app/página: conecta na DAC já autorizada (navegador: permissão guardada pelo Chrome; Android: permissão USB).
+// No Android, sem permissão ainda, pede a permissão USB sozinho (um OK), sem precisar tocar em Conectar.
+async function startConnect(){
+ await autoConnect();
+ if(dev||opening)return;
+ const A=window.MCAndroid;
+ if(A&&A.hidAutoAsk)try{A.hidAutoAsk(JSON.stringify(hidFilters()))}catch(x){}
+}
+const hidFilters=()=>[...new Set(DRV.map(x=>x.vid+':'+x.pid))].map(k=>{const[v,p]=k.split(':');return{vendorId:+v,productId:+p}});
 function waitReconnect(){
  clearInterval(recT);let n=0;
  recT=setInterval(()=>{if(dev||++n>30){clearInterval(recT);return}autoConnect()},1000);
@@ -4063,6 +4072,7 @@ function init(){
  if(!navigator.hid){log('WebHID indisponível: use Chrome ou Edge no computador, ou o app MadCatEQ para Android.',1);return}
  navigator.hid.addEventListener('disconnect',e=>{if(e.device===dev){discN++;dev=null;polling=false;setConn(false);render();paintTools();ensurePEQ();tellWidget();waitReconnect()}});
  navigator.hid.addEventListener('connect',()=>setTimeout(autoConnect,300));
+ setTimeout(startConnect,400);   // 18/12: ao abrir, conecta sozinho na DAC já autorizada
  addEventListener('pagehide',()=>{try{dev&&dev.close()}catch(e){}});
 }
 document.addEventListener('DOMContentLoaded',init);

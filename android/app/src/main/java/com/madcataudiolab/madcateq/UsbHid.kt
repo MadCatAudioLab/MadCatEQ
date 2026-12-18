@@ -194,6 +194,25 @@ class UsbHid(private val ctx: Context, private val js: (String) -> Unit) {
         return out.toString()
     }
 
+    /** Ao abrir o app (18/12): DAC suportada ligada sem permissão USB -> pede a permissão sozinho (um OK) e avisa a página. */
+    fun autoAsk(filtersJson: String) {
+        val fs = try { JSONArray(filtersJson) } catch (e: Exception) { return }
+        fun ok(d: UsbDevice): Boolean {
+            if (hidNums(d).isEmpty()) return false
+            for (k in 0 until fs.length()) {
+                val f = fs.optJSONObject(k) ?: continue
+                if (f.optInt("vendorId", -1) == d.vendorId && f.optInt("productId", -1) == d.productId) return true
+            }
+            return false
+        }
+        val d = um.deviceList.values.filter(::ok).minByOrNull { it.deviceName } ?: return
+        withPermission(d) { granted ->
+            if (!granted) return@withPermission
+            synchronized(lock) { wanted.add(key(d)) }
+            js("__mcHid.attach()")
+        }
+    }
+
     /** navigator.hid.requestDevice(): escolhe a DAC (lista, se houver mais de uma), pede a permissão e descreve. */
     fun choose(filtersJson: String, cb: Int, pick: (List<UsbDevice>, (UsbDevice?) -> Unit) -> Unit) {
         val fs = try { JSONArray(filtersJson) } catch (e: Exception) { JSONArray() }

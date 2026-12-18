@@ -246,6 +246,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun hidChoose(filters: String, cb: Int) = hid.choose(filters, cb, this@MainActivity::pickDevice)
         @JavascriptInterface fun hidOpen(id: String): String = hid.open(id)
         @JavascriptInterface fun hidClose(id: String) = hid.close(id)
+        @JavascriptInterface fun hidAutoAsk(filters: String) = hid.autoAsk(filters)
         @JavascriptInterface fun hidSend(id: String, rid: Int, hex: String, cb: Int) = hid.send(id, rid, hex, cb)
         @JavascriptInterface fun hidSendFeature(id: String, rid: Int, hex: String, cb: Int) = hid.sendFeature(id, rid, hex, cb)
         @JavascriptInterface fun hidRecvFeature(id: String, rid: Int, len: Int, cb: Int) = hid.recvFeature(id, rid, len, cb)
