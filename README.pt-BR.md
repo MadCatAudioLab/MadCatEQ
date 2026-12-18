@@ -15,6 +15,7 @@
 - Presets por marca e presets gerados por Auto EQ a partir de curvas-alvo.
 - **EasyEQ** (ideia do squig.link do AnkraMutt): escolha uma região (subgrave, grave, médios, vozes) e um estilo, e o Auto EQ corrige só aquela região, com targets para medições 711 ou 5128.
 - Importação e exportação de PEQ em .txt (formato squiglink/Equalizer APO).
+- HTML do fone (engrenagem): **Baixar HTML do fone** guarda a FR, a imagem, os presets calculados e os Customs num arquivo; **Carregar HTML do fone** traz tudo de volta (em outro computador ou depois do Resetar). O **Resetar** pergunta antes se você quer baixá-lo.
 
 ## DACs suportadas
 
