@@ -300,7 +300,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 
 <table><thead data-tip-at="pointer" data-tip="Também dá para digitar direto na tabela (com o cadeado aberto)."><tr><th>#</th><th id="thTy" hidden>Tipo</th><th>Freq (Hz)</th><th>Ganho (dB)</th><th>Q</th></tr></thead><tbody id="tb"></tbody></table>
 
-<div class="r bar"><span class="svw"><button class="p" id="sv" data-tip="Salvar grava na DAC o que está na tela e guarda como Custom.&#10;Com um Custom selecionado, atualiza esse Custom; senão cria Custom 1, Custom 2…&#10;Para renomear, use o lápis do Custom na lista.&#10;As DACs reiniciam e reconectam sozinhas.">Salvar</button><button id="sva" hidden aria-label="Salvar todos (4 slots)" data-tip="Salvar todos: grava na DAC os 4 slots de uma vez, exatamente como estão agora (inclui o que foi editado em cada slot e ainda não foi salvo).&#10;A DAC reinicia no slot ativo e o app reconecta sozinho."></button></span><button id="im" data-tip="Importar .txt (Squiglink / Equalizer APO / AutoEQ).&#10;Cada arquivo vira um Custom.">Importar</button><button id="ex" data-tip="Exportar o preset atual (.txt).">Exportar</button><input type="file" id="imf" accept=".txt,text/plain" multiple hidden></div>
+<div class="r bar"><span class="svw"><button class="p" id="sv" data-tip="Salvar grava na DAC o que está na tela. Não cria Custom.&#10;Para guardar como Custom no app, use o disquete do gráfico.&#10;As DACs reiniciam e reconectam sozinhas.">Salvar</button><button id="sva" hidden aria-label="Salvar todos (4 slots)" data-tip="Salvar todos: grava na DAC os 4 slots de uma vez, exatamente como estão agora (inclui o que foi editado em cada slot e ainda não foi salvo). Não cria Custom.&#10;A DAC reinicia no slot ativo e o app reconecta sozinho."></button></span><button id="im" data-tip="Importar .txt (Squiglink / Equalizer APO / AutoEQ).&#10;Cada arquivo vira um Custom.">Importar</button><button id="ex" data-tip="Exportar o preset atual (.txt).">Exportar</button><input type="file" id="imf" accept=".txt,text/plain" multiple hidden></div>
 <div class="r bar"><button id="aq" aria-expanded="false" data-tip="Auto EQ (o mesmo do squiglink): gera bandas a partir da FR do fone e de um target.&#10;O resultado vai para a tela; o disquete salva como Custom."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16c3 0 4-8 7-8s3 6 6 6 3-4 5-4"/><path d="M19 2v4M17 4h4"/></svg>Auto EQ</button></div>
 <div id="aeq" hidden>
  <div class="aq-t">
@@ -1668,7 +1668,7 @@ const KZM2=Object.assign({},multiBase,{
 //   O app escreve Hz/2 e lê campo×2 (passo de 2 Hz).
 // - Escrever banda edita o modo em que a DAC está (não pula de slot). O botão recarrega o preset de fábrica do modo novo.
 // - De fábrica o EQ NÃO persiste: o 0x53 grava o bloco REG, mas o boot sempre põe por cima o preset de fábrica do modo 0 (0x83238, 0x88e46).
-//   Nela o Salvar só aplica e guarda o Custom: o 0x53 não é enviado (reiniciaria a DAC e o EQ se perderia).
+//   Nela o Salvar só aplica (o Custom é o disquete): o 0x53 não é enviado (reiniciaria a DAC e o EQ se perderia).
 // - Com a KZ_Acoustics_C04_stock_adaptive_salvar.bin (patch de 17/12, assinatura "C04Salv1" em 0x8F828, lida pelo 0x08) o boot copia as bandas
 //   e o ganho salvos para o modo 0: o Salvar (0x53) vale, num slot só, o primeiro, em que a DAC liga. Os outros 3 ficam os de fábrica.
 // - Ganho = r 0x66 byte 0 (dB×2), somado ao volume do host antes do EQ, só ≤ 0 (0x84e78); soa quando o volume do sistema muda.
@@ -1723,7 +1723,7 @@ const KZC04N=Object.assign({},ktBase,{
  async save(bs,pre){
   await this.syncKT(bs,pre);await this.verifyKT(bs,pre);
   if(this.keeps){await KT.flash();return{msg:'Gravado no primeiro slot da DAC'}}
-  return{msg:'Aplicado na DAC e guardado no app (esta DAC não grava o EQ: ao religar, ou pelo botão dela, volta o de fábrica)'};
+  return{msg:'Aplicado na DAC (esta DAC não grava o EQ: ao religar, ou pelo botão dela, volta o de fábrica; para guardar no app, use o disquete)'};
  }
 });
 
@@ -2514,30 +2514,22 @@ const impMax=()=>Math.min(P().PRE.max,P().IMP_MAX);
 // preamp de arquivo: arredonda para o passo, sempre para o lado mais negativo, e limita
 const preFromFile=v=>{const p=P().PRE;if(!p)return 0;const s=p.step;return cl(v<0?-Math.ceil(-v/s-1e-9)*s:Math.round(v/s)*s,p.min,impMax())||0};
 
-// Salvar: grava na DAC o que está na tela e guarda como Custom (atualiza o Custom selecionado; senão cria "Custom N").
+// Salvar: grava na DAC o que está na tela, sem criar Custom (desde 18/12). O Custom fica com o disquete do gráfico (saveCus), que não grava na DAC.
 // Renomear é no próprio Custom (lápis ou duplo clique). slot = slot de destino nas DACs de 4 slots (disquetes coloridos).
-async function save(slot){
+async function save(slot){   // 18/12: grava só na DAC, sem criar nem atualizar Custom (o Custom é o disquete do gráfico)
  if(saving)return;
- const s=view==='pre'?slots[sel]:null,data={bands:clone(cur),pre:preamp};
- let c=s&&s.k==='cus'?s:null;const nw=!c;
- if(c)c.data=clone(data);
- else{c=mkCus({id:newId(),name:(view==='dac'&&genName||nextName()).slice(0,32),bands:data.bands,pre:data.pre});CUS.push(c);OPEN.cus=true;rebuild()}
- if(view==='dac')genName=null;
- storeCus();
- c.work=clone(data);c.dirty=false;
- select(slots.indexOf(c),false);
- const what='Custom "'+c.name+'" '+(nw?'criado':'atualizado');
- if(!dev||!D)return toast(what+'. Conecte a DAC para gravar nela.');
- if(ro)return toast(what+'. Modo só leitura: nada foi gravado na DAC.',1);
- await writeDac(c,slot);
+ if(!dev||!D)return toast('Conecte a DAC para gravar nela. Para guardar como Custom no app, use o disquete do gráfico.');
+ if(ro)return toast('Modo só leitura: nada foi gravado na DAC.',1);
+ await writeDac(view==='pre'?slots[sel]||null:null,slot);
 }
 async function writeDac(s,slot){
+ const idx=s&&!s.dirty?slots.indexOf(s):-1;   // preset alterado (ou a tela da DAC) não é um preset: grava sem marcar qual é
  clearTimeout(liveT);liveT=0;saving=true;paintSave();
  try{
   while(busy||polling)await sleep(20);
   busy=true;let res,here=true;
   try{
-   const bs=sendList(cur),ov=plan().filter(x=>x===-2).length,ut=plan().filter(x=>x===-3).length,idx=slots.indexOf(s);
+   const bs=sendList(cur),ov=plan().filter(x=>x===-2).length,ut=plan().filter(x=>x===-3).length;
    const toSlot=D.multi&&slot>=0&&slot<4;
    let B=toSlot?bootOf():null;if(toSlot&&B===null)B=D.mode;
    // slot ativo que também é o de início: a gravação de sempre; qualquer outro caso: saveTo (o slot de início não muda)
@@ -2547,13 +2539,13 @@ async function writeDac(s,slot){
    if(here){dac={bands:clone(cur),pre:preamp,known:true};dw=clone(dac);if(D.reboot)expectAfter={bands:clone(cur),pre:preamp}}
    D.invalidate();
    const back=!D.reboot?'':!here?' A DAC reinicia no slot '+SI()[D.mode].k+' ('+SI()[D.mode].n+'), o de início, e reconecta sozinha.':' A DAC reinicia e reconecta sozinha.';
-   toast((res.msg||'Gravado na DAC')+': '+s.name+(P().PRE?' (ganho '+fmt(preamp)+')':'')+'.'+back+(ov?' '+ov+' banda(s) além de '+P().NB+' ignorada(s).':'')+(ut?' '+ut+' banda(s) LS/HS/LP/HP não enviada(s): esta DAC só toca PK.':''),!!ut);
+   toast((res.msg||'Gravado na DAC')+': '+(s?s.name+(s.dirty?' (alterado)':''):genName||'EQ da tela')+(P().PRE?' (ganho '+fmt(preamp)+')':'')+'.'+back+(ov?' '+ov+' banda(s) além de '+P().NB+' ignorada(s).':'')+(ut?' '+ut+' banda(s) LS/HS/LP/HP não enviada(s): esta DAC só toca PK.':''),!!ut);
   }finally{busy=false}
   if(D.reboot){
    select(-1,false);   // ao voltar, mostra a leitura (DAC) sem preset selecionado
    const d0=dev,n0=discN;
    setTimeout(()=>{if(dev===d0&&dev&&!opening&&discN===n0){expectAfter=null;toast('Relendo a DAC…');readDac().catch(()=>{})}},4000);
-  }else{dm=slots.indexOf(s);paint();render()}
+  }else{dm=idx;paint();render()}
  }catch(x){expectAfter=null;D.invalidate();log('Erro ao salvar: '+x.message,1)}
  finally{saving=false;paintSave()}
 }
@@ -2765,7 +2757,7 @@ function paintSide(){
   h+='<div class="grp"><button class="gh'+(OPEN[B.g]?' open':'')+'" data-g="'+B.g+'" data-tip="Abrir/fechar os presets '+esc(B.n)+'." aria-expanded="'+OPEN[B.g]+'">'+'<span class="bn">'+esc(B.n)+'</span><span class="cnt">'+n+'</span></button>'+(OPEN[B.g]?'<div class="gl">'+inner+'</div>':'')+'</div>';
  });
  if(LEG.length){tot+=LEG.length;h+='<div class="grp"><button class="gh'+(OPEN.leg?' open':'')+'" data-g="leg">'+IC.leg+GT.leg+'<span class="cnt">'+LEG.length+'</span></button>'+(OPEN.leg?'<div class="gl">'+LEG.map(itemHtml).join('')+'</div>':'')+'</div>'}
- h+='<div class="grp"><div class="cgr"><button class="gh'+(OPEN.cus?' open':'')+'" data-g="cus" data-tip="Abrir/fechar os presets Custom." aria-expanded="'+OPEN.cus+'">'+IC.cus+GT.cus+'<span class="cnt">'+CUS.length+'</span></button><button id="cadd" aria-label="Criar preset Custom" data-tip="Criar um preset Custom a partir do que está na tela.">'+IC.plus+'</button></div>'+(OPEN.cus?'<div class="gl">'+(CUS.length?CUS.map(itemHtml).join(''):'<span class="m">Nenhum Custom ainda: use o + ou o Salvar.</span>')+'</div>':'')+'</div>';
+ h+='<div class="grp"><div class="cgr"><button class="gh'+(OPEN.cus?' open':'')+'" data-g="cus" data-tip="Abrir/fechar os presets Custom." aria-expanded="'+OPEN.cus+'">'+IC.cus+GT.cus+'<span class="cnt">'+CUS.length+'</span></button><button id="cadd" aria-label="Criar preset Custom" data-tip="Criar um preset Custom a partir do que está na tela.">'+IC.plus+'</button></div>'+(OPEN.cus?'<div class="gl">'+(CUS.length?CUS.map(itemHtml).join(''):'<span class="m">Nenhum Custom ainda: use o + ou o disquete do gráfico.</span>')+'</div>':'')+'</div>';
  tot+=CUS.length;
  if(window.MCAndroid&&h)h='<div class="grp"><button class="gh'+(OPEN.pre?' open':'')+'" data-g="pre" data-tip="Abrir/fechar os presets (marcas e Custom)." aria-expanded="'+OPEN.pre+'">'+IC.dev+'Presets'+(XT?'<svg class="clw" viewBox="0 0 30 26" width="34" height="29" fill="currentColor" aria-hidden="true"><path d="'+CLAW+'"/></svg>':'')+'<span class="cnt">'+tot+'</span></button>'+(OPEN.pre?'<div class="gl">'+h+'</div>':'')+'</div>';
  const xa=document.activeElement,xg=xa&&xa.dataset&&xa.dataset.xq,xp=xg?xa.selectionStart:0;
@@ -2918,7 +2910,7 @@ function paintTools(){
  const dv=view==='dac';
  $('ed').classList.toggle('on',on);$('ed').innerHTML=edit?ULK:LCK;$('ed').setAttribute('aria-label',edit?'Bloquear edição':'Liberar edição');$('ed').disabled=dv?!dac:!s;
  $('ra').hidden=!on||dv||!anchor(s);
- $('ra').dataset.tip=s&&s.k==='cus'?'Âncora do preset: volta ao último Salvar deste Custom.':s&&s.k==='fix'?'Âncora do preset: volta ao PEQ calculado (original).':'Âncora do preset: volta aos parâmetros do arquivo.';
+ $('ra').dataset.tip=s&&s.k==='cus'?'Âncora do preset: volta ao último salvamento deste Custom.':s&&s.k==='fix'?'Âncora do preset: volta ao PEQ calculado (original).':'Âncora do preset: volta aos parâmetros do arquivo.';
  $('rd').hidden=!on||!dac||!dv;   // âncora da DAC só com a DAC selecionada
  $('ab').hidden=!s||!dac;$('abA').classList.toggle('on',view==='dac');$('abB').classList.toggle('on',view==='pre');
  $('rd').dataset.tip='Âncora da DAC: volta ao que ela tinha gravado ao conectar (ou ao último Salvar feito aqui).';
@@ -4028,7 +4020,7 @@ function init(){
  $('frf').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)loadFR(f)};
  $('cx').onclick=downloadResCsv;
  $('ed').onclick=()=>{if(view==='dac'?!dac:!slots[sel])return;edit=!edit;paintTools()};
- $('ra').onclick=()=>{const s=slots[sel],a=s&&anchor(s);if(!a)return;s.work=a;s.dirty=false;select(sel,true);edit=true;paintTools();toast('Âncora do preset: '+(s.k==='cus'?'último Salvar':s.k==='fix'?'PEQ calculado':'arquivo')+(P().PRE?' (ganho '+fmt(preamp)+').':'.'))};
+ $('ra').onclick=()=>{const s=slots[sel],a=s&&anchor(s);if(!a)return;s.work=a;s.dirty=false;select(sel,true);edit=true;paintTools();toast('Âncora do preset: '+(s.k==='cus'?'último salvamento':s.k==='fix'?'PEQ calculado':'arquivo')+(P().PRE?' (ganho '+fmt(preamp)+').':'.'))};
  $('rd').onclick=()=>{if(!dac)return;
   if(view==='dac'){dw=clone(dac);cur=dw.bands;pad();setPre(dw.pre);render();live();paintTools();toast('Âncora da DAC'+(P().PRE?' (ganho '+fmt(dac.pre)+').':'.'));return}
   const s=slots[sel];if(!s)return;s.work=clone(dac);s.dirty=true;select(sel,true);edit=true;paintTools();toast('Âncora da DAC trazida para o preset. Salve para gravar.')};
@@ -4176,7 +4168,7 @@ const X={ /* texto inteiro (exato) */
 'EQ da DAC ':'DAC EQ ',
 'Flat. A âncora volta ao original.':'Flat. The anchor returns to the original.',
 'Flat e ganho 0. A âncora volta ao original.':'Flat and gain 0. The anchor returns to the original.',
-'Nenhum Custom ainda: use o + ou o Salvar.':'No Custom yet: use + or Save.'
+'Nenhum Custom ainda: use o + ou o disquete do gráfico.':'No Custom yet: use + or the disk icon on the graph.'
 };
 /* frases (substituição em qualquer parte do texto; maiores primeiro) */
 const P=[
@@ -4189,7 +4181,7 @@ const P=[
 ['Auto EQ (o mesmo do squiglink): gera bandas a partir da FR do fone e de um target.\nO resultado vai para a tela; o disquete salva como Custom.','Auto EQ (same as squiglink): generates bands from the headphone FR and a target.\nThe result goes to the screen; the disk icon saves it as a Custom.'],
 ['Baixar HTML do fone (com os Customs)','Download headphone HTML (with Customs)'],
 ['Abre um HTML de fone gerado pelo MadCatEQ e passa a usar a FR, a imagem, os presets calculados e os Customs dele.\nOs Customs que já estão no app continuam guardados.','Opens a headphone HTML generated by MadCatEQ and switches to its FR, image, calculated presets and Customs.\nThe Customs already in the app stay stored.'],
-['Não foi possível gerar o HTML do fone. Nada foi apagado.','Could not generate the headphone HTML. Nothing was erased.'],
+['Conecte a DAC para gravar nela. Para guardar como Custom no app, use o disquete do gráfico.','Connect the DAC to save to it. To keep it as a Custom in the app, use the disk icon on the graph.'],['Aplicado na DAC (esta DAC não grava o EQ: ao religar, ou pelo botão dela, volta o de fábrica; para guardar no app, use o disquete)','Applied to the DAC (this DAC does not save the EQ: on reconnect, or with its button, the factory one comes back; to keep it in the app, use the disk icon)'],[': EQ da tela',': on-screen EQ'],[' (alterado)',' (edited)'],['Não foi possível gerar o HTML do fone. Nada foi apagado.','Could not generate the headphone HTML. Nothing was erased.'],
 ['HTML do fone baixado: "','Headphone HTML downloaded: "'],['". Resetando…','". Resetting…'],
 [': não é um HTML de fone do MadCatEQ (sem FR nem Customs).',': not a MadCatEQ headphone HTML (no FR or Customs).'],
 ['Espere terminar a gravação na DAC.','Wait for the DAC write to finish.'],
@@ -4224,8 +4216,8 @@ const P=[
 ['Quantas bandas o Auto EQ gera.\nVem preenchido com as bandas da DAC pareada.','How many bands Auto EQ generates.\nPrefilled with the paired DAC\'s bands.'],
 ['Quantidade de bandas dos presets.\nCom DAC conectada, já vem com todas as que ela suporta (e não passa disso); sem DAC conectada, o máximo é 5 (cadeado).','Number of bands in the presets.\nWith a DAC connected, it starts with all it supports (and cannot exceed that); without a DAC, the maximum is 5 (lock).'],
 ['Restrições do Auto EQ dos presets Tanchjim, Moondrop, Crinacle, EPZ, Practiphile, Super Review e Ankramutt deste fone.','Auto EQ constraints for this headphone\'s Tanchjim, Moondrop, Crinacle, EPZ, Practiphile, Super Review and Ankramutt presets.'],
-['Salvar grava na DAC o que está na tela e guarda como Custom.\nCom um Custom selecionado, atualiza esse Custom; senão cria Custom 1, Custom 2…\nPara renomear, use o lápis do Custom na lista.\nAs DACs reiniciam e reconectam sozinhas.','Save writes to the DAC what is on screen and stores it as a Custom.\nWith a Custom selected, it updates that Custom; otherwise it creates Custom 1, Custom 2…\nTo rename, use the pencil next to the Custom in the list.\nDACs restart and reconnect by themselves.'],
-['Salvar todos: grava na DAC os 4 slots de uma vez, exatamente como estão agora (inclui o que foi editado em cada slot e ainda não foi salvo).\nA DAC reinicia no slot ativo e o app reconecta sozinho.','Save all: writes all 4 slots to the DAC at once, exactly as they are now (including what was edited in each slot and not yet saved).\nThe DAC restarts on the active slot and the app reconnects by itself.'],
+['Salvar grava na DAC o que está na tela. Não cria Custom.\nPara guardar como Custom no app, use o disquete do gráfico.\nAs DACs reiniciam e reconectam sozinhas.','Save writes to the DAC what is on screen. It does not create a Custom.\nTo keep it as a Custom in the app, use the disk icon on the graph.\nDACs restart and reconnect by themselves.'],
+['Salvar todos: grava na DAC os 4 slots de uma vez, exatamente como estão agora (inclui o que foi editado em cada slot e ainda não foi salvo). Não cria Custom.\nA DAC reinicia no slot ativo e o app reconecta sozinho.','Save all: writes all 4 slots to the DAC at once, exactly as they are now (including what was edited in each slot and not yet saved). It does not create a Custom.\nThe DAC restarts on the active slot and the app reconnects by itself.'],
 ['Sem DAC conectada: até 5 bandas.\nAbra o cadeado para usar mais (por exemplo, para exportar o .txt do Equalizer APO).','No DAC connected: up to 5 bands.\nUnlock to use more (for example, to export the Equalizer APO .txt).'],
 ['Suavização das curvas, como no squiglink (0 = sem).\nEntra na normalização; mudar recalcula os presets.','Curve smoothing, as in squiglink (0 = none).\nIt feeds into normalization; changing it recalculates the presets.'],
 ['O app só verifica quando você tocar em Verificar atualização.','The app only checks when you tap Check for updates.'],
@@ -4352,7 +4344,7 @@ const P=[
 ['Este driver é para a JCALLY JM12 MadCat (firmware 1.0.1 git 4772b0c + patch).','This driver is for the JCALLY JM12 MadCat (firmware 1.0.1 git 4772b0c + patch).'],
 ['Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nEsta DAC não grava o EQ nem o Gain: ao religar, ou ao apertar o botão dela, voltam os valores de fábrica.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain, from −12 to 0 dB (preamp, before the EQ).\nIt takes effect when the system volume changes: after moving it, nudge the volume once.\nThis DAC does not store the EQ or the Gain: on reconnect, or when its button is pressed, the factory values come back.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Gravado no primeiro slot da DAC','Saved to the DAC\'s first slot'],
-['Aplicado na DAC e guardado no app (esta DAC não grava o EQ: ao religar, ou pelo botão dela, volta o de fábrica)','Applied to the DAC and stored in the app (this DAC does not save the EQ: on reconnect, or with its button, the factory one comes back)'],
+['Aplicado na DAC (esta DAC não grava o EQ: ao religar, ou pelo botão dela, volta o de fábrica; para guardar no app, use o disquete)','Applied to the DAC (this DAC does not save the EQ: on reconnect, or with its button, the factory one comes back; to keep it in the app, use the disk icon)'],
 ['Este driver é para a KZ AM02 MadCat e a QKZ TC Max MadCat (firmware V01.03, 78fed0b).','This driver is for the KZ AM02 MadCat and the QKZ TC Max MadCat (firmware V01.03, 78fed0b).'],
 ['Faixa de ','Range of '],
 ['Firmware de fábrica detectado: grave a MadCatEQ v2.1.','Factory firmware detected: flash the MadCatEQ v2.1.'],
@@ -4440,10 +4432,10 @@ const P=[
 ['Âncora da DAC trazida para o preset. Salve para gravar.','DAC anchor brought into the preset. Save to write it.'],
 ['Âncora da DAC: volta ao que ela tinha gravado ao conectar (ou ao último Salvar feito aqui).','DAC anchor: returns to what it had saved on connect (or to the last Save done here).'],
 ['Âncora do preset: volta ao PEQ calculado (original).','Preset anchor: returns to the calculated PEQ (original).'],
-['Âncora do preset: volta ao último Salvar deste Custom.','Preset anchor: returns to this Custom\'s last Save.'],
+['Âncora do preset: volta ao último salvamento deste Custom.','Preset anchor: returns to this Custom\'s last save.'],
 ['Âncora do preset: volta aos parâmetros do arquivo.','Preset anchor: returns to the file\'s parameters.'],
 ['Âncora do preset: ','Preset anchor: '],
-['Nenhum Custom ainda: use o + ou o Salvar.','No Custom yet: use + or Save.'],
+['Nenhum Custom ainda: use o + ou o disquete do gráfico.','No Custom yet: use + or the disk icon on the graph.'],
 ['EasyEQ (ideia do squig.link do AnkraMutt): escolha a região e o estilo;\no app usa um target e uma faixa prontos e corrige só aquela região.\nO resultado vai para a tela; o disquete salva como Custom.\nSomar: usa só as bandas livres (ganho 0) e mantém as outras.','EasyEQ (idea from AnkraMutt\'s squig.link): pick the region and the style;\nthe app uses a ready-made target and range and corrects only that region.\nThe result goes to the screen; the disk icon saves it as a Custom.\nAdd: uses only the free bands (gain 0) and keeps the others.'],
 ['Equipamento em que a FR do seu fone foi medida.\n711: targets do AnkraMutt (711).\n5128: targets do Crinacle 5128.','Rig your headphone FR was measured on.\n711: AnkraMutt targets (711).\n5128: Crinacle 5128 targets.'],
 ['norm = ponto em que a FR e o target mais se encontram (60 Hz–4 kHz).','norm = point where the FR and the target meet best (60 Hz–4 kHz).'],
@@ -4484,7 +4476,7 @@ P.push(['Calculando o PEQ dos presets (','Calculating the presets\' PEQ ('],['Fo
 [' e passa a ligar nele.',' and boots on it from then on.'],
 ['. Modo só leitura: nada foi gravado na DAC.','. Read-only mode: nothing was written to the DAC.'],
 [' importado(s).',' imported.'],
-['Âncora do preset: ','Preset anchor: '],['último Salvar','last Save'],['PEQ calculado','calculated PEQ'],['arquivo','file'],['Arquivo','File'],[') fica igual à tela.',') now matches the screen.'],['O slot ','Slot ']);
+['Âncora do preset: ','Preset anchor: '],['último salvamento','last save'],['último Salvar','last Save'],['PEQ calculado','calculated PEQ'],['arquivo','file'],['Arquivo','File'],[') fica igual à tela.',') now matches the screen.'],['O slot ','Slot ']);
 P.sort((a,b)=>b[0].length-a[0].length);
 const COL={amarelo:'yellow',ciano:'cyan',rosa:'pink','lilás':'lilac',vermelho:'red',verde:'green',azul:'blue'};
 const reCol=/([(,] ?)(amarelo|ciano|rosa|lilás|vermelho|verde|azul)(?=[,)])/g;

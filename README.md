@@ -67,7 +67,7 @@
 
 ⁹ **Tested with the app (Dec 16, 2026).** 4 slots (lilac, green, red and blue, in the order of the DAC's button), like the KZ AM02 MadCat: reads, edits and saves the active slot, slot switching from the app and the Android widget, boot slot, factory restore of the 4 slots. Gain from −12 to 0 dB per slot, saved by Save; a new value takes effect when the system volume changes (nudge it once) or when the slot changes. Uses the same VID:PID as the factory KZ M2: the app tells them apart by the MadCat patch.
 
-¹⁰ **Tested with the app (Dec 17, 2026).** Same DAC with a different factory firmware; the app tells it apart by its USB name. Edits the slot in use in real time (5 bands, PK/LS/HS/LP/HP). Gain from −12 to 0 dB: after changing it, nudge the system volume once. **This firmware does not store the EQ:** on reconnect, or when the DAC button is pressed, the factory values come back; Save applies the EQ and stores it as a Custom in the app. With factory firmware, it only shows up on the computer with headphones plugged in.
+¹⁰ **Tested with the app (Dec 17, 2026).** Same DAC with a different factory firmware; the app tells it apart by its USB name. Edits the slot in use in real time (5 bands, PK/LS/HS/LP/HP). Gain from −12 to 0 dB: after changing it, nudge the system volume once. **This firmware does not store the EQ:** on reconnect, or when the DAC button is pressed, the factory values come back; to keep the EQ in the app, save it as a Custom with the disk icon on the graph. With factory firmware, it only shows up on the computer with headphones plugged in.
 
 ## Go Mad: upgrade to MadCat firmware (Windows/macOS/Linux, Chrome or Edge)
 
