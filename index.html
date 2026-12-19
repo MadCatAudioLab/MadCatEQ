@@ -2735,7 +2735,9 @@ const IC={
  pen:'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
 };
 const GT={dev:'Device',game:'Game EQ',iem:'Targets',leg:'Fixos',cus:'Custom',kz:'Knowledge Zenith®',tj:'Tanchjim®',fiio:'FiiO®',cri:'Crinacle® 5128',cri7:'Crinacle® 711',epz:'EPZ®',prc:'Practiphile® 711',sr:'Super Review® 711',ank:'Ankramutt® 711',epzm:'Music',epzg:'Game',crit:'Targets',md:'Moondrop®',mdt:'Targets',crim:'IEMs',tjm:'IEMs',mdm:'IEMs',mdh:'HuiHiFi',ea:'EarphoneArchive® 5128',eat:'Targets',eam:'IEMs',c7m:'IEMs',prm:'IEMs',prt:'Targets',c7t:'Targets'};
-IC.epzg=IC.game;IC.iem=IC.crit=IC.mdt=IC.crim=IC.tjm=IC.mdm=IC.mdh=IC.eat=IC.eam=IC.c7m=IC.prm=IC.prt=IC.c7t=IC.brand;   // Targets (Tanchjim): ícone de fones de ouvido
+IC.tgt='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>';
+IC.epzg=IC.game;IC.iem=IC.crit=IC.mdt=IC.eat=IC.prt=IC.c7t=IC.tgt;   // Targets: ícone de alvo (◎)
+IC.crim=IC.tjm=IC.mdm=IC.mdh=IC.eam=IC.c7m=IC.prm=IC.brand;   // IEMs: ícone de fones de ouvido
 const SUBS={tj:['dev','game','iem'],md:['mdt'],cri:['crit'],epz:['epzm','epzg'],prc:['prt'],cri7:['c7t'],ea:['eat']};
 const SG=g=>g==='crit'?'cri':g==='eat'?'ea':g==='prt'?'prc':g==='c7t'?'cri7':g;   // subaba -> grupo dos alvos (TGTS.g)
 const AQB=['sr','ank'];   // marcas só com presets Auto EQ, sem subabas   // marcas com subabas de presets Auto EQ (travadas até haver FR)
