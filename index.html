@@ -69,12 +69,12 @@ tr.sel td{background:var(--gr)}
 @media(max-width:720px){.lay{flex-direction:column}#side{width:auto;align-self:stretch;position:static;max-height:none}#main{align-self:stretch}#imgw{align-self:center;width:min(160px,50%)}table{table-layout:fixed}th:first-child{width:22px}#thTy{width:64px}}   /* celular: editor e tabela na largura da tela, imagem menor */
 /* só no app Android (a classe apk vem do hid-android.js): imagem e FR no topo, gráfico com o Gain em barra horizontal,
    tabela, Salvar/Importar/Exportar, lista de presets e Customs, Auto EQ */
-html.apk .lay{flex-direction:column;align-items:stretch;gap:8px}
+html.apk .lay{flex-direction:column;align-items:stretch;gap:var(--gp,10px)}   /* --gp e --cvh: fitApk() ajusta para tudo caber na tela */
 html.apk #side,html.apk #main{display:contents}
 html.apk #imgw{order:0;align-self:center;width:min(160px,50%)}
 /* bandeja da imagem do fone: nunca aparece vazia. Depois de carregar a FR o app pergunta "Carregar imagem do fone?";
    com imagem carregada, tocar no nome do fone abre e fecha a bandeja */
-html.apk #imgw{overflow:hidden;max-height:0;opacity:0;margin-top:-8px;pointer-events:none;transition:max-height .28s ease,opacity .2s ease,margin .28s ease}
+html.apk #imgw{overflow:hidden;max-height:0;opacity:0;margin-top:calc(-1*var(--gp,10px));pointer-events:none;transition:max-height .28s ease,opacity .2s ease}
 html.apk.imgo:has(#hpb):has(#crow #frl[hidden]) #imgw{max-height:420px;opacity:1;margin-top:0;pointer-events:auto}
 html.apk #crow{flex-wrap:nowrap;align-items:center;gap:12px}html.apk #con{flex:none}
 /* "Carregar FR" na linha do Conectar; depois de carregada, o nome do fone (com o fone de ouvido) toma o lugar dele */
@@ -85,14 +85,14 @@ html.apk #hpn{max-width:100%;display:flex;align-items:center;justify-content:cen
 html.apk #hpn svg{flex:none}html.apk #hpn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.apk #hpn.img{cursor:pointer}html.apk #hpb{display:none}
 html.apk #prog{order:1}
-html.apk .gw{order:2;flex-direction:column;gap:6px;margin-top:8px}
+html.apk .gw{order:2;flex-direction:column;gap:6px;margin:8px 0 0}html.apk #cv{height:var(--cvh,280px)}
 html.apk table{order:3}html.apk:not(.ed) table{display:none}
-html.apk .bar:has(#sv){order:4}
-html.apk #groups{order:5;margin-top:8px}
+html.apk .lay .bar{margin:0}html.apk .bar:has(#sv){order:4}
+html.apk #groups{order:5;margin:0;display:flex;flex-direction:column;gap:var(--gp,10px)}html.apk #groups>.grp{margin:0}
 html.apk .bar:has(#aq){order:6}
-html.apk #aeq{order:7}
+html.apk #aeq{order:7;margin:0}
 html.apk .bar:has(#ez){order:8}
-html.apk #ezq{order:9}
+html.apk #ezq{order:9;margin:0}
 html.apk .pa{width:auto;flex-direction:row;align-items:center;gap:10px}
 html.apk .pa .m{white-space:nowrap}html.apk .pa .m br{display:none}
 html.apk .pa input[type=range]{writing-mode:horizontal-tb;direction:ltr;flex:1 1 0;min-width:0;width:auto;height:28px}
@@ -3036,6 +3036,21 @@ function fitAll(){
  }
 }
 
+// app Android: com tudo fechado, de Salvar a EasyEQ cabe na tela sem rolar. Primeiro ajusta o espaço entre os botões
+// (8 a 18 px); só se ainda faltar altura, encolhe o gráfico (280 px, mínimo 180). Com algo aberto, deitado ou digitando, não mexe.
+function fitApk(){
+ const h=document.documentElement,cv=$('cv'),ez=$('ez');
+ if(!h.classList.contains('apk')||!cv||!ez)return;
+ const set=(g,c)=>{const a=g+'px',b=c+'px';if(h.style.getPropertyValue('--gp')===a&&h.style.getPropertyValue('--cvh')===b)return;h.style.setProperty('--gp',a);h.style.setProperty('--cvh',b);draw()};
+ const ae=document.activeElement;if(ae&&ae.matches('input:not([type=range]):not([type=checkbox]),textarea'))return;   // teclado aberto
+ if(innerWidth>innerHeight)return set(10,280);
+ if(OPEN.pre||OPEN.cus||h.classList.contains('ed')||!$('aeq').hidden||!$('ezq').hidden||!$('prog').hidden||$('imgw').offsetHeight)return;
+ const N=5,gp=parseFloat(h.style.getPropertyValue('--gp'))||10;
+ const fixo=ez.getBoundingClientRect().bottom+scrollY+parseFloat(getComputedStyle(document.body).paddingBottom)-cv.clientHeight-N*gp;
+ const sobra=innerHeight-Math.ceil(fixo)-280,g=cl(Math.floor(sobra/N),8,18);
+ set(g,cl(Math.floor(280+sobra-N*g),180,280));
+}
+
 // ---- resposta em frequência e gráfico ----
 function coefs(b,fs=P().FS){
  const f=cl(b.fc,20,20000),w0=2*Math.PI*Math.min(f,fs/2*.99)/fs,c=Math.cos(w0),s=Math.sin(w0),q=cl(b.q,0.1,P().QMAX),al=s/(2*q),A=Math.pow(10,b.gain/40),r=2*Math.sqrt(A)*al;
@@ -4126,6 +4141,7 @@ function init(){
  $('con').onclick=()=>connect().catch(e=>{if(e.name!=='NotFoundError')log('Erro: '+e.message,1)});
  setupCanvas();setupTips();setupPre();setupNV();setupAQ();setupEZ();setupGear();setupImg();setupPaw();
  addEventListener('resize',fitAll);
+ if(window.MCAndroid){addEventListener('resize',fitApk);new ResizeObserver(()=>requestAnimationFrame(fitApk)).observe(document.body);fitApk()}
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
  $('pa').hidden=!P().PRE;
  select(-1,false);
