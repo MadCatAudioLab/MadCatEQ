@@ -131,6 +131,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 #ov .seg{display:inline-flex}#ov .seg button{border-radius:0}#ov .seg button:first-child{border-radius:14px 0 0 14px}#ov .seg button:last-child{border-radius:0 14px 14px 0;margin-left:-1px}
 #svc{position:absolute;right:8px;bottom:30px;width:30px;height:30px;padding:0;border-radius:50%;background:var(--bg);display:inline-flex;align-items:center;justify-content:center}
 #ov button.on{background:var(--ac);border-color:var(--ac);color:var(--acf)}
+#ov #eqz[hidden]{display:none}#ov #eqz.val{width:auto;padding:0 9px;border-radius:14px;gap:4px;font-size:12px;font-weight:600}
 .pa{flex:none;width:56px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;line-height:1.2}
 .pa input[type=range]{flex:1 1 0;min-height:0;width:24px;padding:0;border:0;writing-mode:vertical-lr;direction:rtl;accent-color:var(--ac);cursor:pointer}
 .pa input[type=number]{width:100%;box-sizing:border-box;padding:4px 2px;text-align:center;font-size:13px}
@@ -284,6 +285,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
  <div class="cw">
   <canvas id="cv" data-tip-at="pointer" data-tip="Abra o cadeado para editar.&#10;Arraste um ponto: horizontal = frequência, vertical = ganho.&#10;Roda do mouse sobre o ponto (no toque, pinça com dois dedos) = Q.&#10;Duplo clique = zera o ganho.&#10;As alterações soam em tempo real."></canvas>
   <div id="ov">
+   <button id="eqz" hidden aria-pressed="false" aria-label="Igualar volume" data-tip="Igualar o volume entre a DAC e o preset: o mais alto é atenuado.&#10;Só para comparar; nada disso é gravado."><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15 9.5h7"/><path d="M15 14.5h7"/></svg><span id="eqzv"></span></button>
    <span id="ab" class="seg" hidden data-tip="Compare o que está gravado na DAC com o preset selecionado.&#10;Soa em tempo real."><button id="abA" class="tx" aria-label="DAC">DAC</button><button id="abB" class="tx" aria-label="Preset">Preset</button></span>
    <button id="rd" class="tx" hidden aria-label="Âncora da DAC" data-tip="Traz para este preset a leitura da DAC (o que ela tinha gravado ao conectar).">⚓︎ DAC</button>
    <button id="ra" class="tx" hidden aria-label="Âncora do preset">⚓︎ Preset</button>
@@ -1343,9 +1345,9 @@ const JM12S=Object.assign({},ktBase,{
 // Não usado: r 0x3B (PGA analógico, depois do DAC; não evita clipping do EQ). 0x43 bloqueado (apaga o 0x82000 = volta à fábrica).
 const SNDBR=Object.assign({},ktBase,{
  id:'sndbr',name:'Soundbrenner in-ear monitors',vid:0x31B2,pid:0x0111,PN:/Soundbrenner/i,
- RG:0x66,checkG:true,PRE:{min:-12,max:0,step:0.5},IMP_MAX:0,HASH:0x37616466,volTold:false,
- preTip:'Gain da DAC (preamp do preset), de −12 a 0 dB.\nNesta DAC o Gain passa a soar quando o volume do sistema muda (mexa no volume uma vez); grava no Salvar e vale ao religar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
- reset(){ktBase.reset.call(this);this.volTold=false},
+ RG:0x66,checkG:true,PRE:{min:-12,max:0,step:0.5},IMP_MAX:0,HASH:0x37616466,
+ preTip:'Gain da DAC (preamp do preset), de −12 a 0 dB.\nSoa em tempo real; grava no Salvar e vale ao religar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
+ reset(){ktBase.reset.call(this)},
  async open(){
   let h=null;for(let t=0;t<3&&h===null;t++){try{h=(await KT.rd(0x10,900))>>>0}catch(x){}}
   if(h!==this.HASH){ro=true;log('Firmware diferente do esperado para esta DAC (CDSV001.004, fda7406; lido '+(h===null?'?':hx(h))+'). Modo só leitura: nada será escrito na DAC.',1)}
@@ -1358,7 +1360,6 @@ const SNDBR=Object.assign({},ktBase,{
  // o firmware só aplica o r 0x66 quando o volume do host muda: avisa uma vez por conexão
  async writeGainByte(b){
   await ktBase.writeGainByte.call(this,b);
-  if(!this.volTold){this.volTold=true;toast('O Gain passa a soar quando o volume do sistema muda: mexa no volume uma vez.',1)}
  }
 });
 
@@ -1629,9 +1630,9 @@ const KZM2=Object.assign({},multiBase,{
  id:'kzm2',name:'KZ Acoustics M2',vid:0x31B2,pid:0x0331,redQuirk:true,STOCK_OK:true,RN:'azul',SLOTS:M2_SLOTS,
  stockMsg:'Firmware de fábrica: o app edita e grava só o slot azul.',
  FW_HASH:0x36363538,CAVE:0x8F9C4,SIG:0x324D5A4B,RAM_GT:0x41450,RAM_PRE:0x41454,RAM_MODE:0x41508,MODE_MASK:0xFF,FL_GT:0x8E840,FL_PRE:0x8E844,
- preTip:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no azul).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
- TIP_STOCK:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no azul).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
- TIP_MC:'Preamp do slot ativo (ganho digital da DAC), de −12 a 0 dB.\nSoa quando o volume do sistema muda (mexa no volume uma vez) ou ao trocar de slot; grava no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
+ preTip:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa em tempo real.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no azul).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
+ TIP_STOCK:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa em tempo real.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no azul).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
+ TIP_MC:'Preamp do slot ativo (ganho digital da DAC), de −12 a 0 dB.\nSoa em tempo real; grava no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
  fwMsg:'Este driver é para a KZ M2 (firmware 1.11, git 8566544, de fábrica ou MadCat).',
  // Restaurar fábrica (15/12): o slot azul volta ao preset de fábrica do firmware (tabela FL_PRE, modo 3, e ganho da tabela FL_GT = −6 dB),
  // gravado pelo Salvar de sempre (0x53). Não usa o 0x43 (apagar o 0x82000 daria o mesmo som, mas nenhum driver o envia).
@@ -1678,11 +1679,11 @@ const KZM2=Object.assign({},multiBase,{
 const KZC04N=Object.assign({},ktBase,{
  id:'kzc04n',name:'KZ AM02',vid:0x31B2,pid:0x0313,PN:/^\s*KZ Acoustics C04/i,
  RG:0x66,checkG:true,rmwGain:true,PRE:{min:-12,max:0,step:0.5},IMP_MAX:0,HASH:0x32653333,RAM_MODE:0x41528,
- reboot:false,mode:0,volTold:false,keeps:false,SIG_AT:0x8F828,SIG:0x53343043,FL_GT:0x8E7A4,FL_PRE:0x8E7A8,
- preTip:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nEsta DAC não grava o EQ nem o Gain: ao religar, ou ao apertar o botão dela, voltam os valores de fábrica.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
- TIP_STOCK:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nEsta DAC não grava o EQ nem o Gain: ao religar, ou ao apertar o botão dela, voltam os valores de fábrica.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
- TIP_SV:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nGrava no Salvar, junto com as bandas, no primeiro slot (o slot em que a DAC liga).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
- reset(){ktBase.reset.call(this);this.volTold=false},
+ reboot:false,mode:0,keeps:false,SIG_AT:0x8F828,SIG:0x53343043,FL_GT:0x8E7A4,FL_PRE:0x8E7A8,
+ preTip:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa em tempo real.\nEsta DAC não grava o EQ nem o Gain: ao religar, ou ao apertar o botão dela, voltam os valores de fábrica.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
+ TIP_STOCK:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa em tempo real.\nEsta DAC não grava o EQ nem o Gain: ao religar, ou ao apertar o botão dela, voltam os valores de fábrica.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
+ TIP_SV:'Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa em tempo real.\nGrava no Salvar, junto com as bandas, no primeiro slot (o slot em que a DAC liga).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
+ reset(){ktBase.reset.call(this)},
  enc(b){const w=ktBase.enc.call(this,b);w[0]=((Math.round((w[0]>>>16)/2)<<16)|(w[0]&0xFFFF))>>>0;return w},
  dec(A,B){const b=ktBase.dec.call(this,A,B);b.fc*=2;return b},
  async open(){
@@ -1720,7 +1721,6 @@ const KZC04N=Object.assign({},ktBase,{
  async poll(){if(ro)return false;return(await this.readMode())!==this.mode},   // o botão físico recarrega o preset de fábrica do modo
  async writeGainByte(b){
   await ktBase.writeGainByte.call(this,b);
-  if(!this.volTold){this.volTold=true;toast('O Gain passa a soar quando o volume do sistema muda: mexa no volume uma vez.',1)}
  },
  async save(bs,pre){
   await this.syncKT(bs,pre);await this.verifyKT(bs,pre);
@@ -2388,6 +2388,9 @@ function paintSave(){
 const same=(a,b)=>a.length===b.length&&a.every((x,i)=>Math.abs(x.fc-b[i].fc)<=2&&Math.abs(x.gain-b[i].gain)<0.051&&Math.abs(x.q-b[i].q)<0.011&&(x.type||'PK')===(b[i].type||'PK'));
 async function readDac(keep){
  const r=await D.read();
+ eqzHot=false;eqzOff=0;
+ const em=lsGet('mcEqz');
+ if(em&&em.id===D.id&&r.known!==false&&Math.abs(r.pre-em.s)<0.01&&JSON.stringify(sendList(r.bands))===em.b){r.pre=em.o;r.raw=undefined;if(!ro)await D.sync(sendList(r.bands),r.pre);localStorage.removeItem('mcEqz')}
  dac={bands:r.bands,pre:r.pre,known:r.known!==false};dw=clone(dac);genName=null;
  console.log('%c[MadCat] leitura da DAC ('+D.name+')','color:#00aaff;font-weight:bold',JSON.stringify(dac));
  const dv=sendList(r.bands),pc=v=>P().PRE?cl(+v||0,P().PRE.min,P().PRE.max):0;
@@ -2419,15 +2422,61 @@ async function pushLive(){
  if(!dev||!D||ro||saving)return;
  if(busy){again=true;return}
  busy=true;
- try{while(polling)await sleep(10);do{again=false;await D.sync(sendList(cur),preamp)}while(again)}
+ try{while(polling)await sleep(10);do{again=false;const bs=sendList(cur),pv=eqzSend();await D.sync(bs,pv);eqzMark(bs,pv)}while(again)}
  catch(x){D.invalidate();log('Erro: '+x.message,1)}
  finally{busy=false}
+ paintEqz();
  const extra=plan().some(x=>x===-2),ut=plan().filter(x=>x===-3).length;
  if(extra&&!warnX)toast('Só '+P().NB+' bandas vão para a DAC; as demais ficam ignoradas.',1);
  else if(ut&&!warnT)toast(ut+' banda(s) LS/HS/LP/HP não vão para esta DAC: ela só toca PK.',1);
  warnX=extra;warnT=ut>0;
 }
 let warnX=false,warnT=false,discN=0;
+// ---- igualar volume DAC x Preset (22/12): só na escuta. O preamp da tela (e o que se grava) nunca muda; o ajuste entra
+// apenas no valor enviado em tempo real, é sempre negativo e vai no lado que estiver mais alto. Medida do MadCatOTR (A/B).
+let eqz=false,eqzHot=false,eqzOff=0,eqzWarn=false;
+function eqzLevel(bands,pre){
+ const ks=eqList(bands).filter(active).map(b=>coefs({...b,gain:gCl(b)},VFS()));
+ let sum=0,n=0;
+ for(let f=200;f<=8000;f*=Math.pow(2,1/12),n++){let db=+pre||0;for(const k of ks)db+=magDb(k,f,VFS());sum+=Math.pow(10,db/10)}
+ return 10*Math.log10(sum/n);
+}
+function eqzSend(){
+ const p=P().PRE,s=slots[sel];eqzOff=0;
+ if(!eqz||!p||!dac||!s||!s.work)return preamp;
+ const o=view==='dac'?s.work:dacCur();
+ const want=Math.min(0,eqzLevel(o.bands,o.pre)-eqzLevel(cur,preamp));
+ if(want>-0.05)return preamp;
+ if(preamp+want<p.min-p.step/2&&!eqzWarn){eqzWarn=true;toast('A diferença de volume passa do limite de ganho da DAC: igualado só em parte.',1)}
+ const v=+Math.min(preamp,cl(Math.round((preamp+want)/p.step)*p.step,p.min,p.max)).toFixed(1);
+ eqzOff=v-preamp;return v;
+}
+// marca para não confundir o valor atenuado com o da DAC se a página fechar com o ícone ligado
+function eqzMark(bs,sent){
+ eqzHot=Math.abs(sent-preamp)>0.01;
+ if(eqzHot)lsSet('mcEqz',{id:D.id,o:preamp,s:sent,b:JSON.stringify(bs)});else try{localStorage.removeItem('mcEqz')}catch(e){}
+}
+function paintEqz(){
+ const b=$('eqz');if(!b)return;
+ b.hidden=$('ab').hidden||!P().PRE||!dev||ro;
+ b.classList.toggle('on',eqz);b.setAttribute('aria-pressed',String(eqz));
+ const t=eqz&&eqzOff<-0.05?fmt(eqzOff):'';
+ $('eqzv').textContent=t;b.classList.toggle('val',!!t);
+}
+// devolve à DAC o ganho original (antes de gravar, trocar de slot ou ao desligar o ícone)
+async function eqzRestore(){
+ eqzOff=0;if(!eqzHot||!dev||!D||ro)return;
+ while(busy||polling)await sleep(10);
+ busy=true;
+ try{const bs=sendList(cur);await D.sync(bs,preamp);eqzMark(bs,preamp)}
+ catch(x){D.invalidate();log('Erro: '+x.message,1)}
+ finally{busy=false}
+}
+async function eqzStop(){
+ if(!eqz&&!eqzHot)return;
+ eqz=false;clearTimeout(liveT);liveT=0;paintEqz();
+ await eqzRestore();
+}
 // troca de slot pelo app (clique na bolinha): termina o que estava pendente no slot atual, troca e lê o novo
 async function pickSlot(m){
  if(!D||!D.multi||!dev||ro||saving||!dac||m===D.mode||!(m>=0&&m<SI().length))return;
@@ -2435,7 +2484,7 @@ async function pickSlot(m){
  while(busy||polling)await sleep(10);
  polling=true;
  try{
-  if(pend)await D.sync(sendList(cur),preamp);
+  if(pend||eqzHot){const bs=sendList(cur);await D.sync(bs,preamp);eqzMark(bs,preamp);eqzOff=0}
   await D.setMode(m);
   await readDac(true);   // o lado DAC passa a ser o slot novo
  }catch(x){D.invalidate();log('Erro ao trocar de slot: '+x.message,1)}
@@ -2485,20 +2534,23 @@ async function multiOp(start,fn,done){
  finally{saving=false;$('sv').disabled=false;paintHead()}
 }
 const multiOk=()=>{if(!D||!D.multi||!dev||saving)return false;if(ro){toast('Modo só leitura: nada foi gravado na DAC.',1);return false}return true};
-function factoryReset(){
+async function factoryReset(){
  if(!multiOk())return;
+ await eqzStop();
  const nS=SI().length;
  if(!confirm('Restaurar fábrica da '+D.name+'?\n\nOs '+nS+' slots ('+(D.NOBOOT?'bandas':'bandas e preamp')+') voltam aos presets de fábrica'+(D.NOBOOT?' da DAC':' do firmware')+' e isso é gravado na DAC. Alterações não salvas nos slots se perdem; os Customs do app não são afetados.'+(D.reboot?'\n\nA DAC reinicia no slot A (lilás).':'')))return;
  multiOp('Restaurando os valores de fábrica…',async()=>{await D.factory();return{boot:0}},D.reboot?'Valores de fábrica restaurados e gravados. A DAC reinicia no slot A e reconecta sozinha.':'Valores de fábrica restaurados e gravados.');
 }
-function saveAllSlots(){
+async function saveAllSlots(){
  if(!multiOk())return;
+ await eqzStop();
  const s=SI()[D.mode],nS=SI().length;
  if(!confirm('Salvar todos?\n\nGrava na DAC os '+nS+' slots exatamente como estão agora, inclusive o que foi editado em cada slot e ainda não foi salvo. O slot '+s.k+' ('+s.n+') fica igual à tela.'+(D.reboot?'\n\nA DAC reinicia no slot '+s.k+' e passa a ligar nele.':'')))return;
  multiOp('Gravando os '+nS+' slots…',async()=>{const r=await D.saveAll(sendList(cur),preamp);if(!r.same)r.boot=D.mode;return r},'Os '+nS+' slots foram gravados.'+(D.reboot?' A DAC reinicia no slot '+s.k+' e reconecta sozinha.':''));
 }
-function setBootSlot(X){
+async function setBootSlot(X){
  if(!multiOk())return;
+ await eqzStop();
  const s=SI()[X];
  if(!confirm('Ligar a DAC sempre no slot '+s.k+' ('+s.n+')?\n\nSó a escolha do slot de início é gravada. Bandas e preamp dos 4 slots voltam ao que está gravado: alterações não salvas se perdem (os Customs do app não são afetados).\n\nA DAC reinicia no slot '+s.k+'.'))return;
  multiOp('Gravando o slot de início…',async()=>{await D.boot(X);return{boot:X}},'A DAC passa a ligar no slot '+s.k+' ('+s.n+'). Reiniciando…');
@@ -2531,6 +2583,7 @@ async function save(slot){   // 18/12: grava só na DAC, sem criar nem atualizar
  if(saving)return;
  if(!dev||!D)return toast('Conecte a DAC para gravar nela. Para guardar como Custom no app, use o disquete do gráfico.');
  if(ro)return toast('Modo só leitura: nada foi gravado na DAC.',1);
+ await eqzStop();if(saving)return;
  await writeDac(view==='pre'?slots[sel]||null:null,slot);
 }
 async function writeDac(s,slot){
@@ -2566,21 +2619,21 @@ async function writeDac(s,slot){
 // Presets: Device e Game EQ (Auto EQ da FR do fone para cada alvo), Customs (de todas as DACs) e fixos antigos do CFG
 // =====================================================================
 let FIX=[],LEG=[],CUS=[],RAW=[];
-const OPEN={md:false,mdt:false,mdm:false,mdh:false,crit:false,crim:false,tjm:false,kz:false,tj:false,fiio:false,cri:false,cri7:false,epz:false,prc:false,sr:false,ank:false,ea:false,eat:false,jtt:false,jtm:false,hbt:false,hbm:false,eam:false,c7m:false,prm:false,prt:false,c7t:false,dev:false,game:false,iem:false,epzm:false,epzg:false,leg:true,cus:true,pre:false};
+const OPEN={md:false,mdt:false,mdm:false,mdh:false,crit:false,crim:false,tjm:false,kz:false,tj:false,fiio:false,cri:false,cri7:false,epz:false,prc:false,sr:false,ank:false,ea:false,eat:false,jtt:false,jtm:false,hbt:false,hbm:false,eam:false,c7m:false,prm:false,prt:false,c7t:false,dev:false,game:false,iem:false,epzm:false,epzg:false,leg:true,cus:false,pre:false};
 // presets fixos por marca: .txt (preamp + filtros) aplicado cru, sem Auto EQ; liberados desde a abertura, com qualquer DAC.
-// b = [fc, ganho, Q] (PK); p = preamp do arquivo; b nulo = parâmetros ainda não recebidos (item desabilitado)
+// b = [fc, ganho, Q] (PK); p = -(pico da curva somada), o preamp que evita clipping (22/12); b nulo = parâmetros ainda não recebidos (item desabilitado)
 const BRANDS=[{g:'kz',n:'Knowledge Zenith®'},{g:'tj',n:'Tanchjim®'},{g:'md',n:'Moondrop®'},{g:'fiio',n:'FiiO®'},{g:'cri',n:'Crinacle® 5128'},{g:'cri7',n:'Crinacle® 711'},{g:'epz',n:'EPZ®'},{g:'prc',n:'Practiphile® 711'},{g:'sr',n:'Super Review® 711'},{g:'ank',n:'Ankramutt® 711'},{g:'ea',n:'EarphoneArchive® 5128'},{g:'jt',n:'Jaytiss® 711'},{g:'hbb',n:'HBB® 711'}];
 const RAWP=[
  // os 4 modos do botão, emparelhados pela cor do LED: 1 = KZ AM02 (V01.03 / MadCat), 2 = KZ M2 (de fábrica / MadCat; a KZ AM02 nova, V01.0, traz os mesmos da M2).
  // lilás = Music Balanced, azul = Bass Boost, verde = Standard Gaming, vermelho = Immersive Gaming; bandas e ganhos das tabelas dos firmwares (sem as bandas de 0 dB)
  {g:'kz',n:'Music Balanced 1',p:0,b:[]},   // flat: o .txt não tem filtros nem preamp
- {g:'kz',n:'Music Balanced 2',p:0,b:[[400,1,2],[6000,1,2],[10000,1,3]]},
- {g:'kz',n:'Bass Boost 1',p:-8,b:[[15,-1,3],[50,3,2.2],[100,-1.5,3],[4000,-1.5,5],[6000,3,2]]},
- {g:'kz',n:'Bass Boost 2',p:-6,b:[[30,-1,2],[100,2,2],[300,2,2],[3000,-1,2]]},
- {g:'kz',n:'Standard Gaming 1',p:-6,b:[[27,-4,1],[4000,-2,5],[48,-4,3],[1900,2,1.2],[6000,1,1.5]]},
- {g:'kz',n:'Standard Gaming 2',p:-6,b:[[30,-2,1],[200,1,2],[400,1,2],[2000,1,3],[5000,1,2]]},
- {g:'kz',n:'Immersive Gaming 1',p:-6,b:[[27,-4,1],[4000,-3,5],[48,-4,3],[1900,6,1.2],[6000,1,1.5]]},
- {g:'kz',n:'Immersive Gaming 2',p:-6,b:[[30,-3,1],[300,2,2],[2000,2,2],[5000,2,2],[6000,1,2]]},
+ {g:'kz',n:'Music Balanced 2',p:-1.2,b:[[400,1,2],[6000,1,2],[10000,1,3]]},
+ {g:'kz',n:'Bass Boost 1',p:-3,b:[[15,-1,3],[50,3,2.2],[100,-1.5,3],[4000,-1.5,5],[6000,3,2]]},
+ {g:'kz',n:'Bass Boost 2',p:-2.1,b:[[30,-1,2],[100,2,2],[300,2,2],[3000,-1,2]]},
+ {g:'kz',n:'Standard Gaming 1',p:-2.1,b:[[27,-4,1],[4000,-2,5],[48,-4,3],[1900,2,1.2],[6000,1,1.5]]},
+ {g:'kz',n:'Standard Gaming 2',p:-1.1,b:[[30,-2,1],[200,1,2],[400,1,2],[2000,1,3],[5000,1,2]]},
+ {g:'kz',n:'Immersive Gaming 1',p:-6.1,b:[[27,-4,1],[4000,-3,5],[48,-4,3],[1900,6,1.2],[6000,1,1.5]]},
+ {g:'kz',n:'Immersive Gaming 2',p:-2.8,b:[[30,-3,1],[300,2,2],[2000,2,2],[5000,2,2],[6000,1,2]]},
  // KZ ACOUSTICS V1.1 (Windows), aba Earbuds: PK fixos; p = -(pico da curva somada), arredondado para baixo em 0,1 dB. PUBG: 22,4 kHz -> 20 kHz
  {g:'kz',n:'Delta 1',p:-1.1,b:[[99,1,2],[3000,-2.5,2],[12000,-4.7,2],[6300,-4.7,2],[460,1.1,2]]},
  {g:'kz',n:'Delta 2',p:-2,b:[[100,1.5,2],[3000,-2.6,2],[12000,-4.7,2],[7200,-4.7,2],[472,2,2]]},
@@ -2593,10 +2646,10 @@ const RAWP=[
  {g:'kz',n:'Game for Peace',p:-2.1,b:[[228,2,2],[842,2,2],[3100,2,2],[6000,-1.3,2],[11600,-1.3,2]]},
  {g:'kz',n:'PUBG',p:-3.9,b:[[34,0,2],[400,2.7,2],[1000,3.7,2],[4500,-2.7,2],[20000,-0.2,2]]},
  {g:'kz',n:'APEX',p:-0.7,b:[[99,0,2],[3000,0.7,2],[12300,-2.8,2],[6300,0,2],[386,-2,2]]},
- {g:'fiio',n:'Vocal',p:-6,b:[[40,-1.9,1],[180,-4.9,0.6],[600,5,0.7],[2200,6,0.6],[7000,-2.9,1]]},
- {g:'fiio',n:'Classical',p:-1,b:[[230,-4.9,1],[80,2.5,1],[2500,2.5,1],[6000,-2.9,1]]},
- {g:'fiio',n:'Bass',p:-5,b:[[32,3,1],[64,3.5,1],[100,2.5,1],[2500,2.5,1],[6000,-2.9,1]]},
- {g:'fiio',n:'Custom',p:0,b:[[29,6,0.7],[81,3.8,0.7],[600,-0.4,0.7],[7460,5.1,0.7],[15660,5.4,0.7]]}
+ {g:'fiio',n:'Vocal',p:-6.5,b:[[40,-1.9,1],[180,-4.9,0.6],[600,5,0.7],[2200,6,0.6],[7000,-2.9,1]]},
+ {g:'fiio',n:'Classical',p:-2,b:[[230,-4.9,1],[80,2.5,1],[2500,2.5,1],[6000,-2.9,1]]},
+ {g:'fiio',n:'Bass',p:-5.8,b:[[32,3,1],[64,3.5,1],[100,2.5,1],[2500,2.5,1],[6000,-2.9,1]]},
+ {g:'fiio',n:'Custom',p:-7.8,b:[[29,6,0.7],[81,3.8,0.7],[600,-0.4,0.7],[7460,5.1,0.7],[15660,5.4,0.7]]}
 ];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fone=()=>String(CFG.name||'').trim();
@@ -2624,6 +2677,7 @@ const dacDirty=()=>!!dac&&!sameEq(dacCur(),dac);   // a tela (vista da DAC) dife
 function applyGen(bands,pre,name){dw={bands:clone(bands),pre};genName=name;select(-1,true)}
 // disquete: salva a tela como Custom, sem gravar na DAC
 function saveCus(){
+ eqzStop();   // o Custom guarda o preamp original
  const s=view==='pre'?slots[sel]:null,data={bands:clone(cur),pre:preamp};
  let c=s&&s.k==='cus'?s:null;const nw=!c;
  if(c)c.data=clone(data);
@@ -2928,7 +2982,7 @@ function paintTools(){
  $('ra').hidden=!on||dv||!anchor(s);
  $('ra').dataset.tip=s&&s.k==='cus'?'Âncora do preset: volta ao último salvamento deste Custom.':s&&s.k==='fix'?'Âncora do preset: volta ao PEQ calculado (original).':'Âncora do preset: volta aos parâmetros do arquivo.';
  $('rd').hidden=!on||!dac||!dv;   // âncora da DAC só com a DAC selecionada
- $('ab').hidden=!s||!dac;$('abA').classList.toggle('on',view==='dac');$('abB').classList.toggle('on',view==='pre');
+ $('ab').hidden=!s||!dac;$('abA').classList.toggle('on',view==='dac');$('abB').classList.toggle('on',view==='pre');paintEqz();
  $('rd').dataset.tip='Âncora da DAC: volta ao que ela tinha gravado ao conectar (ou ao último Salvar feito aqui).';
  $('rs').hidden=!on;
  $('rs').dataset.tip=P().PRE?'Zera todas as bandas e o ganho (Flat e 0).':'Zera o ganho de todas as bandas (Flat).';
@@ -3762,6 +3816,7 @@ async function factorySingle(){
  if(!dev||!D||!D.factory||D.multi||saving)return;
  if(!factOk())return toast('Restaurar fábrica indisponível: a DAC não foi reconhecida com segurança. Nada foi gravado.',1);
  if(ro)return toast('Modo só leitura: nada foi gravado na DAC.',1);
+ await eqzStop();
  if(!confirm('Restaurar fábrica?\n\nAs bandas da DAC voltam ao EQ de fábrica do firmware e isso é gravado na DAC (ganho '+fmt(D.factPre?D.factPre():0)+' dB):\n\n'+factTxt()+'\n\nO que está na tela e não foi salvo como Custom se perde; os Customs do app não são afetados.'))return;
  clearTimeout(liveT);liveT=0;saving=true;$('sv').disabled=true;
  try{
@@ -4057,6 +4112,7 @@ function init(){
   const s=slots[sel];if(!s)return;s.work=clone(dac);s.dirty=true;select(sel,true);edit=true;paintTools();toast('Âncora da DAC trazida para o preset. Salve para gravar.')};
  $('abA').onclick=()=>{if(view!=='dac')toggleAB()};
  $('abB').onclick=()=>{if(view!=='pre')toggleAB()};
+ $('eqz').onclick=()=>{if(eqz)eqzStop();else{eqz=true;eqzWarn=false;paintEqz();live()}};
  $('rs').onclick=()=>{
   if(view==='dac'){dw={bands:flat(),pre:0};cur=dw.bands;setPre(0);render();live();paintTools();toast(P().PRE?'Flat e ganho 0.':'Flat.');return}
   const s=slots[sel];if(!s)return;
@@ -4076,7 +4132,7 @@ function init(){
  ensurePEQ();
  try{const m=sessionStorage.getItem('mcLdMsg');if(m){sessionStorage.removeItem('mcLdMsg');setTimeout(()=>toast(m),600)}}catch(e){}
  if(!navigator.hid){log('WebHID indisponível: use Chrome ou Edge no computador, ou o app MadCatEQ para Android.',1);return}
- navigator.hid.addEventListener('disconnect',e=>{if(e.device===dev){discN++;dev=null;polling=false;setConn(false);render();paintTools();ensurePEQ();tellWidget();waitReconnect()}});
+ navigator.hid.addEventListener('disconnect',e=>{if(e.device===dev){discN++;dev=null;polling=false;eqz=false;eqzHot=false;eqzOff=0;setConn(false);render();paintTools();ensurePEQ();tellWidget();waitReconnect()}});
  navigator.hid.addEventListener('connect',()=>setTimeout(autoConnect,300));
  setTimeout(startConnect,400);   // 18/12: ao abrir, conecta sozinho na DAC já autorizada
  addEventListener('pagehide',()=>{try{dev&&dev.close()}catch(e){}});
@@ -4272,6 +4328,9 @@ const P=[
 ['Criar um preset Custom a partir do que está na tela.','Create a Custom preset from what is on screen.'],
 ['Criar preset Custom','Create Custom preset'],
 ['Abrir/fechar os presets das marcas.','Open/close the brand presets.'],
+['Igualar volume','Match volume'],
+['Igualar o volume entre a DAC e o preset: o mais alto é atenuado.\nSó para comparar; nada disso é gravado.','Match the volume of the DAC and the preset: the louder one is turned down.\nFor comparison only; none of it is saved.'],
+['A diferença de volume passa do limite de ganho da DAC: igualado só em parte.','The volume difference is beyond the DAC gain limit: only partly matched.'],
 ['Abrir/fechar os presets Custom.','Open/close the Custom presets.'],
 ['Abrir/fechar os presets ','Open/close the presets '],
 ['Permitido porque a DAC usada toca este tipo (sem DAC: todos).\nO Auto EQ do squiglink só cria bandas PK.','Allowed because the DAC in use plays this type (no DAC: all).\nSquiglink\'s Auto EQ only creates PK bands.'],
@@ -4378,7 +4437,7 @@ const P=[
 ['Escolha a outra entrada da DAC na lista.','Choose the DAC\'s other entry in the list.'],
 ['Esta DAC não se identificou como a JCALLY PJ3 (KT0231H). Modo só leitura: nada será escrito na DAC.','This DAC did not identify itself as the JCALLY PJ3 (KT0231H). Read-only mode: nothing will be written to the DAC.'],
 ['Este driver é para a JCALLY JM12 MadCat (firmware 1.0.1 git 4772b0c + patch).','This driver is for the JCALLY JM12 MadCat (firmware 1.0.1 git 4772b0c + patch).'],
-['Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nEsta DAC não grava o EQ nem o Gain: ao religar, ou ao apertar o botão dela, voltam os valores de fábrica.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain, from −12 to 0 dB (preamp, before the EQ).\nIt takes effect when the system volume changes: after moving it, nudge the volume once.\nThis DAC does not store the EQ or the Gain: on reconnect, or when its button is pressed, the factory values come back.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
+['Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa em tempo real.\nEsta DAC não grava o EQ nem o Gain: ao religar, ou ao apertar o botão dela, voltam os valores de fábrica.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain, from −12 to 0 dB (preamp, before the EQ).\nSounds in real time.\nThis DAC does not store the EQ or the Gain: on reconnect, or when its button is pressed, the factory values come back.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Gravado no primeiro slot da DAC','Saved to the DAC\'s first slot'],
 ['Aplicado na DAC (esta DAC não grava o EQ: ao religar, ou pelo botão dela, volta o de fábrica; para guardar no app, use o disquete)','Applied to the DAC (this DAC does not save the EQ: on reconnect, or with its button, the factory one comes back; to keep it in the app, use the disk icon)'],
 ['Este driver é para a KZ AM02 MadCat e a QKZ TC Max MadCat (firmware V01.03, 78fed0b).','This driver is for the KZ AM02 MadCat and the QKZ TC Max MadCat (firmware V01.03, 78fed0b).'],
@@ -4388,8 +4447,7 @@ const P=[
 ['Firmware diferente do da JCALLY JM12 de fábrica (1.0.1, bd31dcc; lido ','Firmware different from the factory JCALLY JM12 (1.0.1, bd31dcc; read '],
 ['Firmware diferente do da TC Max (CDSV001.003, hash ','Firmware different from the TC Max (CDSV001.003, hash '],
 ['Firmware diferente do esperado para esta DAC (CDSV001.004, fda7406; lido ','Firmware different from the one expected for this DAC (CDSV001.004, fda7406; read '],
-['O Gain passa a soar quando o volume do sistema muda: mexa no volume uma vez.','The Gain takes effect when the system volume changes: move the volume once.'],
-['Gain da DAC (preamp do preset), de −12 a 0 dB.\nNesta DAC o Gain passa a soar quando o volume do sistema muda (mexa no volume uma vez); grava no Salvar e vale ao religar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain (preset preamp), from −12 to 0 dB.\nOn this DAC the Gain takes effect when the system volume changes (move the volume once); saved on Save and kept after reconnecting.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
+['Gain da DAC (preamp do preset), de −12 a 0 dB.\nSoa em tempo real; grava no Salvar e vale ao religar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain (preset preamp), from −12 to 0 dB.\nSounds in real time; saved by Save and kept after reconnecting.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Firmware não reconhecido (r 0x10 = ','Unrecognized firmware (r 0x10 = '],
 ['Firmware não reconhecido: nada foi lido.','Unrecognized firmware: nothing was read.'],
 ['Firmware sem o patch detectado: grave o JCALLY_JM12_MadCat.bin.','Firmware without the patch detected: flash JCALLY_JM12_MadCat.bin.'],
@@ -4409,9 +4467,9 @@ const P=[
 ['KZ AM02 com firmware de fábrica: o app edita e grava só o slot vermelho.','KZ AM02 with factory firmware: the app edits and saves only the red slot.'],
 ['Este driver é para a KZ M2 (firmware 1.11, git 8566544, de fábrica ou MadCat).','This driver is for the KZ M2 (firmware 1.11, git 8566544, factory or MadCat).'],
 ['Firmware com um patch desconhecido (assinatura ','Firmware with an unknown patch (signature '],
-['Preamp do slot ativo (ganho digital da DAC), de −12 a 0 dB.\nSoa quando o volume do sistema muda (mexa no volume uma vez) ou ao trocar de slot; grava no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','Active slot preamp (the DAC\'s digital gain), from −12 to 0 dB.\nIt takes effect when the system volume changes (nudge the volume once) or when switching slots; saved by Save.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
+['Preamp do slot ativo (ganho digital da DAC), de −12 a 0 dB.\nSoa em tempo real; grava no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','Active slot preamp (the DAC\'s digital gain), from −12 to 0 dB.\nSounds in real time; saved by Save.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Firmware de fábrica: o app edita e grava só o slot azul.','Factory firmware: the app edits and saves only the blue slot.'],
-['Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa quando o volume do sistema muda: depois de mexer, mexa no volume uma vez.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no azul).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain, from −12 to 0 dB (preamp, before the EQ).\nIt takes effect when the system volume changes: after moving it, nudge the volume once.\nOn this DAC the Gain is not saved: on reconnect, or when switching slots, it goes back to the slot\'s factory value (−6 dB on the blue one).\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
+['Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa em tempo real.\nNesta DAC o Gain não é gravado: ao religar, ou ao trocar de slot, volta ao valor de fábrica do slot (−6 dB no azul).\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain, from −12 to 0 dB (preamp, before the EQ).\nSounds in real time.\nOn this DAC the Gain is not saved: on reconnect, or when switching slots, it goes back to the slot\'s factory value (−6 dB on the blue one).\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Nada mudou: os ','Nothing changed: the '],
 ['Nesta DAC escrever banda muda o ganho; o app reescreve o ganho depois das bandas.','On this DAC, writing a band changes the gain; the app rewrites the gain after the bands.'],
 ['Não consegui ler o slot do botão; assumindo o amarelo.','Could not read the button slot; assuming yellow.'],
