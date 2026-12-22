@@ -79,6 +79,8 @@ O `index.html` traz embutidos os dados abaixo. Eles são distribuídos só para 
 | Curvas-alvo dos presets **Practiphile** | Practiphile, medições no padrão IEC 711 |
 | Curvas-alvo dos presets **Super Review** | Super Review, medições no padrão IEC 711 |
 | Curvas-alvo dos presets **EarphoneArchive 5128** | EarphoneArchive, medições no padrão B&K 5128 |
+| Curvas-alvo dos presets **Jaytiss 711** (Targets e IEMs) | Jaytiss (jaytiss.squig.link), medições no padrão IEC 711 |
+| Curvas-alvo dos presets **HBB 711** (Targets e IEMs) | HBB (hbb.squig.link), medições no padrão IEC 711 |
 | Curvas-alvo dos presets **Ankramutt** | AnkraMutt (ankramutt.squig.link), medições no padrão IEC 711 |
 | Ideia e tabela do **EasyEQ** (região, estilo, target e faixa) | EasyEQ do squig.link do AnkraMutt (ankramutt.squig.link); o cálculo do MadCatEQ foi escrito do zero sobre o motor de Auto EQ do squiglink |
 | Curvas-alvo dos presets **Tanchjim** (Device, Game EQ) | Derivadas dos presets de EQ do aplicativo/firmware da Tanchjim, aplicados a medições no squiglink |
@@ -114,6 +116,6 @@ Usadas como referência; nenhum arquivo destes projetos está incluído neste re
 
 ## 4. Marcas / Trademarks
 
-Knowledge Zenith®, KZ, Tanchjim®, FiiO®, JadeAudio, Crinacle®, EPZ®, Practiphile®, Super Review®, Ankramutt®, EarphoneArchive®, TRN, QKZ, JCALLY, NiceHCK, Moondrop, Walkplay, KT Micro, squig.link e demais nomes e marcas citados pertencem aos seus respectivos titulares. Eles aparecem só para identificar compatibilidade e origem. O MadCatEQ **não** é afiliado, patrocinado nem endossado por nenhum deles.
+Knowledge Zenith®, KZ, Tanchjim®, FiiO®, JadeAudio, Crinacle®, EPZ®, Practiphile®, Super Review®, Ankramutt®, EarphoneArchive®, Jaytiss®, HBB®, TRN, QKZ, JCALLY, NiceHCK, Moondrop, Walkplay, KT Micro, squig.link e demais nomes e marcas citados pertencem aos seus respectivos titulares. Eles aparecem só para identificar compatibilidade e origem. O MadCatEQ **não** é afiliado, patrocinado nem endossado por nenhum deles.
 
 *All product names, brands and trademarks mentioned belong to their respective owners and are used only to identify compatibility and origin. MadCatEQ is not affiliated with, sponsored by or endorsed by any of them.*
