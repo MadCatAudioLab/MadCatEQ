@@ -183,7 +183,7 @@ Use at your own risk. Writing parameters to the DAC changes the device's configu
 ## Acknowledgements
 
 - **DanDan Tech**, for help testing the DACs. Channel on [YouTube](https://www.youtube.com/@dandantech) and group on [Telegram](https://t.me/dandantechdesconto).
-- **Moroccan Man Mectonsa**, for help testing the JCALLY JM98 Max.
+- **Moroccan Man Mectonsa**, for help testing the JCALLY JM98 Max, and for suggesting making MadCatEQ installable on the computer.
 - **Lorenzo Javier**, an inspiration and a friend, for his help testing the DACs and his suggestions to improve the app.
 - **[Audiocular Aura (AuraPEQ)](https://github.com/mandy321/Audiocular-Aura)**, by mandy321, for the help and the reference during development.
 - **[devicePEQ](https://github.com/jeromeof/devicePEQ)**, by Jerome O'Flaherty (jeromeof), for the Walkplay protocol reference.

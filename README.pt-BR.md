@@ -182,7 +182,7 @@ Use por sua conta e risco. Gravar parâmetros na DAC altera a configuração do 
 ## Agradecimentos
 
 - **DanDan Tech**, pela ajuda nos testes com as DACs. Canal no [YouTube](https://www.youtube.com/@dandantech) e grupo no [Telegram](https://t.me/dandantechdesconto).
-- **Moroccan Man Mectonsa**, pela ajuda nos testes com a JCALLY JM98 Max.
+- **Moroccan Man Mectonsa**, pela ajuda nos testes com a JCALLY JM98 Max e pela sugestão de tornar o MadCatEQ instalável no computador.
 - **Lorenzo Javier**, uma inspiração e um amigo, pela ajuda nos testes com as DACs e pelas sugestões de melhoria no app.
 - **[Audiocular Aura (AuraPEQ)](https://github.com/mandy321/Audiocular-Aura)**, de mandy321, pela ajuda e pela referência no desenvolvimento.
 - **[devicePEQ](https://github.com/jeromeof/devicePEQ)**, de Jerome O'Flaherty (jeromeof), pela referência do protocolo Walkplay.
