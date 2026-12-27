@@ -172,6 +172,10 @@ The APK is built by GitHub Actions on every change to `index.html` or to the [`a
 
 You can also download `index.html` and open it locally.
 
+### Install on the computer (optional)
+
+In Chrome or Edge, open the website and click the **install** icon in the address bar. MadCatEQ gets its own window and shortcut, and also opens offline. It is the same website: when online it always opens the latest version, and the Customs and FR stored in the browser are still there.
+
 ## Language
 
 The app starts in Portuguese. To switch to English, tap the **gear** icon (top right) and choose **English** (globe icon) at the bottom of the menu. The choice is remembered; the same button (now **Português**) switches back. This works in the website, the Android app and the headphone HTML.

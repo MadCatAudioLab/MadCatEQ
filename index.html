@@ -4944,4 +4944,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(!navigator.serial||window.MCAndroid){const b=$('gmMad');if(b)b.remove()}
 });
 </script>
+<script>
+// site instalável no PC (Chrome/Edge): só em madcataudiolab.github.io. No HTML do fone, no Android e no Seletor de Slots nada muda.
+if(location.hostname==='madcataudiolab.github.io'&&!window.MCAndroid){
+ const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
 </body></html>

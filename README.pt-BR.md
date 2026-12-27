@@ -171,6 +171,10 @@ O APK é gerado pelo GitHub Actions a cada mudança no `index.html` ou na pasta 
 
 Também dá para baixar o `index.html` e abrir localmente.
 
+### Instalar no computador (opcional)
+
+No Chrome ou no Edge, abra o site e clique no ícone de **instalar** na barra de endereço. O MadCatEQ ganha janela própria e atalho, e abre também sem internet. É o mesmo site: com internet, abre sempre na versão mais recente, e os Customs e a FR guardados no navegador continuam lá.
+
 ## Idioma
 
 O app abre em português. Para mudar para inglês, toque na **engrenagem** (canto superior direito) e escolha **English** (ícone do globo), no fim do menu. A escolha fica guardada; o mesmo botão (agora **Português**) volta ao português. Vale para o site, o app Android e o HTML do fone.
