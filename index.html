@@ -1242,18 +1242,22 @@ const ktBase={
 // ---------- QKZ TC Max e TRN MT5 Tipo C (de fábrica) ----------
 // TRN MT5: dump de 28/12/2026 (flash 0x80000–0x8FFFF, SHA-256 05e11dfb…; stock 82efe806…), CDSV001.003, git 17c0c7e, compilado em
 // "Nov 14 2025 17:13:12", nome USB "CDS.KT USB Audio". VID:PID, nome, versão e hash iguais aos da TC Max: um driver só para as duas.
-// Um slot: REG: de fábrica em 0x81000, salvo em 0x82000 (0x53). Ganho r 0x66 aplicado na hora pela ROM (0xCF00) na escrita 0x57.
+// Um slot: REG: de fábrica em 0x81000, salvo em 0x82000 (0x53).
+// Ganho: de fábrica o r 0x66 é guardado mas não chega ao som (a ROM 0xCF00 o põe no canal, só que as rotinas de volume em uso, 0xDFA0/0xDFB4,
+// não leem esse campo; conferido na MT5 em 28/12). Por isso fica trancado. Com o patch de ganho (assinatura "MT5Gain1" em 0x8ED90) o firmware
+// soma o r 0x66 ao volume de cada canal a cada bloco de áudio, antes do EQ: aí o app libera o Gain.
 // Taxa do EQ: ao ligar, o firmware calcula as bandas com 192 kHz (valor inicial em 0x8DDE0); numa escrita em r 0x24–0x2F, com a taxa do
 // índice (r 0x24 >> 1) & 15 da tabela 0x8B378 = 48/96/192/384 kHz. O r 0x24 de fábrica é 3 (96 kHz): a mesma banda, editada ao vivo, atuava
 // no dobro da frequência que tem depois de religar. O app põe r 0x24 = 5 (192 kHz) antes da 1ª escrita: ao vivo = gravado = o número da tela.
 const TCMAX=Object.assign({},ktBase,{
  id:'tcmax',name:'QKZ TC Max / TRN MT5',vid:0x31B2,pid:0x0111,
- RG:0x66,checkG:true,PRE:{min:-12,max:0,step:0.5},IMP_MAX:0,
+ RG:null,checkG:true,PRE:null,PRE_ON:{min:-12,max:0,step:0.5},IMP_MAX:0,GSIG_ADDR:0x8ED90,GSIG:'MT5Gain1',
  preTip:'Gain da DAC (preamp do preset), de −12 a 0 dB.\nSoa em tempo real; grava só no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
  HASH:0x30633731,COMMIT:0xF1,SIG_ADDR:0x8EDD0,SIG:'MadCatEQv3',v3:false,
  writable(r){return ktBase.writable.call(this,r)||(this.v3&&r===this.COMMIT)},
  FS_TAB:0x8B378,fs192:false,fsOk:false,
- reset(){ktBase.reset.call(this);this.fs192=false;this.fsOk=false},
+ reset(){ktBase.reset.call(this);this.fs192=false;this.fsOk=false;this.setGain(false)},
+ setGain(on){this.RG=on?0x66:null;this.PRE=on?this.PRE_ON:null;if(D===this)paintPre()},
  // tabela de taxas de fábrica (…, 96000, 192000, …)? só então o r 0x24 é corrigido (firmware com a tabela alterada fica como está)
  async detectFs(){
   const want=[0x4B,0x54,0x5F,0x48],b=await KT.mem(0x80000);
@@ -1269,23 +1273,26 @@ const TCMAX=Object.assign({},ktBase,{
   this.enOn=true;this.fsOk=true;
  },
  // MadCat v3: bandas e ganho só soam depois do commit (r 0xF1). Assinatura "MadCatEQv3" em 0x8EDD0 (leitura 0x08; posição achada por "KT_H" em 0x80000)
- async detectV3(){
+ async hasSig(addr,sig){
   const want=[0x4B,0x54,0x5F,0x48],b=await KT.mem(0x80000);
   let off=-1;for(let o=0;o+4<=b.length;o++)if(want.every((x,i)=>b[o+i]===x)){off=o;break}
   if(off<0)return false;
-  let t='';for(let a=this.SIG_ADDR;a<this.SIG_ADDR+12;a+=4){const r=await KT.mem(a);for(let i=0;i<4;i++)t+=String.fromCharCode(r[off+i])}
-  return t.replace(/\0+$/,'')===this.SIG;
+  let t='';for(let a=addr;a<addr+((sig.length+3)&~3);a+=4){const r=await KT.mem(a);for(let i=0;i<4;i++)t+=String.fromCharCode(r[off+i])}
+  return t.slice(0,sig.length)===sig;
  },
  async open(){
   let h=null;for(let t=0;t<3&&h===null;t++){try{h=(await KT.rd(0x10,900))>>>0}catch(x){}}
   if(h!==this.HASH){ro=true;log('Firmware diferente do da TC Max / MT5 (CDSV001.003, hash '+(h===null?'?':hx(h))+'). Modo só leitura: nada será escrito na DAC.',1)}
-  this.v3=false;if(!ro){try{this.v3=await this.detectV3()}catch(x){this.v3=false}}
+  this.v3=false;if(!ro){try{this.v3=await this.hasSig(this.SIG_ADDR,this.SIG)}catch(x){this.v3=false}}
+  let g=this.v3;if(!ro&&!g){try{g=await this.hasSig(this.GSIG_ADDR,this.GSIG)}catch(x){g=false}}
+  this.setGain(g);
   if(!ro&&!this.v3){try{this.fs192=await this.detectFs()}catch(x){this.fs192=false}}
-  console.log('[MadCat] TC Max / MT5: firmware MadCat v3 (commit): '+(this.v3?'sim':'não')+'; EQ ao vivo a 192 kHz (r 0x24 = 5): '+(this.fs192?'sim':'não'));
+  console.log('[MadCat] TC Max / MT5: firmware MadCat v3 (commit): '+(this.v3?'sim':'não')+'; EQ ao vivo a 192 kHz (r 0x24 = 5): '+(this.fs192?'sim':'não')+'; ganho: '+(g?'liberado':'trancado (firmware sem o patch de ganho)'));
   await this.readEn();
  },
  async read(){
-  const bands=await this.readBands(),raw=await this.readGain();
+  const bands=await this.readBands();if(!this.PRE)return{bands,pre:0};
+  const raw=await this.readGain();
   return{bands,pre:cl(raw,this.PRE.min,this.PRE.max),raw,note:raw>this.PRE.max?' Ganho acima de 0 dB: o app só mostra até 0.':''};
  },
  async sync(bs,pre){await this.fixFs();if(await this.syncKT(bs,pre)&&this.v3)await KT.wr(this.COMMIT,1)},   // v3: uma recarga do EQ por alteração
@@ -2372,10 +2379,13 @@ async function openDev2(d){
  paint();render();ensurePEQ();
 }
 // ajusta a interface à DAC reconhecida (nº de bandas, faixa do ganho, nome) e recalcula os presets se mudou o nº de bandas
-function applyDriver(){
+function paintPre(){
  const p=P().PRE;
  $('pa').hidden=!p;
  if(p){['prs','prn'].forEach(id=>{const e=$(id);e.min=p.min;e.max=p.max;e.step=p.step});$('pa').dataset.tip=D.preTip||''}
+}
+function applyDriver(){
+ paintPre();
  dac=null;dw=null;dm=-1;expectAfter=null;
  slots.forEach(s=>{s.work=null;s.dirty=false});
  $('aqN').value=P().NB;   // Max Filters do Auto EQ = bandas da DAC pareada

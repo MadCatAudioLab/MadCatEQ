@@ -70,7 +70,7 @@
 
 ¹⁰ **Testada com o app (17/12/2026).** Mesma DAC com outro firmware de fábrica; o app a reconhece pelo nome USB. Edita em tempo real o slot em uso (5 bandas, PK/LS/HS/LP/HP). Ganho de −12 a 0 dB, em tempo real. **Este firmware não guarda o EQ:** ao religar, ou ao apertar o botão da DAC, voltam os valores de fábrica; para guardar o EQ no app, salve como Custom pelo disquete do gráfico. De fábrica, ela só aparece no computador com um fone conectado.
 
-¹¹ **Ainda não testada com o app.** No USB ela se identifica exatamente como a QKZ TC Max de fábrica ("CDS.KT USB Audio", mesma versão de firmware), então o app usa o mesmo driver para as duas. Um slot só, 5 bandas (PK/LS/HS/LP/HP), ganho de −12 a 0 dB em tempo real e Salvar.
+¹¹ **Ainda não testada com o app.** No USB ela se identifica exatamente como a QKZ TC Max de fábrica ("CDS.KT USB Audio", mesma versão de firmware), então o app usa o mesmo driver para as duas. Um slot só, 5 bandas (PK/LS/HS/LP/HP) e Salvar. O ganho fica trancado: o firmware de fábrica guarda o valor, mas não o aplica ao som.
 
 ## Go Mad: upgrade para o firmware MadCat (Windows/macOS/Linux, Chrome ou Edge)
 

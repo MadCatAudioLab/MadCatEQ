@@ -70,7 +70,7 @@
 
 ¹⁰ **Tested with the app (Dec 17, 2026).** Same DAC with a different factory firmware; the app tells it apart by its USB name. Edits the slot in use in real time (5 bands, PK/LS/HS/LP/HP). Gain from −12 to 0 dB, in real time. **This firmware does not store the EQ:** on reconnect, or when the DAC button is pressed, the factory values come back; to keep the EQ in the app, save it as a Custom with the disk icon on the graph. With factory firmware, it only shows up on the computer with headphones plugged in.
 
-¹¹ **Not yet tested with the app.** Over USB it identifies itself exactly like the factory QKZ TC Max ("CDS.KT USB Audio", same firmware version), so the app uses the same driver for both. Single slot, 5 bands (PK/LS/HS/LP/HP), real-time gain from −12 to 0 dB, and Save.
+¹¹ **Not yet tested with the app.** Over USB it identifies itself exactly like the factory QKZ TC Max ("CDS.KT USB Audio", same firmware version), so the app uses the same driver for both. Single slot, 5 bands (PK/LS/HS/LP/HP) and Save. Gain is locked: the factory firmware stores the value but never applies it to the sound.
 
 ## Go Mad: upgrade to MadCat firmware (Windows/macOS/Linux, Chrome or Edge)
 
