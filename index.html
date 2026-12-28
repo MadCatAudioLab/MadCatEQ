@@ -268,7 +268,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 </div></div>
 
 <div class="r" id="crow">
- <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, JCALLY JM98 Max, QKZ TC Max, TRN MT5, JCALLY JM12, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears, Moondrop Position, Soundbrenner in-ear monitors, KZ Acoustics M2 e KZ M2 MadCat.&#10;KZ AM02 de fábrica: edita e grava só o slot vermelho; a nova (KZ Acoustics C04) só edita em tempo real, ou grava um slot com a stock adaptive salvar.&#10;Nas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
+ <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, TRN MT5 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, JCALLY JM98 Max, QKZ TC Max, TRN MT5, JCALLY JM12, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears, Moondrop Position, Soundbrenner in-ear monitors, KZ Acoustics M2 e KZ M2 MadCat.&#10;KZ AM02 de fábrica: edita e grava só o slot vermelho; a nova (KZ Acoustics C04) só edita em tempo real, ou grava um slot com a stock adaptive salvar.&#10;Nas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
 </div>
 
 <div class="lay">
@@ -1694,6 +1694,19 @@ const KZM2=Object.assign({},multiBase,{
  noPatch:'Firmware de fábrica detectado.'
 });
 
+// ---------- TRN MT5 MadCat (KT02F20B, base: stock adaptive da própria MT5, git 17c0c7e; 28/12/2026) ----------
+// Mesmo VID:PID e hash da MT5 e da TC Max de fábrica: escolhida pelo nome USB "TRN MT5 MadCat" e conferida pela assinatura "MT5M" em 0x8ED60.
+// Protocolo das outras MadCat (r 0xF0 = slot, bandas e r 0x66 editam o slot ativo, 0x53 grava os 4). A DAC não tem botão nem LED de slot.
+// Presets de fábrica = os da KZ M2 (0/−6/−6/−6 dB), com as mesmas cores por slot (lilás, verde, vermelho, azul).
+// Os slots ficam na área livre do bloco REG: r 0x8F = "MCQ1", r 0x90 = ganhos, r 0x91–0xB8 = presets, r 0xB9 = slot ativo. Por isso o bloco
+// salvo "MCQ1" está em 0x8223C (0x82000 + 4·0x8F) e a tabela de fábrica em 0x81240/0x81244. r 0x24 já vem 5 (EQ calculado a 192 kHz).
+const MT5M=Object.assign({},multiBase,{
+ id:'mt5m',name:'TRN MT5 MadCat',vid:0x31B2,pid:0x0111,PN:/MT5 MadCat/i,redQuirk:false,SLOTS:M2_SLOTS,
+ FW_HASH:0x30633731,CAVE:0x8ED60,SIG:0x4D35544D,RAM_GT:0x42610,RAM_PRE:0x42614,RAM_MODE:0x426B4,FL_GT:0x81240,FL_PRE:0x81244,FL_MCQ:0x8223C,
+ fwMsg:'Este driver é para a TRN MT5 MadCat.',
+ noPatch:'Firmware sem o patch detectado: grave o TRN_MT5_MadCat.bin.'
+});
+
 // ---------- KZ AM02 nova (KT02F20B, "KZ Acoustics C04", firmware C04V01.0, git 33e284f, 12/2025, de fábrica) ----------
 // Dump de 17/12 (flash 0x80000–0x8FFFF, SHA-256 a2c04e61…). Mesmo VID:PID da KZ AM02 MadCat (31B2:0313), outro firmware e outros endereços:
 // separada pelo nome do produto USB ("KZ Acoustics C04"; a antiga é "Acoustics C04") e conferida pelo hash (r 0x10 = "33e2") antes de escrever.
@@ -2317,7 +2330,7 @@ const JM98=mkWP({
   }
 },'mcJM98');
 
-const DRV=[TCMAX,JM12S,SNDBR,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZM2,KZC04,KZC04N,JM12,JM12B];
+const DRV=[TCMAX,JM12S,SNDBR,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZM2,KZC04,KZC04N,JM12,JM12B,MT5M];
 // mesmo VID:PID em mais de um driver (Bunny e 12 a.m. MadCat): vale o driver cujo PN casa com o nome do produto USB; senão, o que não tem PN
 // restaurar fábrica só se o nome USB da DAC aberta casa com o da tabela FACT do driver (FPN)
 const factOk=()=>!!(dev&&D&&D.factory&&(!D.FPN||D.FPN.test(dev.productName||'')));
@@ -4490,6 +4503,8 @@ const P=[
 ['Gain da DAC, de −12 a 0 dB (preamp, antes do EQ).\nSoa em tempo real.\nEsta DAC não grava o EQ nem o Gain: ao religar, ou ao apertar o botão dela, voltam os valores de fábrica.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain, from −12 to 0 dB (preamp, before the EQ).\nSounds in real time.\nThis DAC does not store the EQ or the Gain: on reconnect, or when its button is pressed, the factory values come back.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Gravado no primeiro slot da DAC','Saved to the DAC\'s first slot'],
 ['Aplicado na DAC (esta DAC não grava o EQ: ao religar, ou pelo botão dela, volta o de fábrica; para guardar no app, use o disquete)','Applied to the DAC (this DAC does not save the EQ: on reconnect, or with its button, the factory one comes back; to keep it in the app, use the disk icon)'],
+['Este driver é para a TRN MT5 MadCat.','This driver is for the TRN MT5 MadCat.'],
+['Firmware sem o patch detectado: grave o TRN_MT5_MadCat.bin.','Unpatched firmware detected: flash TRN_MT5_MadCat.bin.'],
 ['Este driver é para a KZ AM02 MadCat e a QKZ TC Max MadCat (firmware V01.03, 78fed0b).','This driver is for the KZ AM02 MadCat and the QKZ TC Max MadCat (firmware V01.03, 78fed0b).'],
 ['Faixa de ','Range of '],
 ['Firmware de fábrica detectado: grave a MadCatEQ v2.1.','Factory firmware detected: flash the MadCatEQ v2.1.'],

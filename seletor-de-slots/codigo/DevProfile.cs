@@ -38,6 +38,9 @@ namespace MadCat
 
 		public uint FlPre;
 
+		// bloco "MCQ1" salvo: marca, ganhos (+4) e presets (+8)
+		public uint FlMcq = 0x82400u;
+
 		public bool RedQuirk;
 
 		// slot da DAC (modo do firmware) -> cor na tela (0 lilás, 1 azul, 2 verde, 3 vermelho); nulo = mesma ordem
@@ -65,7 +68,7 @@ namespace MadCat
 			return Array.IndexOf(ColorOfMode, color);
 		}
 
-		public static readonly DevProfile[] All = new DevProfile[3]
+		public static readonly DevProfile[] All = new DevProfile[4]
 		{
 			new DevProfile
 			{
@@ -109,8 +112,39 @@ namespace MadCat
 				ModeMask = 0xFFu,
 				SigAddr = 0x8F9C4u,
 				Sig = 0x324D5A4Bu
+			},
+			// mesmo VID:PID da JM12 MadCat (o hash separa) e mesmo hash da MT5/TC Max de fábrica (a assinatura "MT5M" separa)
+			new DevProfile
+			{
+				Id = "mt5m",
+				Match = "vid_31b2&pid_0111",
+				DefName = "TRN MT5 MadCat",
+				FwHash = 0x30633731u,
+				RamMode = 0x426B4u,
+				RamGt = 0x42610u,
+				RamPre = 0x42614u,
+				FlGt = 0x81240u,
+				FlPre = 0x81244u,
+				FlMcq = 0x8223Cu,
+				RedQuirk = false,
+				ColorOfMode = new int[4] { 0, 2, 3, 1 },
+				SigAddr = 0x8ED60u,
+				Sig = 0x4D35544Du
 			}
 		};
+
+		// mais de uma DAC MadCat no mesmo VID:PID: vale o perfil do hash lido (nulo = nenhum)
+		public static DevProfile ForHash(DevProfile p, uint hash)
+		{
+			foreach (DevProfile devProfile in All)
+			{
+				if (devProfile.Match == p.Match && devProfile.FwHash == hash)
+				{
+					return devProfile;
+				}
+			}
+			return null;
+		}
 
 		public static DevProfile ForPath(string path)
 		{

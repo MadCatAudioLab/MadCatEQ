@@ -27,6 +27,7 @@
 | QKZ TC Max MadCat ¹ | KT02F20B | 31B2:0313 |
 | JCALLY JM12 MadCat ¹ | KT02H20B | 31B2:0111 |
 | KZ M2 MadCat ¹ ⁹ | KT02F20B | 31B2:0331 |
+| TRN MT5 MadCat ¹ ¹² | KT02F20B | 31B2:0111 |
 | 12 a.m. MadCat | CB1200au (Walkplay) | 3302:C226 |
 
 ¹ Modified firmware. KZ M2 MadCat, KZ AM02 MadCat and JCALLY JM12 MadCat can be installed from the app with **Go Mad** (below); the others are not distributed here.
@@ -72,6 +73,8 @@
 
 ¹¹ **Not yet tested with the app.** Over USB it identifies itself exactly like the factory QKZ TC Max ("CDS.KT USB Audio", same firmware version), so the app uses the same driver for both. Single slot, 5 bands (PK/LS/HS/LP/HP) and Save. Gain is locked: the factory firmware stores the value but never applies it to the sound.
 
+¹² Built on the MT5's own factory firmware. **Not yet tested on the DAC.** 4 slots (KZ M2 factory presets) switched from the app, the Android widget and the Windows slot selector (the DAC has no EQ button), per-slot preamp from −12 to 0 dB before the EQ, voice EQ on the microphone and output at −12 dB.
+
 ## Go Mad: upgrade to MadCat firmware (Windows/macOS/Linux, Chrome or Edge)
 
 The gear menu shows a cat paw **Go Mad** item when a supported DAC with its **factory firmware** is connected: KZ M2 (→ KZ M2 MadCat), KZ AM02 V01.0 (→ KZ AM02 MadCat) or JCALLY JM12 (→ JCALLY JM12 MadCat v13). The MadCat firmwares are built into the app.
@@ -94,7 +97,7 @@ Windows program that switches the active slot of 4-slot DACs with MadCat firmwar
 
 To edit the EQ, use MadCatEQ in the browser. The program's "Editar no app" (Edit in app) shortcut opens a built-in editor that only recognizes the KZ AM02 and QKZ TC Max MadCat. The program's interface is in Portuguese.
 
-**Works with:** KZ AM02 MadCat, QKZ TC Max MadCat, KZ M2 MadCat and JCALLY JM12 MadCat v13 (31B2:0111; v12 and earlier, at 31B2:2003, are no longer listed). The program checks for the MadCat firmware before sending any command and ignores factory-firmware DACs.
+**Works with:** KZ AM02 MadCat, QKZ TC Max MadCat, KZ M2 MadCat, TRN MT5 MadCat and JCALLY JM12 MadCat v13 (31B2:0111; v12 and earlier, at 31B2:2003, are no longer listed). The program checks for the MadCat firmware before sending any command and ignores factory-firmware DACs.
 
 **Requirements:** Windows 10 or 11. It uses .NET Framework 4, which already comes with Windows: nothing to install. Settings are kept in `%AppData%\MadCatEQ Seletor de Slots`. To remove it, just delete the exe and that folder. The source code is in [`seletor-de-slots/codigo`](seletor-de-slots/codigo/).
 

@@ -1090,12 +1090,12 @@ namespace MadCat
 			}
 			uint[] sw = new uint[40];
 			uint sgt;
-			if (func(0x82400u) == 827409229)
+			if (func(p.FlMcq) == 827409229)
 			{
-				sgt = func(0x82404u);
+				sgt = func(p.FlMcq + 4);
 				for (uint num2 = 0u; num2 < 40; num2++)
 				{
-					sw[num2] = func(533512 + 4 * num2);
+					sw[num2] = func(p.FlMcq + 8 + 4 * num2);
 				}
 			}
 			else

@@ -91,6 +91,11 @@ namespace MadCat
 					outLen = c.OutputReportByteLength;
 					uint num = Xfer(K.R_HASH, K.C_RD, 0u);
 					Log.W("  r 0x10 = 0x" + num.ToString("X8") + " (" + devProfile.Id + ")");
+					DevProfile byHash = DevProfile.ForHash(devProfile, num);
+					if (byHash != null)
+					{
+						devProfile = byHash;
+					}
 					if (num != devProfile.FwHash)
 					{
 						Log.W("  firmware não reconhecido para " + devProfile.DefName);
