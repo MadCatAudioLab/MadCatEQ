@@ -268,7 +268,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
 </div></div>
 
 <div class="r" id="crow">
- <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, JCALLY JM98 Max, QKZ TC Max, JCALLY JM12, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears, Moondrop Position, Soundbrenner in-ear monitors, KZ Acoustics M2 e KZ M2 MadCat.&#10;KZ AM02 de fábrica: edita e grava só o slot vermelho; a nova (KZ Acoustics C04) só edita em tempo real, ou grava um slot com a stock adaptive salvar.&#10;Nas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
+ <button class="p" id="con" data-tip="Parear a DAC via USB.&#10;Reconhece: KZ AM02 MadCat, QKZ TC Max MadCat, JCALLY JM12 MadCat, 12 a.m. MadCat, FiiO JA11, JCALLY PJ3, JCALLY JM98 Max, QKZ TC Max, TRN MT5, JCALLY JM12, Hi-MAX, TRN Black Pearl, Tanchjim Bunny Gaming, EPZ G20 Pro, NiceHCK Tears, Moondrop Position, Soundbrenner in-ear monitors, KZ Acoustics M2 e KZ M2 MadCat.&#10;KZ AM02 de fábrica: edita e grava só o slot vermelho; a nova (KZ Acoustics C04) só edita em tempo real, ou grava um slot com a stock adaptive salvar.&#10;Nas DACs de 3 ou 4 slots o app lê e salva sempre o slot ativo (botão da DAC)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V4"/><path d="M12 2.5l-2.5 3.5h5z" fill="currentColor"/><path d="M12 15l-5-3V9.5"/><circle cx="7" cy="8" r="1.5"/><path d="M12 12l5-3V7.5"/><rect x="15.5" y="4.5" width="3" height="3"/><circle cx="12" cy="20" r="2"/></svg><span id="cl">Conectar</span></button>
 </div>
 
 <div class="lay">
@@ -1033,6 +1033,7 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 // Ao conectar, a DAC é reconhecida pelo VID/PID e o app usa o "driver" dela, com os comandos e as travas do arquivo próprio de cada uma:
 //   QKZ TC Max (KT02F20B)      31B2:0111  firmware de fábrica CDSV001.003 (git 17c0c7e, USB "CDS.KT USB Audio"): registradores KT, ganho r 0x66, salvar 0x53;
 //                                         commit r 0xF1 só no antigo firmware MadCat v3 (obsoleto: a TC Max MadCat atual usa o firmware da AM02 MadCat)
+//   TRN MT5 Tipo C (KT02F20B)  31B2:0111  de fábrica: mesmo VID:PID, nome USB, versão e git da QKZ TC Max; o app não tem como separar e usa o mesmo driver
 //   FiiO JA11 (KT02H20B)       2972:0102  bandas por registradores KT; leitura, ganho e salvar pelo protocolo FiiO (report 0x02)
 //   JCALLY JM12 (KT02H20B)     31B2:0111  de fábrica ("KT02H20 HIFI Audio", fw 1.0.1 bd31dcc): 5 bandas KT, PK/LS/HS/LP/HP, ganho trancado, salvar 0x53
 //   JCALLY PJ3 (KT0231H)       31B2:1132  6 bandas r 0x35–0x40, todos os tipos ±10 dB, preamp r 0x57 (0 a −12 dB, salvo junto), salvar 0x53
@@ -1238,13 +1239,35 @@ const ktBase={
  async save(bs,pre){await this.syncKT(bs,pre);await this.verifyKT(bs,pre);await KT.flash();return{}}
 };
 
-// ---------- QKZ TC Max ----------
+// ---------- QKZ TC Max e TRN MT5 Tipo C (de fábrica) ----------
+// TRN MT5: dump de 28/12/2026 (flash 0x80000–0x8FFFF, SHA-256 05e11dfb…; stock 82efe806…), CDSV001.003, git 17c0c7e, compilado em
+// "Nov 14 2025 17:13:12", nome USB "CDS.KT USB Audio". VID:PID, nome, versão e hash iguais aos da TC Max: um driver só para as duas.
+// Um slot: REG: de fábrica em 0x81000, salvo em 0x82000 (0x53). Ganho r 0x66 aplicado na hora pela ROM (0xCF00) na escrita 0x57.
+// Taxa do EQ: ao ligar, o firmware calcula as bandas com 192 kHz (valor inicial em 0x8DDE0); numa escrita em r 0x24–0x2F, com a taxa do
+// índice (r 0x24 >> 1) & 15 da tabela 0x8B378 = 48/96/192/384 kHz. O r 0x24 de fábrica é 3 (96 kHz): a mesma banda, editada ao vivo, atuava
+// no dobro da frequência que tem depois de religar. O app põe r 0x24 = 5 (192 kHz) antes da 1ª escrita: ao vivo = gravado = o número da tela.
 const TCMAX=Object.assign({},ktBase,{
- id:'tcmax',name:'QKZ TC Max',vid:0x31B2,pid:0x0111,
+ id:'tcmax',name:'QKZ TC Max / TRN MT5',vid:0x31B2,pid:0x0111,
  RG:0x66,checkG:true,PRE:{min:-12,max:0,step:0.5},IMP_MAX:0,
  preTip:'Gain da DAC (preamp do preset), de −12 a 0 dB.\nSoa em tempo real; grava só no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
  HASH:0x30633731,COMMIT:0xF1,SIG_ADDR:0x8EDD0,SIG:'MadCatEQv3',v3:false,
  writable(r){return ktBase.writable.call(this,r)||(this.v3&&r===this.COMMIT)},
+ FS_TAB:0x8B378,fs192:false,fsOk:false,
+ reset(){ktBase.reset.call(this);this.fs192=false;this.fsOk=false},
+ // tabela de taxas de fábrica (…, 96000, 192000, …)? só então o r 0x24 é corrigido (firmware com a tabela alterada fica como está)
+ async detectFs(){
+  const want=[0x4B,0x54,0x5F,0x48],b=await KT.mem(0x80000);
+  let off=-1;for(let o=0;o+4<=b.length;o++)if(want.every((x,i)=>b[o+i]===x)){off=o;break}
+  if(off<0)return false;
+  const rd=async a=>{const r=await KT.mem(a);return(r[off]|r[off+1]<<8|r[off+2]<<16|r[off+3]<<24)>>>0};
+  return await rd(this.FS_TAB+4)===96000&&await rd(this.FS_TAB+8)===192000;
+ },
+ async fixFs(){
+  if(ro||!this.fs192||this.fsOk)return;
+  const e=(await KT.rd(this.EN))>>>0;
+  if(((e>>>1)&15)!==2||!(e&1))await KT.wr(this.EN,((e&~0x1E)|5)>>>0);
+  this.enOn=true;this.fsOk=true;
+ },
  // MadCat v3: bandas e ganho só soam depois do commit (r 0xF1). Assinatura "MadCatEQv3" em 0x8EDD0 (leitura 0x08; posição achada por "KT_H" em 0x80000)
  async detectV3(){
   const want=[0x4B,0x54,0x5F,0x48],b=await KT.mem(0x80000);
@@ -1255,16 +1278,17 @@ const TCMAX=Object.assign({},ktBase,{
  },
  async open(){
   let h=null;for(let t=0;t<3&&h===null;t++){try{h=(await KT.rd(0x10,900))>>>0}catch(x){}}
-  if(h!==this.HASH){ro=true;log('Firmware diferente do da TC Max (CDSV001.003, hash '+(h===null?'?':hx(h))+'). Modo só leitura: nada será escrito na DAC.',1)}
+  if(h!==this.HASH){ro=true;log('Firmware diferente do da TC Max / MT5 (CDSV001.003, hash '+(h===null?'?':hx(h))+'). Modo só leitura: nada será escrito na DAC.',1)}
   this.v3=false;if(!ro){try{this.v3=await this.detectV3()}catch(x){this.v3=false}}
-  console.log('[MadCat] TC Max: firmware MadCat v3 (commit): '+(this.v3?'sim':'não'));
+  if(!ro&&!this.v3){try{this.fs192=await this.detectFs()}catch(x){this.fs192=false}}
+  console.log('[MadCat] TC Max / MT5: firmware MadCat v3 (commit): '+(this.v3?'sim':'não')+'; EQ ao vivo a 192 kHz (r 0x24 = 5): '+(this.fs192?'sim':'não'));
   await this.readEn();
  },
  async read(){
   const bands=await this.readBands(),raw=await this.readGain();
   return{bands,pre:cl(raw,this.PRE.min,this.PRE.max),raw,note:raw>this.PRE.max?' Ganho acima de 0 dB: o app só mostra até 0.':''};
  },
- async sync(bs,pre){if(await this.syncKT(bs,pre)&&this.v3)await KT.wr(this.COMMIT,1)},   // v3: uma recarga do EQ por alteração
+ async sync(bs,pre){await this.fixFs();if(await this.syncKT(bs,pre)&&this.v3)await KT.wr(this.COMMIT,1)},   // v3: uma recarga do EQ por alteração
  async save(bs,pre){await this.sync(bs,pre);await this.verifyKT(bs,pre);await KT.flash();return{}}
 });
 
@@ -4461,7 +4485,7 @@ const P=[
 ['Firmware de fábrica detectado: grave a MadCatEQ v2.1.','Factory firmware detected: flash the MadCatEQ v2.1.'],
 ['Firmware diferente do FiiO JA11 V2.2 (hash ','Firmware different from the FiiO JA11 V2.2 (hash '],
 ['Firmware diferente do da JCALLY JM12 de fábrica (1.0.1, bd31dcc; lido ','Firmware different from the factory JCALLY JM12 (1.0.1, bd31dcc; read '],
-['Firmware diferente do da TC Max (CDSV001.003, hash ','Firmware different from the TC Max (CDSV001.003, hash '],
+['Firmware diferente do da TC Max / MT5 (CDSV001.003, hash ','Firmware different from the TC Max / MT5 (CDSV001.003, hash '],
 ['Firmware diferente do esperado para esta DAC (CDSV001.004, fda7406; lido ','Firmware different from the one expected for this DAC (CDSV001.004, fda7406; read '],
 ['Gain da DAC (preamp do preset), de −12 a 0 dB.\nSoa em tempo real; grava no Salvar e vale ao religar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain (preset preamp), from −12 to 0 dB.\nSounds in real time; saved by Save and kept after reconnecting.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Firmware não reconhecido (r 0x10 = ','Unrecognized firmware (r 0x10 = '],

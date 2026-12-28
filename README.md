@@ -38,6 +38,7 @@
 | FiiO JadeAudio JA11 | KT02H20B | 2972:0102 |
 | JCALLY PJ3 ² | KT0231H | 31B2:1132 |
 | QKZ TC Max | KT02F20B | 31B2:0111 |
+| TRN MT5 (Type-C) ¹¹ | KT02F20B | 31B2:0111 |
 | JCALLY JM12 ³ | KT02H20B | 31B2:0111 |
 | KZ AM02 ("Acoustics C04", V01.03) ⁴ | KT02F20B | 31B2:0313 |
 | KZ AM02 ("KZ Acoustics C04", V01.0) ¹⁰ | KT02F20B | 31B2:0313 |
@@ -68,6 +69,8 @@
 ⁹ **Tested with the app (Dec 16, 2026).** 4 slots (lilac, green, red and blue, in the order of the DAC's button), like the KZ AM02 MadCat: reads, edits and saves the active slot, slot switching from the app and the Android widget, boot slot, factory restore of the 4 slots. Gain from −12 to 0 dB per slot, saved by Save, in real time. Uses the same VID:PID as the factory KZ M2: the app tells them apart by the MadCat patch.
 
 ¹⁰ **Tested with the app (Dec 17, 2026).** Same DAC with a different factory firmware; the app tells it apart by its USB name. Edits the slot in use in real time (5 bands, PK/LS/HS/LP/HP). Gain from −12 to 0 dB, in real time. **This firmware does not store the EQ:** on reconnect, or when the DAC button is pressed, the factory values come back; to keep the EQ in the app, save it as a Custom with the disk icon on the graph. With factory firmware, it only shows up on the computer with headphones plugged in.
+
+¹¹ **Not yet tested with the app.** Over USB it identifies itself exactly like the factory QKZ TC Max ("CDS.KT USB Audio", same firmware version), so the app uses the same driver for both. Single slot, 5 bands (PK/LS/HS/LP/HP), real-time gain from −12 to 0 dB, and Save.
 
 ## Go Mad: upgrade to MadCat firmware (Windows/macOS/Linux, Chrome or Edge)
 
