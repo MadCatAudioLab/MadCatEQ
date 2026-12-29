@@ -1174,15 +1174,15 @@ const KT={
 // Tipo no registrador B (código KT, o mesmo TY do app): 0 = PK, 1 = LP, 2 = HP, 3 = LS, 4 = HS. O firmware calcula o filtro a partir de
 // tipo/fc/Q/ganho (o app não manda coeficientes). LP/HP vão com ganho 0. Códigos confirmados na KZ C04 (KT02F20B) em 27/11 pelo KT Tool.
 // Tipos em todas as DACs KT (firmware KT de fábrica ou MadCat); só o JA11 (firmware FiiO) fica só PK.
-// Gain das KT de fábrica (29/12/2026, padrão pedido pelo usuário, o mesmo do app da Tanchjim na Bunny DSP): r 0x3B = DAC_L&R do KT Tool, volume
-// analógico dos dois canais, depois do EQ. Índice 1–13 = −18 a 0 dB, passo 1,5 (13 = 0 dB; 14 e 15 = +1,5 e +3 dB, não oferecidos). Vale na escrita e
-// no boot, e vai no bloco REG que o 0x53 grava. Vale para os chips KT02F20B e
-// KT02H20B, de fábrica ou com o patch adaptive (só muda o descritor USB); o firmware já é conferido pelo hash, e has3B só vê se o valor lido está na
-// escala (0 a 15). As MadCat seguem no r 0x66 (preamp antes do EQ, por slot). A PJ3 (KT0231H, r 0x3B é
-// banda) e a JA11 (protocolo FiiO) não usam.
+// Gain das KT de fábrica (regra do usuário, 29/12/2026): se o firmware soma o r 0x66 ao volume (preamp, antes do EQ), o Gain é o r 0x66; se ele só
+// guarda o valor e o som não muda, é o r 0x3B (DAC_L&R do KT Tool: analógico, depois do EQ; índice 1–13 = −18 a 0 dB, passo 1,5; 14 e 15 = +1,5 e
+// +3 dB, não oferecidos; vai no bloco REG que o 0x53 grava). Conferido na desmontagem:
+//  - r 0x66: HE Long Zhong Dui (0x84a44), KZ AM02 V01.03 (0x85f8c) e V01.0 (0x84e78), KZ M2 (0x86bd0), e todas as MadCat.
+//  - r 0x3B: QKZ TC Max / TRN MT5 e JCALLY JM12 (o laço de volume, 0x84a88 e 0x84a90, copia só o volume do host; a ROM 0xDFB4 não lê o ganho).
+//  - Exceção: Tanchjim Bunny DSP fica no r 0x3B, por compatibilidade com o app da Tanchjim.
+//  - PJ3 (KT0231H): r 0x57, já testado. JA11: protocolo FiiO.
 const PRE_66={min:-12,max:0,step:0.5},PRE_3B={min:-18,max:0,step:1.5};
 const TIP_3B='Gain da DAC, de −18 a 0 dB, em passos de 1,5.\nÉ o volume analógico, depois do EQ: baixa o som, mas não evita a distorção de bandas com muito reforço.\nSoa em tempo real; grava só no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.';
-const TIP_3B_NS='Gain da DAC, de −18 a 0 dB, em passos de 1,5.\nÉ o volume analógico, depois do EQ: baixa o som, mas não evita a distorção de bandas com muito reforço.\nSoa em tempo real. Esta DAC não grava o EQ nem o Gain: ao religar, voltam os valores de fábrica.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.';
 const db3B=v=>((v&15)-13)*1.5;
 const ktBase={
  kind:'kt',RID:0x4B,NB:5,EN:0x24,BASE:0x26,RG:null,NEU:[80,250,1000,4000,12000],GMAX:10,QMIN:0.1,QMAX:5,FS:48000,reboot:true,
@@ -1208,19 +1208,7 @@ const ktBase={
   try{return((await KT.rd(0x3B,900))>>>0)<=15}catch(x){return false}
  },
  // r = 0x66, 0x3B ou 0 (sem ganho); tip = texto do controle
- useGain(r,tip){this.RG=r||null;this.PRE=r===0x66?PRE_66:r===0x3B?PRE_3B:null;this.preSent=null;this.fix66=null;if(tip)this.preTip=tip;if(D===this)paintPre()},
- fix66:null,
- // ganho digital gravado por versões antigas do app no r 0x66 (n = valor de fábrica do byte): passa para o r 0x3B na próxima escrita, sem salto de volume
- async old66(raw,n){
-  const g=(await KT.rd(0x66,900))>>>0;this.fix66=null;
-  if(((g>>>8)&255)!==0x02||(g&255)===(n&255))return raw;
-  this.fix66=((g&0xFFFF0000)|0x0200|(n&255))>>>0;return raw+(s8(g)-s8(n))/2;
- },
- async done66(){
-  if(this.fix66===null||ro)return;
-  const s=(await KT.xfer(0x66,0x57,this.fix66))&255;this.fix66=null;
-  if(![0x03,0x4F].includes(s))log('Reg 0x66: status inesperado '+hx(s,2),1);
- },
+ useGain(r,tip){this.RG=r||null;this.PRE=r===0x66?PRE_66:r===0x3B?PRE_3B:null;this.preSent=null;if(tip)this.preTip=tip;if(D===this)paintPre()},
  async readGain(){
   if(this.RG===0x3B){this.preSent=db3B((await KT.rd(0x3B,900))>>>0);return this.preSent}
   const g=(await KT.rd(this.RG,900))>>>0;
@@ -1259,7 +1247,6 @@ const ktBase={
     if(this.hits)this.preSent=s8(g)/2;
    }
    if(this.preSent!==pre){await this.writeGainByte(this.preByte(pre));gw=true}
-   await this.done66();
   }
   return wrote||gw;
  },
@@ -1388,7 +1375,8 @@ const PJ3=Object.assign({},ktBase,{
 // ---------- JCALLY JM12 de fábrica (KT02H20B, firmware KT 1.0.1, git bd31dcc) ----------
 // Dump de 03/12: aparece no USB como "KT02H20 HIFI Audio", VID:PID 31B2:0111 (o mesmo da QKZ TC Max de fábrica, que aparece como
 // "CDS.KT USB Audio"): separada pelo nome do produto USB e conferida pelo hash do firmware (r 0x10) antes de qualquer escrita.
-// Um slot só (bloco REG: em 0x81000), 5 bandas em r 0x26–0x2F, liga o EQ em r 0x24, salvar 0x53. Ganho: r 0x3B (ver ktBase.has3B); o r 0x66 nunca é escrito.
+// Um slot só (bloco REG: em 0x81000), 5 bandas em r 0x26–0x2F, liga o EQ em r 0x24, salvar 0x53. Ganho: r 0x3B; o r 0x66 nunca é escrito
+// (este firmware o guarda, mas o laço de volume em 0x84a90 copia só o volume do host: não muda o som; conferido em 29/12).
 const JM12S=Object.assign({},ktBase,{
  id:'jm12s',name:'JCALLY JM12',vid:0x31B2,pid:0x0111,PN:/KT02H20/i,
  RG:null,PRE:null,IMP_MAX:0,HASH:0x31336462,
@@ -1419,16 +1407,15 @@ const JM12S=Object.assign({},ktBase,{
 const SNDBR=Object.assign({},ktBase,{
  id:'sndbr',name:'Soundbrenner in-ear monitors',vid:0x31B2,pid:0x0111,PN:/Soundbrenner/i,
  RG:0x66,checkG:true,PRE:{min:-12,max:0,step:0.5},IMP_MAX:0,HASH:0x37616466,
- TIP_66:'Gain da DAC (preamp do preset), de −12 a 0 dB.\nSoa em tempo real; grava no Salvar e vale ao religar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
+ preTip:'Gain da DAC (preamp do preset), de −12 a 0 dB.\nSoa em tempo real; grava no Salvar e vale ao religar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.',
  reset(){ktBase.reset.call(this)},
  async open(){
   let h=null;for(let t=0;t<3&&h===null;t++){try{h=(await KT.rd(0x10,900))>>>0}catch(x){}}
   if(h!==this.HASH){ro=true;log('Firmware diferente do esperado para esta DAC (CDSV001.004, fda7406; lido '+(h===null?'?':hx(h))+'). Modo só leitura: nada será escrito na DAC.',1)}
-  const a=!ro&&await this.has3B();this.useGain(a?0x3B:0x66,a?TIP_3B:this.TIP_66);
   await this.readEn();
  },
  async read(){
-  const bands=await this.readBands(),r0=await this.readGain(),raw=this.RG===0x3B&&!ro?await this.old66(r0,0):r0;
+  const bands=await this.readBands(),raw=await this.readGain();
   return{bands,pre:cl(raw,this.PRE.min,this.PRE.max),raw,note:raw>this.PRE.max?' Ganho acima de 0 dB: o app só mostra até 0.':''};
  },
  // o firmware só aplica o r 0x66 quando o volume do host muda: avisa uma vez por conexão
@@ -1578,7 +1565,6 @@ const multiBase=Object.assign({},ktBase,{
   if(this.SIG&&cv!==this.SIG&&cv!==0xFFFFFFFF){ro=true;this.noRead=true;log('Firmware com um patch desconhecido (assinatura '+hx(cv)+'). '+this.fwMsg+' Modo só leitura.',1);return}
   const v2=this.SIG?cv===this.SIG:cv!==0xFFFFFFFF;
   this.stock=!v2&&!!this.STOCK_OK;this.multi=!this.stock;this.factory=this.stock?null:multiBase.factory;
-  const a=this.stock&&!ro&&await this.has3B();this.useGain(a?0x3B:0x66,a?TIP_3B:multiBase.preTip);   // MadCat (e sem a marca): r 0x66
   if(this.stock)toast(this.stockMsg,1);
   else if(!v2){ro=true;toast(this.noPatch+' Até lá o app só lê o slot ativo.',1)}
   this.enOn=false;
@@ -1589,7 +1575,7 @@ const multiBase=Object.assign({},ktBase,{
   const R=3,t=await this.slotRam(R);
   const e=(await KT.rd(this.EN))>>>0;if(!(e&1))await KT.wr(this.EN,(e|1)>>>0);
   for(let i=0;i<10;i++)await KT.wr(this.BASE+i,t.w[i]);
-  if(this.RG===0x66&&s8(t.g)<=this.PRE.max*2)await this.writeGainByte(t.g);   // ganho positivo nunca é escrito
+  if(s8(t.g)<=this.PRE.max*2)await this.writeGainByte(t.g);   // ganho positivo nunca é escrito
   await sleep(this.SETTLE);
   this.mode=await this.readMode();
   if(this.mode!==R)log(this.RN?'A DAC não passou ao slot '+this.RN+' (está no slot '+(this.mode+1)+'); a primeira edição deve levá-la a ele.':'A DAC não passou ao slot vermelho (está no '+SLOT_INFO[this.mode].n+'); a primeira edição deve levá-la a ele.',1);
@@ -1600,7 +1586,7 @@ const multiBase=Object.assign({},ktBase,{
   this.mode=await this.readMode();
   if(this.stock&&!ro&&this.mode!==3)await this.toRed();
   const bands=await this.readBands(),pre=await this.readGain();
-  return{bands,pre:cl(pre,this.PRE.min,this.PRE.max),raw:this.stock?pre:undefined,slot:this.mode,note:this.stock&&pre>this.PRE.max?' Ganho acima de 0 dB: o app só mostra até 0.':''};
+  return{bands,pre:cl(pre,this.PRE.min,this.PRE.max),slot:this.mode};
  },
  async setMode(m){await KT.wr(this.R_MODE,m);await sleep(this.SETTLE)},   // mesmo efeito do botão físico
  // reescreve um slot (já ativo) com t = {w,g}, comparando com r = o que está na RAM
@@ -1765,16 +1751,15 @@ const KZM2=Object.assign({},multiBase,{
  async open(){
   await multiBase.open.call(this);
   this.fac=null;
-  this.preTip=this.RG===0x3B?TIP_3B:this.stock?this.TIP_STOCK:this.TIP_MC;$('pa').dataset.tip=this.preTip;
+  this.preTip=this.stock?this.TIP_STOCK:this.TIP_MC;$('pa').dataset.tip=this.preTip;
   if(this.noRead){this.factory=null;return}
   if(this.stock){
    const w=[];for(let i=0;i<10;i++)w.push(await KT.mem32(this.FL_PRE+40*3+4*i));
    const g=((await KT.mem32(this.FL_GT))>>>24)&255;
-   this.fac={w,g,v:(await KT.mem32(0x810EC))&15};   // v = r 0x3B do bloco de fábrica
-   this.factory=this.factoryBlue;
+   this.fac={w,g};this.factory=this.factoryBlue;
   }
  },
- factPre(){return this.RG===0x3B?cl(db3B(this.fac.v),-18,0):s8(this.fac.g)/2},
+ factPre(){return s8(this.fac.g)/2},
  factTxt(){const L=[];for(let i=0;i<5;i++){const b=this.dec(this.fac.w[2*i],this.fac.w[2*i+1]);L.push((b.type==='PK'?'':b.type+' ')+b.fc+' Hz '+fmt(b.gain)+' dB Q '+b.q)}return L.join('\n')},
  async factoryBlue(){
   if(ro||this.noRead||!this.fac)throw new Error('modo só leitura');
@@ -1830,25 +1815,24 @@ const KZC04N=Object.assign({},ktBase,{
   let h=null;for(let t=0;t<3&&h===null;t++){try{h=(await KT.rd(0x10,900))>>>0}catch(x){}}
   if(h!==this.HASH){ro=true;log('Firmware diferente do da KZ AM02 V01.0 (33e284f; lido '+(h===null?'?':hx(h))+'). Modo só leitura: nada será escrito na DAC.',1)}
   this.keeps=false;this.fac=null;this.factory=null;
-  const a=!ro&&await this.has3B();this.useGain(a?0x3B:0x66);
   if(!ro){
    this.keeps=(await KT.mem32(this.SIG_AT))===this.SIG;
    if(this.keeps){
     const w=[];for(let i=0;i<10;i++)w.push(await KT.mem32(this.FL_PRE+4*i));
-    this.fac={w,g:(await KT.mem32(this.FL_GT))&255,v:(await KT.mem32(0x810EC))&15};this.factory=this.factoryOne;
+    this.fac={w,g:(await KT.mem32(this.FL_GT))&255};this.factory=this.factoryOne;
    }
   }
-  this.reboot=this.keeps;this.preTip=a?this.keeps?TIP_3B:TIP_3B_NS:this.keeps?this.TIP_SV:this.TIP_STOCK;$('pa').dataset.tip=this.preTip;
+  this.reboot=this.keeps;this.preTip=this.keeps?this.TIP_SV:this.TIP_STOCK;$('pa').dataset.tip=this.preTip;
   await this.readEn();
  },
- factPre(){return this.RG===0x3B?cl(db3B(this.fac.v),-18,0):s8(this.fac.g)/2},
+ factPre(){return s8(this.fac.g)/2},
  factTxt(){const L=[];for(let i=0;i<5;i++){const b=this.dec(this.fac.w[2*i],this.fac.w[2*i+1]);L.push((b.type==='PK'?'':b.type+' ')+b.fc+' Hz '+fmt(b.gain)+' dB Q '+b.q)}return L.join('\n')},
  async factoryOne(){
   if(ro||!this.keeps||!this.fac)throw new Error('modo só leitura');
   const bs=[];for(let i=0;i<5;i++)bs.push(this.dec(this.fac.w[2*i],this.fac.w[2*i+1]));
   for(let i=0;i<10;i++)if(this.enc(bs[i>>1])[i&1]!==this.fac.w[i])throw new Error('tabela de fábrica fora do formato esperado; nada foi gravado');
   const pre=this.factPre();
-  this.invalidate();if(this.RG===0x3B)await this.old66(0,this.fac.g);
+  this.invalidate();
   await this.syncKT(bs,pre);await this.verifyKT(bs,pre);
   await KT.flash();
   return{bands:bs,pre};
@@ -1856,7 +1840,7 @@ const KZC04N=Object.assign({},ktBase,{
  async readMode(){const m=(await KT.mem32(this.RAM_MODE))&0xFFFF;if(m>3)throw new Error('modo inválido na RAM ('+hx(m)+')');return m},
  async read(){
   if(!ro)this.mode=await this.readMode();
-  const bands=await this.readBands(),r0=await this.readGain(),raw=this.RG===0x3B&&this.keeps&&this.mode===0?await this.old66(r0,this.fac.g):r0;
+  const bands=await this.readBands(),raw=await this.readGain();
   return{bands,pre:cl(raw,this.PRE.min,this.PRE.max),raw,note:raw>this.PRE.max?' Ganho acima de 0 dB: o app só mostra até 0.':''};
  },
  async poll(){if(ro)return false;return(await this.readMode())!==this.mode},   // o botão físico recarrega o preset de fábrica do modo
@@ -4613,7 +4597,6 @@ const P=[
 ['Firmware diferente do da TC Max / MT5 (CDSV001.003, hash ','Firmware different from the TC Max / MT5 (CDSV001.003, hash '],
 ['Firmware diferente do esperado para esta DAC (CDSV001.004, fda7406; lido ','Firmware different from the one expected for this DAC (CDSV001.004, fda7406; read '],
 ['Gain da DAC, de −18 a 0 dB, em passos de 1,5.\nÉ o volume analógico, depois do EQ: baixa o som, mas não evita a distorção de bandas com muito reforço.\nSoa em tempo real; grava só no Salvar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain, from −18 to 0 dB, in steps of 1.5.\nIt is the analog volume, after the EQ: it lowers the sound but does not prevent distortion from strongly boosted bands.\nSounds in real time; saved only by Save.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
-['Gain da DAC, de −18 a 0 dB, em passos de 1,5.\nÉ o volume analógico, depois do EQ: baixa o som, mas não evita a distorção de bandas com muito reforço.\nSoa em tempo real. Esta DAC não grava o EQ nem o Gain: ao religar, voltam os valores de fábrica.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain, from −18 to 0 dB, in steps of 1.5.\nIt is the analog volume, after the EQ: it lowers the sound but does not prevent distortion from strongly boosted bands.\nSounds in real time. This DAC does not store the EQ or the Gain: on reconnect the factory values come back.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Gain da DAC, de −18 a −3 dB, em passos de 1,5 (a faixa do app oficial).\nSoa em tempo real; grava no Salvar, junto com as bandas.\nDuplo clique no controle = −3 dB.\nEdição com o cadeado aberto.','DAC gain, from −18 to −3 dB, in steps of 1.5 (the range of the official app).\nSounds in real time; saved by Save together with the bands.\nDouble-click the control = −3 dB.\nEditing with the lock open.'],
 ['Os registradores desta DAC não estão no formato esperado. Modo só leitura: nada será escrito na DAC.','The registers of this DAC are not in the expected format. Read-only mode: nothing will be written to the DAC.'],
 [' Ganho fora da faixa do app (−18 a −3 dB): a tela mostra o limite.',' Gain outside the app range (−18 to −3 dB): the screen shows the limit.'],
