@@ -21,6 +21,6 @@
   "message": "Abra o MadCatEQ para trocar de slot pelo atalho"
  },
  "nodac": {
-  "message": "Nenhuma DAC de 4 slots conectada no MadCatEQ"
+  "message": "Nenhuma DAC que troca de slot conectada no MadCatEQ"
  }
 }

@@ -11,6 +11,8 @@ Troca o slot das DACs de 4 slots com firmware MadCat por atalho, com qualquer pr
 | Ctrl+Shift+3 | verde |
 | Ctrl+Shift+4 | vermelho |
 
+Na **JCALLY JM98 Max MadCat** (3 slots): 1 = amarelo, 2 = ciano, 3 = rosa. Com o firmware de fábrica ela não troca de slot por atalho.
+
 **O MadCatEQ precisa estar aberto** com a DAC conectada; pode ficar atrás das outras janelas.
 
 > Ainda não testada com DAC de verdade no Windows.
@@ -26,7 +28,7 @@ Troca o slot das DACs de 4 slots com firmware MadCat por atalho, com qualquer pr
 ### O que o gatinho mostra
 
 - **Número de 1 a 4, na cor do slot:** o MadCatEQ aceitou a troca.
-- **"!":** a troca não foi feita. O MadCatEQ está fechado ou não há DAC de 4 slots conectada nele. Passe o mouse no gatinho para ver o motivo.
+- **"!":** a troca não foi feita. O MadCatEQ está fechado ou não há DAC que troca de slot conectada nele. Passe o mouse no gatinho para ver o motivo.
 
 Conferir ou mudar os atalhos: `chrome://extensions/shortcuts` (no Edge, `edge://extensions/shortcuts`). Para funcionar com outro programa na frente, o atalho precisa estar como **Global**; o Chrome só aceita Ctrl+Shift+0 a 9 nesse modo.
 
@@ -36,7 +38,7 @@ A extensão só tem acesso à página do MadCatEQ e não coleta nada.
 
 Switches the slot of 4-slot DACs with MadCat firmware using a shortcut, with any program in front. Clicking the cat opens MadCatEQ in its own window.
 
-Ctrl+Shift+1 lilac · 2 blue · 3 green · 4 red. **MadCatEQ must be open** with the DAC connected; it can stay behind other windows.
+Ctrl+Shift+1 lilac · 2 blue · 3 green · 4 red. On the **JCALLY JM98 Max MadCat** (3 slots): 1 yellow · 2 cyan · 3 pink (not with its factory firmware). **MadCatEQ must be open** with the DAC connected; it can stay behind other windows.
 
 > Not yet tested with a real DAC on Windows.
 
@@ -51,7 +53,7 @@ Ctrl+Shift+1 lilac · 2 blue · 3 green · 4 red. **MadCatEQ must be open** with
 ### What the cat shows
 
 - **A number from 1 to 4, in the slot's color:** MadCatEQ accepted the switch.
-- **"!":** the slot was not switched. MadCatEQ is closed or has no 4-slot DAC connected. Hover over the cat to see the reason.
+- **"!":** the slot was not switched. MadCatEQ is closed or has no DAC with switchable slots connected. Hover over the cat to see the reason.
 
 Check or change the shortcuts at `chrome://extensions/shortcuts` (Edge: `edge://extensions/shortcuts`). To work with another program in front, the shortcut must be set to **Global**; Chrome only accepts Ctrl+Shift+0 to 9 in that mode.
 

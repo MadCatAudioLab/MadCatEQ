@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- widget de slots: slot ciano da JM98 Max ativo (anel) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="40dp" android:height="40dp" android:gravity="center">
+        <shape android:shape="oval"><stroke android:width="2.5dp" android:color="#1fb5c9" /></shape>
+    </item>
+    <item android:width="30dp" android:height="30dp" android:gravity="center">
+        <shape android:shape="oval"><solid android:color="#1fb5c9" /></shape>
+    </item>
+</layer-list>

@@ -9,4 +9,5 @@
     <usb-device vendor-id="12722" product-id="817" />   <!-- 31B2:0331 KZ Acoustics M2 -->
     <usb-device vendor-id="12722" product-id="4370" />  <!-- 31B2:1112 Tanchjim Bunny DSP -->
     <usb-device vendor-id="10610" product-id="258" />   <!-- 2972:0102 FiiO JA11 -->
+    <usb-device vendor-id="1638" product-id="2177" />   <!-- 0666:0881 JCALLY JM98 Max (de fábrica e MadCat) -->
 </resources>

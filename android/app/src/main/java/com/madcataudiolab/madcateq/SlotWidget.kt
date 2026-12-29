@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.View
 import android.widget.RemoteViews
 import android.widget.Toast
 import java.util.concurrent.Executors
@@ -116,6 +117,19 @@ open class SlotWidget : AppWidgetProvider() {
         internal val ON = intArrayOf(R.drawable.wdot_a_on, R.drawable.wdot_b_on, R.drawable.wdot_c_on, R.drawable.wdot_d_on)
         internal val OFF = intArrayOf(R.drawable.wdot_a_off, R.drawable.wdot_b_off, R.drawable.wdot_c_off, R.drawable.wdot_d_off)
 
+        // JCALLY JM98 Max MadCat ("mode" 10..12): 3 slots, amarelo, ciano e rosa; a 4ª bolinha some
+        private val JM_PLAIN = intArrayOf(R.drawable.wdot_y, R.drawable.wdot_n, R.drawable.wdot_p)
+        private val JM_ON = intArrayOf(R.drawable.wdot_y_on, R.drawable.wdot_n_on, R.drawable.wdot_p_on)
+
+        /** Desenho da bolinha k com o "mode" m; 0 = bolinha que esta DAC não tem. */
+        internal fun dotRes(m: Int, k: Int): Int = when {
+            m >= KtSlots.WKIT -> if (k > 2) 0 else if (k == m - KtSlots.WKIT) JM_ON[k] else JM_PLAIN[k]
+            m < 0 -> OFF[k]
+            k == m -> ON[k]
+            else -> PLAIN[k]
+        }
+        internal fun isSlot(m: Int) = m in 0..3 || m in KtSlots.WKIT..KtSlots.WKIT + 2
+
         internal fun um(ctx: Context) = ctx.getSystemService(Context.USB_SERVICE) as UsbManager
 
         private fun toast(ctx: Context, s: String) = main.post { Toast.makeText(ctx.applicationContext, s, Toast.LENGTH_LONG).show() }
@@ -123,7 +137,7 @@ open class SlotWidget : AppWidgetProvider() {
         internal fun slotIntent(ctx: Context, m: Int) =
             Intent(ctx, SlotWidget::class.java).setAction(ACT_SLOT).putExtra(EXTRA_M, m)
 
-        /** Slot ativo (0..3), -1 (sem DAC de 4 slots / ainda não lida) ou NO_SLOTS (a DAC ligada não troca slot). */
+        /** Slot ativo (0..3; 10..12 = slots 1..3 da JM98 Max), -1 (sem DAC de 4 slots / ainda não lida) ou NO_SLOTS (a DAC ligada não troca slot). */
         fun setMode(ctx: Context, m: Int) {
             val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             if (sp.getInt("mode", -1) != m || !sp.contains("mode")) sp.edit().putInt("mode", m).apply()
@@ -139,7 +153,7 @@ open class SlotWidget : AppWidgetProvider() {
             val app = ctx.applicationContext
             val m = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("mode", -1)
             val f = KtSlots.find(um(app)) ?: return false
-            if (m in 0..3) return true
+            if (isSlot(m)) return true
             if (m == NO_SLOTS) return false
             if (MainActivity.live?.get() != null || !um(app).hasPermission(f.first)) return true
             return try {
@@ -162,7 +176,9 @@ open class SlotWidget : AppWidgetProvider() {
                 val open = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 v.setOnClickPendingIntent(R.id.cat, PendingIntent.getActivity(ctx, 1, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 for (k in 0 until 4) {
-                    v.setImageViewResource(DOT[k], if (m < 0) OFF[k] else if (k == m) ON[k] else PLAIN[k])
+                    val res = dotRes(m, k)
+                    v.setViewVisibility(DOT[k], if (res == 0) View.GONE else View.VISIBLE)
+                    if (res != 0) v.setImageViewResource(DOT[k], res)
                     v.setOnClickPendingIntent(DOT[k], PendingIntent.getBroadcast(ctx, 10 + k, slotIntent(ctx, k), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 }
                 awm.updateAppWidget(ids, v)

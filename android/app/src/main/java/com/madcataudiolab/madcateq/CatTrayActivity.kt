@@ -244,7 +244,11 @@ class CatTrayActivity : Activity() {
 
     private fun paintDots() {
         val m = sp.getInt("mode", -1)
-        for (k in 0 until 4) dots[k]?.setImageResource(if (m < 0) SlotWidget.OFF[k] else if (k == m) SlotWidget.ON[k] else SlotWidget.PLAIN[k])
+        for (k in 0 until 4) {
+            val res = SlotWidget.dotRes(m, k)
+            dots[k]?.visibility = if (res == 0) View.GONE else View.VISIBLE   // JM98 Max: só 3 slots
+            if (res != 0) dots[k]?.setImageResource(res)
+        }
     }
 
     private fun openApp() {

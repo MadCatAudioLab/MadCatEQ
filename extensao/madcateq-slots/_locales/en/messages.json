@@ -21,6 +21,6 @@
   "message": "Open MadCatEQ to switch slots with the shortcut"
  },
  "nodac": {
-  "message": "No 4-slot DAC connected in MadCatEQ"
+  "message": "No DAC with switchable slots connected in MadCatEQ"
  }
 }

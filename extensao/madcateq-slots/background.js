@@ -22,9 +22,10 @@ async function pick(c) {
     try {
       const [r] = await chrome.scripting.executeScript({
         target: { tabId: t.id }, world: 'MAIN', args: [c],
-        func: c => !!(window.MCWidgetSlot && window.MCWidgetSlot(c))
+        // devolve a cor do slot (a JM98 Max tem 3 slots, em amarelo, ciano e rosa); sem MCSlotColor (app antigo), true
+        func: c => !!(window.MCWidgetSlot && window.MCWidgetSlot(c)) && ((window.MCSlotColor && window.MCSlotColor(c)) || true)
       });
-      if (r && r.result) return show(String(c + 1), COLORS[c]);
+      if (r && r.result) return show(String(c + 1), typeof r.result === 'string' ? r.result : COLORS[c]);
     } catch (e) {}
   }
   show('!', '#666666', T(tabs.length ? 'nodac' : 'noapp'));

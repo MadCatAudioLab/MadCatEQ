@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- widget de slots: bolinha do slot rosa da JM98 Max -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="30dp" android:height="30dp" android:gravity="center">
+        <shape android:shape="oval"><solid android:color="#ec5fa6" /></shape>
+    </item>
+</layer-list>

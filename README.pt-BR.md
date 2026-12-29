@@ -28,9 +28,10 @@
 | JCALLY JM12 MadCat ¹ | KT02H20B | 31B2:0111 |
 | KZ M2 MadCat ¹ ⁹ | KT02F20B | 31B2:0331 |
 | TRN MT5 MadCat ¹ ¹² | KT02F20B | 31B2:0111 |
+| JCALLY JM98 Max MadCat ¹ ¹⁵ | Walkplay (3 slots) | 0666:0881 |
 | 12 a.m. MadCat | CB1200au (Walkplay) | 3302:C226 |
 
-¹ Firmware modificado. A KZ M2 MadCat, a KZ AM02 MadCat, a JCALLY JM12 MadCat, a QKZ TC Max MadCat e a TRN MT5 MadCat podem ser instaladas pelo próprio app com o **Go Mad** (abaixo); as outras não são distribuídas aqui.
+¹ Firmware modificado. A KZ M2 MadCat, a KZ AM02 MadCat, a JCALLY JM12 MadCat, a JCALLY JM98 Max MadCat, a QKZ TC Max MadCat e a TRN MT5 MadCat podem ser instaladas pelo próprio app com o **Go Mad** (abaixo); as outras não são distribuídas aqui.
 
 ### Com firmware de fábrica
 
@@ -60,7 +61,7 @@
 
 ⁴ **Ainda não testada com o firmware de fábrica.** Comportamento esperado: o app trata a DAC como um slot só, o vermelho. Ao conectar, se ela estiver em outro slot, o app a leva ao vermelho com os valores que ele já tem (o mesmo acontece se o botão trocar de slot com o app aberto). Edição em tempo real, ganho de −12 a 0 dB, filtros PK/LS/HS/LP/HP e Salvar gravam sempre no vermelho; os outros 3 slots ficam como estão. Sem troca de slot pelo app, sem escolha do slot de início e sem restaurar fábrica (essas funções exigem o firmware MadCat).
 
-⁵ **Testada com o app (10/12/2026).** A DAC tem 3 slots no botão de EQ (amarelo, ciano e rosa). O app acompanha o botão: lê, edita e salva o slot em uso (10 bandas PK). Clicar numa bolinha edita outro slot e o som passa a ser o dele, mas o LED continua onde o botão está; o próximo toque no botão volta ao slot dele. Como o Salvar grava todos os slots de uma vez, os outros dois voltam antes ao que está gravado (o círculo colorido do Salvar grava os 3 como estão). Se algum slot estiver vazio, o app pergunta e o preenche com Flat. Preamp de −16 a +6 dB por slot (gravado junto com as bandas; o ganho global da DAC fica fixo em −5 dB por segurança). Sem filtros LS/HS/LP/HP por enquanto. O app não troca o slot do botão nem escolhe o slot de início.
+⁵ **Testada com o app (10/12/2026).** **O firmware de fábrica não guarda os slots salvos:** eles se perdem uns 2 segundos depois de mudar o volume, ou na segunda vez que a DAC é religada. É um defeito do firmware (os slots dividem um setor da flash com os ajustes da própria DAC), corrigido na JCALLY JM98 Max MadCat (**Go Mad**, abaixo). A DAC tem 3 slots no botão de EQ (amarelo, ciano e rosa). O app acompanha o botão: lê, edita e salva o slot em uso (10 bandas, todos os tipos de filtro: PK, LS, HS, LP e HP). Clicar numa bolinha edita outro slot e o som passa a ser o dele, mas o LED continua onde o botão está; o próximo toque no botão volta ao slot dele. Como o Salvar grava todos os slots de uma vez, os outros dois voltam antes ao que está gravado (o círculo colorido do Salvar grava os 3 como estão). Se algum slot estiver vazio, o app pergunta e o preenche com Flat. Preamp de −16 a +6 dB por slot (gravado junto com as bandas; o ganho global da DAC fica fixo em −5 dB por segurança). Com o firmware de fábrica, o app não troca o slot do botão nem escolhe o slot de início.
 
 ⁶ Preamp de −16 a +6 dB gravado junto com as bandas (byte [34] do registro, como na JCALLY JM98 Max); o ganho global da DAC fica fixo em −5 dB por segurança.
 
@@ -80,19 +81,22 @@
 
 ¹⁴ Feita sobre o firmware de fábrica da própria TC Max. **Ainda não testada na DAC.** 4 slots (presets de fábrica da KZ M2) trocados pelo app, pelo widget do Android e pela extensão MadCatEQ Slots (a DAC não tem botão de EQ), preamp de −12 a 0 dB por slot antes do EQ, EQ de voz no microfone e saída a −12 dB. Substitui a versão anterior, que usava o firmware da KZ AM02 (31B2:0313).
 
+¹⁵ Feita sobre o firmware oficial da própria DAC (26.9.23). **Ainda não testada na DAC.** Os 3 slots ficam gravados, e o slot troca (com o LED) pelo app, pelo widget do Android e pela extensão MadCatEQ Slots, além do botão da DAC. O resto funciona como na nota ⁵.
+
 ## Go Mad: upgrade para o firmware MadCat (Windows/macOS/Linux, Chrome ou Edge)
 
-A engrenagem mostra o item **Go Mad** (pata de gato) quando uma DAC suportada com o **firmware de fábrica** está conectada: KZ M2 (→ KZ M2 MadCat), KZ AM02 V01.0 (→ KZ AM02 MadCat), JCALLY JM12 (→ JCALLY JM12 MadCat v13), QKZ TC Max (→ QKZ TC Max MadCat) ou TRN MT5 (→ TRN MT5 MadCat). Os firmwares MadCat vêm dentro do app.
+A engrenagem mostra o item **Go Mad** (pata de gato) quando uma DAC suportada com o **firmware de fábrica** está conectada: KZ M2 (→ KZ M2 MadCat), KZ AM02 V01.0 (→ KZ AM02 MadCat), JCALLY JM12 (→ JCALLY JM12 MadCat v13), JCALLY JM98 Max (→ JCALLY JM98 Max MadCat), QKZ TC Max (→ QKZ TC Max MadCat) ou TRN MT5 (→ TRN MT5 MadCat). Os firmwares MadCat vêm dentro do app.
 
 - Antes de gravar qualquer coisa, o app lê o firmware de fábrica da própria DAC (uns 6 minutos, com a página visível) e baixa o arquivo (`<nome da DAC>_stock.bin`), para voltar com o gravador oficial da KT. Só libera a gravação se ele for um firmware de fábrica conhecido daquele modelo.
 - Sem cross-flash: cada DAC só recebe o MadCat dela, e o chip informado pelo gravador da DAC tem de bater.
 - A QKZ TC Max e a TRN MT5 têm o mesmo firmware de fábrica e o mesmo nome no USB: o app não consegue separá-las e pergunta qual é a sua. Confira na própria DAC antes de escolher.
 - Depois, só uma barra de progresso. O navegador pede uma vez para escolher a porta serial da DAC. Não desconecte a DAC nem feche a página até aparecer que terminou.
-- Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026) e na KZ AM02 V01.0 (17/12/2026), esta já com a leitura do firmware pela própria DAC. **Na QKZ TC Max e na TRN MT5 ainda não foi testada.** Não disponível no app Android.
+- A JCALLY JM98 Max usa outro gravador (por USB HID, o mesmo do programa da JCALLY): ler e gravar leva menos de um minuto, e o navegador pede para escolher a DAC de novo, com o nome "USB20". Os slots e os ajustes da DAC não são tocados. Se a gravação for interrompida, o próprio chip confere o firmware ao ligar e volta ao modo de gravação: grave de novo, ou use o programa da JCALLY com o arquivo stock.
+- Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026) e na KZ AM02 V01.0 (17/12/2026), esta já com a leitura do firmware pela própria DAC. **Na QKZ TC Max, na TRN MT5 e na JCALLY JM98 Max ainda não foi testada.** Não disponível no app Android.
 
 ## Trocar de slot por atalho (extensão para Chrome e Edge)
 
-A extensão gratuita **MadCatEQ Slots** troca o slot das DACs de 4 slots com firmware MadCat com qualquer programa na frente: **Ctrl+Shift+1** (lilás), **2** (azul), **3** (verde) e **4** (vermelho). O gatinho dela abre o MadCatEQ em janela própria. [Baixar e instalar](extensao/).
+A extensão gratuita **MadCatEQ Slots** troca o slot das DACs de 4 slots com firmware MadCat com qualquer programa na frente: **Ctrl+Shift+1** (lilás), **2** (azul), **3** (verde) e **4** (vermelho). Na JCALLY JM98 Max MadCat, de 3 slots: **1** (amarelo), **2** (ciano) e **3** (rosa). O gatinho dela abre o MadCatEQ em janela própria. [Baixar e instalar](extensao/).
 
 O MadCatEQ precisa estar aberto com a DAC conectada; pode ficar atrás das outras janelas. Ainda não testada com DAC de verdade no Windows.
 
