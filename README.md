@@ -73,7 +73,7 @@
 
 ¹⁰ **Tested with the app (Dec 17, 2026).** Same DAC with a different factory firmware; the app tells it apart by its USB name. Edits the slot in use in real time (5 bands, PK/LS/HS/LP/HP). Gain from −12 to 0 dB, in real time. **This firmware does not store the EQ:** on reconnect, or when the DAC button is pressed, the factory values come back; to keep the EQ in the app, save it as a Custom with the disk icon on the graph. With factory firmware, it only shows up on the computer with headphones plugged in.
 
-¹¹ **Not yet tested with the app.** Over USB it identifies itself exactly like the factory QKZ TC Max ("CDS.KT USB Audio", same firmware version), so the app uses the same driver for both. Single slot, 5 bands (PK/LS/HS/LP/HP) and Save. Gain from −18 to 0 dB, in steps of 1.5, in real time and saved by Save. It is the DAC's analog volume, after the EQ: it does not prevent distortion from strongly boosted bands.
+¹¹ **Tested with the app (Dec 29, 2026).** Over USB it identifies itself exactly like the factory QKZ TC Max ("CDS.KT USB Audio", same firmware version), so the app uses the same driver for both. Single slot, 5 bands (PK/LS/HS/LP/HP) and Save. Gain from −18 to 0 dB, in steps of 1.5, in real time and saved by Save. It is the DAC's analog volume, after the EQ: it does not prevent distortion from strongly boosted bands.
 
 ¹² Built on the MT5's own factory firmware. **Tested on the DAC (Dec 29, 2026).** 4 slots (KZ M2 factory presets) switched from the app, the Android widget and the MadCatEQ Slots extension (the DAC has no EQ button), per-slot preamp from −12 to 0 dB before the EQ, voice EQ on the microphone and output at −12 dB.
 
