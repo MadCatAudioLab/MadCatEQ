@@ -30,7 +30,7 @@
 | TRN MT5 MadCat ¹ ¹² | KT02F20B | 31B2:0111 |
 | 12 a.m. MadCat | CB1200au (Walkplay) | 3302:C226 |
 
-¹ Firmware modificado. A KZ M2 MadCat, a KZ AM02 MadCat e a JCALLY JM12 MadCat podem ser instaladas pelo próprio app com o **Go Mad** (abaixo); as outras não são distribuídas aqui.
+¹ Firmware modificado. A KZ M2 MadCat, a KZ AM02 MadCat, a JCALLY JM12 MadCat, a QKZ TC Max MadCat e a TRN MT5 MadCat podem ser instaladas pelo próprio app com o **Go Mad** (abaixo); as outras não são distribuídas aqui.
 
 ### Com firmware de fábrica
 
@@ -82,12 +82,13 @@
 
 ## Go Mad: upgrade para o firmware MadCat (Windows/macOS/Linux, Chrome ou Edge)
 
-A engrenagem mostra o item **Go Mad** (pata de gato) quando uma DAC suportada com o **firmware de fábrica** está conectada: KZ M2 (→ KZ M2 MadCat), KZ AM02 V01.0 (→ KZ AM02 MadCat) ou JCALLY JM12 (→ JCALLY JM12 MadCat v13). Os firmwares MadCat vêm dentro do app.
+A engrenagem mostra o item **Go Mad** (pata de gato) quando uma DAC suportada com o **firmware de fábrica** está conectada: KZ M2 (→ KZ M2 MadCat), KZ AM02 V01.0 (→ KZ AM02 MadCat), JCALLY JM12 (→ JCALLY JM12 MadCat v13), QKZ TC Max (→ QKZ TC Max MadCat) ou TRN MT5 (→ TRN MT5 MadCat). Os firmwares MadCat vêm dentro do app.
 
 - Antes de gravar qualquer coisa, o app lê o firmware de fábrica da própria DAC (uns 6 minutos, com a página visível) e baixa o arquivo (`<nome da DAC>_stock.bin`), para voltar com o gravador oficial da KT. Só libera a gravação se ele for um firmware de fábrica conhecido daquele modelo.
 - Sem cross-flash: cada DAC só recebe o MadCat dela, e o chip informado pelo gravador da DAC tem de bater.
+- A QKZ TC Max e a TRN MT5 têm o mesmo firmware de fábrica e o mesmo nome no USB: o app não consegue separá-las e pergunta qual é a sua. Confira na própria DAC antes de escolher.
 - Depois, só uma barra de progresso. O navegador pede uma vez para escolher a porta serial da DAC. Não desconecte a DAC nem feche a página até aparecer que terminou.
-- Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026) e na KZ AM02 V01.0 (17/12/2026), esta já com a leitura do firmware pela própria DAC. Não disponível no app Android.
+- Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026) e na KZ AM02 V01.0 (17/12/2026), esta já com a leitura do firmware pela própria DAC. **Na QKZ TC Max e na TRN MT5 ainda não foi testada.** Não disponível no app Android.
 
 ## Trocar de slot por atalho (extensão para Chrome e Edge)
 
