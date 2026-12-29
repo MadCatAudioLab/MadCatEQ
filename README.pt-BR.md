@@ -45,6 +45,7 @@
 | KZ AM02 ("KZ Acoustics C04", V01.0) ¹⁰ | KT02F20B | 31B2:0313 |
 | Hi-MAX | CB1200au (Walkplay) | 3302:12CA |
 | Tanchjim Bunny Gaming | CB1200au (Walkplay) | 3302:C226 |
+| Tanchjim Bunny DSP ¹³ | KT Micro | 31B2:1112 |
 | EPZ G20 Pro | CB1200au (Walkplay) | 3302:C217 |
 | NiceHCK Tears | CB1200au (Walkplay) | 3302:129E |
 | TRN Black Pearl ⁶ | Walkplay | 3302:43E8 |
@@ -74,6 +75,8 @@
 ¹¹ **Ainda não testada com o app.** No USB ela se identifica exatamente como a QKZ TC Max de fábrica ("CDS.KT USB Audio", mesma versão de firmware), então o app usa o mesmo driver para as duas. Um slot só, 5 bandas (PK/LS/HS/LP/HP) e Salvar. O ganho fica trancado: o firmware de fábrica guarda o valor, mas não o aplica ao som.
 
 ¹² Feita sobre o firmware de fábrica da própria MT5. **Ainda não testada na DAC.** 4 slots (presets de fábrica da KZ M2) trocados pelo app, pelo widget do Android e pelo Seletor de Slots (a DAC não tem botão de EQ), preamp de −12 a 0 dB por slot antes do EQ, EQ de voz no microfone e saída a −12 dB.
+
+¹³ **Ainda não testada com o app.** Um slot só, 5 bandas (PK/LS/HS/LP/HP), edição em tempo real, Salvar e Restaurar fábrica. Ganho de −18 a −3 dB em passos de 1,5, a mesma faixa do app oficial, gravado pelo Salvar junto com as bandas. O microfone não é alterado.
 
 ## Go Mad: upgrade para o firmware MadCat (Windows/macOS/Linux, Chrome ou Edge)
 

@@ -1034,6 +1034,7 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 //   QKZ TC Max (KT02F20B)      31B2:0111  firmware de fábrica CDSV001.003 (git 17c0c7e, USB "CDS.KT USB Audio"): registradores KT, ganho r 0x66, salvar 0x53;
 //                                         commit r 0xF1 só no antigo firmware MadCat v3 (obsoleto: a TC Max MadCat atual usa o firmware da AM02 MadCat)
 //   TRN MT5 Tipo C (KT02F20B)  31B2:0111  de fábrica: mesmo VID:PID, nome USB, versão e git da QKZ TC Max; o app não tem como separar e usa o mesmo driver
+//   Tanchjim Bunny DSP (KT)    31B2:1112  5 bandas KT, PK/LS/HS/LP/HP, ganho r 0x3B (−18 a −3 dB, passo 1,5), salvar 0x53, restaurar fábrica
 //   FiiO JA11 (KT02H20B)       2972:0102  bandas por registradores KT; leitura, ganho e salvar pelo protocolo FiiO (report 0x02)
 //   JCALLY JM12 (KT02H20B)     31B2:0111  de fábrica ("KT02H20 HIFI Audio", fw 1.0.1 bd31dcc): 5 bandas KT, PK/LS/HS/LP/HP, ganho trancado, salvar 0x53
 //   JCALLY PJ3 (KT0231H)       31B2:1132  6 bandas r 0x35–0x40, todos os tipos ±10 dB, preamp r 0x57 (0 a −12 dB, salvo junto), salvar 0x53
@@ -1391,6 +1392,57 @@ const SNDBR=Object.assign({},ktBase,{
  // o firmware só aplica o r 0x66 quando o volume do host muda: avisa uma vez por conexão
  async writeGainByte(b){
   await ktBase.writeGainByte.call(this,b);
+ }
+});
+
+// ---------- Tanchjim Bunny DSP (KT Micro, de fábrica, 31B2:1112, USB "TANCHJIM BUNNY DSP") ----------
+// Não confundir com a Bunny Gaming (3302:C226, Walkplay). Protocolo tirado do app oficial da Tanchjim (29/12/2026, TanchjimSoftware.exe
+// SHA-256 c631d103…, classe BunnyHid) e conferido com o KT Tool (KT_0211L_02H20) ligado na DAC: report 0x4B, 0x52 lê, 0x57 escreve, 0x53 grava.
+//  - Bandas: r 0x26–0x2F, Hz ×1 (o app oficial só divide a frequência por 2 na ONE, ZERO e TANYA), ganho×10, Q×1000, tipos 0–4 = PK/LP/HP/LS/HS.
+//  - Ganho: r 0x3B, índice 0–15 = −19,5 a +3 dB em passos de 1,5 (13 = 0 dB). Na Bunny o app oficial só oferece −18 a −3 dB, e limita a −3 o ganho
+//    dos presets: aqui é igual. É o DAC_L&R do KT Tool (PGA analógico, depois do EQ). O r 0x66 (ganho digital) nunca é escrito.
+//  - Microfone (só documentado; o app não mexe): ganho digital r 0x65, byte 0 = dB×2; EQ do mic r 0x18–0x23 plano de fábrica.
+//  - EQ de fábrica: tabela do app oficial, idêntica à lida na DAC. O hash (r 0x10) ainda não foi anotado: a trava é a leitura fazer sentido.
+const BUNDSP=Object.assign({},ktBase,{
+ id:'bundsp',name:'Tanchjim Bunny DSP',vid:0x31B2,pid:0x1112,FPN:/BUNNY DSP/i,
+ NEU:[30,200,800,1700,7500],RG:0x3B,hits:false,PRE:{min:-18,max:-3,step:1.5},IMP_MAX:0,
+ preTip:'Gain da DAC, de −18 a −3 dB, em passos de 1,5 (a faixa do app oficial).\nSoa em tempo real; grava no Salvar, junto com as bandas.\nDuplo clique no controle = −3 dB.\nEdição com o cadeado aberto.',
+ async open(){
+  let ok=false;
+  for(let t=0;t<3&&!ok;t++){
+   try{
+    ok=true;
+    for(let i=0;i<this.NB;i++){
+     const A=(await KT.rd(this.BASE+2*i,900))>>>0,B=(await KT.rd(this.BASE+2*i+1,900))>>>0,f=A>>>16,q=B&0xFFFF;
+     if(f<10||f>24000||Math.abs(s16(A))>240||(B>>>16)>4||q<50||q>20000)ok=false;
+    }
+    if(((await KT.rd(this.RG,900))>>>0)>15)ok=false;
+   }catch(x){ok=false}
+  }
+  if(!ok){ro=true;log('Os registradores desta DAC não estão no formato esperado. Modo só leitura: nada será escrito na DAC.',1)}
+  try{console.log('[MadCat] Bunny DSP: r 0x10 = '+hx(await KT.rd(0x10,900))+', r 0x04 = '+hx(await KT.rd(0x04,900))+', r 0x05 = '+hx(await KT.rd(0x05,900)))}catch(x){}
+  await this.readEn();
+ },
+ preByte(db){return Math.round((cl(db,this.PRE.min,this.PRE.max)+19.5)/1.5)},   // 1 a 11
+ async readGain(){this.preSent=((await KT.rd(this.RG,900))&15)*1.5-19.5;return this.preSent},
+ async writeGainByte(b){
+  if(!(b>=1&&b<=11))throw new Error('ganho fora da faixa da DAC');
+  await KT.wr(this.RG,b);this.preSent=b*1.5-19.5;
+ },
+ async read(){
+  const bands=await this.readBands(),raw=await this.readGain(),pre=cl(raw,this.PRE.min,this.PRE.max);
+  return{bands,pre,raw,note:raw!==pre?' Ganho fora da faixa do app (−18 a −3 dB): a tela mostra o limite.':''};
+ },
+ FAC:[[30,-4,0.3],[200,-6,0.5],[800,-0.3,0.5],[1700,-4,0.6],[7500,-6,0.9]],
+ factPre(){return -3},
+ factTxt(){return this.FAC.map(([f,g,q])=>f+' Hz '+fmt(g)+' dB Q '+q).join('\n')},
+ async factory(){
+  if(ro)throw new Error('modo só leitura');
+  const bs=this.FAC.map(([fc,gain,q])=>({type:'PK',fc,gain,q})),pre=this.factPre();
+  this.invalidate();
+  await this.syncKT(bs,pre);await this.verifyKT(bs,pre);
+  await KT.flash();
+  return{bands:bs,pre};
  }
 });
 
@@ -2330,7 +2382,7 @@ const JM98=mkWP({
   }
 },'mcJM98');
 
-const DRV=[TCMAX,JM12S,SNDBR,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZM2,KZC04,KZC04N,JM12,JM12B,MT5M];
+const DRV=[TCMAX,JM12S,SNDBR,BUNDSP,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZM2,KZC04,KZC04N,JM12,JM12B,MT5M];
 // mesmo VID:PID em mais de um driver (Bunny e 12 a.m. MadCat): vale o driver cujo PN casa com o nome do produto USB; senão, o que não tem PN
 // restaurar fábrica só se o nome USB da DAC aberta casa com o da tabela FACT do driver (FPN)
 const factOk=()=>!!(dev&&D&&D.factory&&(!D.FPN||D.FPN.test(dev.productName||'')));
@@ -3032,7 +3084,7 @@ function paintTools(){
  $('ab').hidden=!s||!dac;$('abA').classList.toggle('on',view==='dac');$('abB').classList.toggle('on',view==='pre');paintEqz();
  $('rd').dataset.tip='Âncora da DAC: volta ao que ela tinha gravado ao conectar (ou ao último Salvar feito aqui).';
  $('rs').hidden=!on;
- $('rs').dataset.tip=P().PRE?'Zera todas as bandas e o ganho (Flat e 0).':'Zera o ganho de todas as bandas (Flat).';
+ $('rs').dataset.tip=P().PRE?P().PRE.max<0?'Zera todas as bandas e põe o ganho no máximo.':'Zera todas as bandas e o ganho (Flat e 0).':'Zera o ganho de todas as bandas (Flat).';
  $('pa').classList.toggle('off',!on);$('prs').disabled=$('prn').disabled=!on||!!(dev&&D&&D.preDead);
  $('tb').querySelectorAll('input,select').forEach(x=>x.disabled=!on||x.dataset.lk==='1');
  paintSave();
@@ -4176,9 +4228,9 @@ function init(){
  $('abB').onclick=()=>{if(view!=='pre')toggleAB()};
  $('eqz').onclick=()=>{if(eqz)eqzStop();else{eqz=true;eqzWarn=false;paintEqz();live()}};
  $('rs').onclick=()=>{
-  if(view==='dac'){dw={bands:flat(),pre:0};cur=dw.bands;setPre(0);render();live();paintTools();toast(P().PRE?'Flat e ganho 0.':'Flat.');return}
+  if(view==='dac'){dw={bands:flat(),pre:0};cur=dw.bands;setPre(0);render();live();paintTools();toast(P().PRE?(P().PRE.max<0?'Flat e ganho no máximo.':'Flat e ganho 0.'):'Flat.');return}
   const s=slots[sel];if(!s)return;
-  s.work={bands:flat(),pre:0};s.dirty=true;toast(P().PRE?'Flat e ganho 0. A âncora volta ao original.':'Flat. A âncora volta ao original.');
+  s.work={bands:flat(),pre:0};s.dirty=true;toast(P().PRE?(P().PRE.max<0?'Flat e ganho no máximo. A âncora volta ao original.':'Flat e ganho 0. A âncora volta ao original.'):'Flat. A âncora volta ao original.');
   select(sel,true);edit=true;paintTools()};
  $('im').onclick=()=>$('imf').click();
  $('imf').onchange=e=>{const f=[...e.target.files];e.target.value='';importFiles(f)};
@@ -4322,6 +4374,9 @@ const X={ /* texto inteiro (exato) */
 'EQ da DAC ':'DAC EQ ',
 'Flat. A âncora volta ao original.':'Flat. The anchor returns to the original.',
 'Flat e ganho 0. A âncora volta ao original.':'Flat and gain 0. The anchor returns to the original.',
+'Flat e ganho no máximo. A âncora volta ao original.':'Flat and gain at maximum. The anchor returns to the original.',
+'Flat e ganho no máximo.':'Flat and gain at maximum.',
+'Zera todas as bandas e põe o ganho no máximo.':'Resets all bands and sets the gain to maximum.',
 'Nenhum Custom ainda: use o + ou o disquete do gráfico.':'No Custom yet: use + or the disk icon on the graph.'
 };
 /* frases (substituição em qualquer parte do texto; maiores primeiro) */
@@ -4512,6 +4567,9 @@ const P=[
 ['Firmware diferente do da JCALLY JM12 de fábrica (1.0.1, bd31dcc; lido ','Firmware different from the factory JCALLY JM12 (1.0.1, bd31dcc; read '],
 ['Firmware diferente do da TC Max / MT5 (CDSV001.003, hash ','Firmware different from the TC Max / MT5 (CDSV001.003, hash '],
 ['Firmware diferente do esperado para esta DAC (CDSV001.004, fda7406; lido ','Firmware different from the one expected for this DAC (CDSV001.004, fda7406; read '],
+['Gain da DAC, de −18 a −3 dB, em passos de 1,5 (a faixa do app oficial).\nSoa em tempo real; grava no Salvar, junto com as bandas.\nDuplo clique no controle = −3 dB.\nEdição com o cadeado aberto.','DAC gain, from −18 to −3 dB, in steps of 1.5 (the range of the official app).\nSounds in real time; saved by Save together with the bands.\nDouble-click the control = −3 dB.\nEditing with the lock open.'],
+['Os registradores desta DAC não estão no formato esperado. Modo só leitura: nada será escrito na DAC.','The registers of this DAC are not in the expected format. Read-only mode: nothing will be written to the DAC.'],
+[' Ganho fora da faixa do app (−18 a −3 dB): a tela mostra o limite.',' Gain outside the app range (−18 to −3 dB): the screen shows the limit.'],
 ['Gain da DAC (preamp do preset), de −12 a 0 dB.\nSoa em tempo real; grava no Salvar e vale ao religar.\nDuplo clique no controle = 0 dB.\nEdição com o cadeado aberto.','DAC gain (preset preamp), from −12 to 0 dB.\nSounds in real time; saved by Save and kept after reconnecting.\nDouble-click the control = 0 dB.\nEditing with the lock open.'],
 ['Firmware não reconhecido (r 0x10 = ','Unrecognized firmware (r 0x10 = '],
 ['Firmware não reconhecido: nada foi lido.','Unrecognized firmware: nothing was read.'],
