@@ -262,6 +262,7 @@ html.apk h1{margin:0}html.apk .top:has(#dmx){margin-bottom:16px}
    <div id="gmUpS" role="radiogroup"><button data-v="auto" role="radio" data-tip="Ao abrir, o app verifica sozinho uma vez a cada 7 dias.">A cada 7 dias</button><button data-v="manual" role="radio" data-tip="O app só verifica quando você tocar em Verificar atualização.">Só manual</button></div>
    <button id="gmUpN">Verificar atualização</button><span class="m" id="gmUpI"></span></div>
   <button id="gmLang" data-tip="Switch the app language to English." aria-label="Switch to English"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.300 15.300 0 0 1 4 10 15.300 15.300 0 0 1-4 10 15.300 15.300 0 0 1-4-10 15.300 15.300 0 0 1 4-10z"/></svg>English</button>
+  <button id="gmExt" hidden data-tip="Extensão gratuita para Chrome e Edge: troca o slot da DAC por atalho, mesmo com outro programa na frente.">Atalhos de slot (extensão)…</button>
   <button id="gmMad" hidden data-tip="Upgrade da DAC de fábrica para a versão MadCat dela (KZ M2, KZ AM02 nova, JCALLY JM12).&#10;Lê o firmware de fábrica da própria DAC, baixa o arquivo stock e grava o novo."><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="5.2" cy="10.2" rx="2" ry="2.6" transform="rotate(-20 5.2 10.2)"/><ellipse cx="9.3" cy="5.9" rx="2.1" ry="2.8" transform="rotate(-8 9.3 5.9)"/><ellipse cx="14.7" cy="5.9" rx="2.1" ry="2.8" transform="rotate(8 14.7 5.9)"/><ellipse cx="18.8" cy="10.2" rx="2" ry="2.6" transform="rotate(20 18.8 10.2)"/><path d="M12 11.2c-2.9 0-6.3 3.9-6.3 6.6 0 1.9 1.4 2.9 3.1 2.9 1.3 0 2.1-.6 3.2-.6s1.9.6 3.2.6c1.7 0 3.1-1 3.1-2.9 0-2.7-3.4-6.6-6.3-6.6z"/></svg>Go Mad</button>
   <button id="gmRst" class="dz">Resetar (trocar de fone)</button>
  </div>
@@ -1055,7 +1056,11 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 const $=id=>document.getElementById(id);
 const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
 const clone=o=>JSON.parse(JSON.stringify(o));
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// com a página escondida (app atrás de outra janela) o navegador segura os setTimeout; o relógio de um Worker continua no ritmo certo
+const sleep=(()=>{let w=null,n=0;const q=new Map();
+ const mk=()=>{try{const u=URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])'],{type:'text/javascript'}));
+  const k=new Worker(u);k.onmessage=e=>{const r=q.get(e.data);q.delete(e.data);r&&r()};k.onerror=()=>{w=false;q.forEach(r=>r());q.clear()};return k}catch(e){return false}};
+ return ms=>new Promise(r=>{if(document.hidden&&!window.MCAndroid&&w!==false){if(!w)w=mk();if(w){q.set(++n,r);w.postMessage([n,ms]);return}}setTimeout(r,ms)})})();
 const hx=(v,n=8)=>'0x'+(v>>>0).toString(16).toUpperCase().padStart(n,'0');
 const s16=v=>{v&=0xFFFF;return v>32767?v-65536:v};
 const s8=v=>{v&=255;return v>127?v-256:v};
@@ -1080,34 +1085,19 @@ let wSlot=null;
 // o widget desenha as bolinhas sempre em lilás, azul, verde, vermelho: conversa com ele pelo índice da cor (SLOTS[m].ci; sem ci = o próprio modo)
 const ciOf=m=>{const s=D&&D.SLOTS&&D.SLOTS[m];return s&&s.ci!==undefined?s.ci:m};
 const modeOfCi=c=>{if(!(D&&D.SLOTS))return c;const i=D.SLOTS.findIndex((s,m)=>ciOf(m)===c);return i<0?c:i};
-function tellWidget(){const A=window.MCAndroid;if(!A||!A.slotState)return;const m=D&&D.multi&&!D.NOBOOT&&dev&&dac&&!D.noRead&&!ro?ciOf(D.mode):(D&&dev&&dac&&(!D.multi||D.NOBOOT)?-2:-1);   /* -2: DAC conectada que não troca slot (o gatinho do widget não abre a bandeja) */if(m!==wSlot){wSlot=m;try{A.slotState(m)}catch(e){}}}
-window.MCSlotMode=m=>{if(!(D&&D.multi&&!D.NOBOOT&&dev&&dac&&!D.noRead&&!ro))return false;pickSlot(m);return true};   // m = modo (Seletor de Slots)
-window.MCWidgetSlot=c=>window.MCSlotMode(modeOfCi(c));   // c = índice da cor (widget do Android)
-// Seletor de Slots (exe do Windows): quando o app é aberto pelo gatinho do exe (http://127.0.0.1:47123), conta a ele
-// se há DAC de 4 slots aberta e em que slot está, e aceita a troca de slot pelos atalhos dele. Fora do exe nada muda.
-(function(){
- if(location.protocol!=='http:'||location.hostname!=='127.0.0.1'||location.port!=='47123')return;
- const P='/mc/',own=()=>!!(D&&D.multi&&!D.NOBOOT&&dev&&dac&&!D.noRead&&!ro);
- const body=()=>{const q=new URLSearchParams(),o=own();let b=-1;
-  try{const v=o?localStorage.getItem('mcBoot:'+D.id):null;if(v!==null&&/^[0-3]$/.test(v))b=+v}catch(e){}
-  q.set('dev',o?1:0);q.set('ready',o&&!saving?1:0);q.set('mode',o?D.mode:-1);q.set('boot',b);return q.toString()};
- let busy=false;
- const tick=async()=>{
-  if(busy)return;busy=true;
-  try{
-   const r=await fetch(P+'sync',{method:'POST',body:body(),headers:{'Content-Type':'application/x-www-form-urlencoded'},cache:'no-store'});
-   const s=+(new URLSearchParams(await r.text()).get('sel'));
-   if(s>=0&&s<4)window.MCSlotMode(s);   // atalho do exe com o app aberto: o app troca o slot (s = modo)
-  }catch(e){}finally{busy=false}
- };
- // o app abre no idioma escolhido no exe
- fetch(P+'names',{cache:'no-store'}).then(r=>r.text()).then(t=>{
-  const l=new URLSearchParams(t).get('lang');
-  if((l==='en'||l==='pt')&&typeof I18N!=='undefined'&&I18N.lang!==l)I18N.set(l);
-  else if(l==='en'||l==='pt'){try{localStorage.setItem('mcLang',l)}catch(e){}}
- }).catch(()=>{}).finally(()=>{tick();setInterval(tick,300)});
- addEventListener('pagehide',()=>{try{navigator.sendBeacon(P+'bye','x')}catch(e){}});
-})();
+function tellWidget(){extHint();const A=window.MCAndroid;if(!A||!A.slotState)return;const m=D&&D.multi&&!D.NOBOOT&&dev&&dac&&!D.noRead&&!ro?ciOf(D.mode):(D&&dev&&dac&&(!D.multi||D.NOBOOT)?-2:-1);   /* -2: DAC conectada que não troca slot (o gatinho do widget não abre a bandeja) */if(m!==wSlot){wSlot=m;try{A.slotState(m)}catch(e){}}}
+window.MCSlotMode=m=>{if(!(D&&D.multi&&!D.NOBOOT&&dev&&dac&&!D.noRead&&!ro))return false;pickSlot(m);return true};   // m = modo
+window.MCWidgetSlot=c=>window.MCSlotMode(modeOfCi(c));   // c = índice da cor (widget do Android e extensão)
+// Extensão MadCatEQ Slots (Chrome/Edge, pasta extensao/): atalhos globais que chamam MCWidgetSlot. Ela marca o <html> com data-mcext.
+// Com uma DAC de 4 slots e sem a extensão, o site no PC a oferece uma vez; depois fica só o item da engrenagem.
+const EXT_URL='https://github.com/MadCatAudioLab/MadCatEQ/tree/main/extensao#readme',EXT_K='mcExtAsk';
+const extCan=()=>location.hostname==='madcataudiolab.github.io'&&!window.MCAndroid&&!document.documentElement.dataset.mcext&&!!(D&&D.multi&&!D.NOBOOT&&dev&&dac&&!D.noRead&&!ro);
+let extT=0;
+function extHint(){
+ if(extT||!extCan()||lsGet(EXT_K))return;
+ extT=setTimeout(()=>{extT=0;if(!extCan()||lsGet(EXT_K)||saving||!$('upd').hidden)return;
+  lsSet(EXT_K,1);updExt=true;updDlg('Trocar de slot por atalho?','Com a extensão MadCatEQ Slots, o atalho troca o slot da DAC mesmo com outro programa na frente. É gratuita.','Baixar')},2000);
+}
 const hasR=(d,id)=>d.collections.some(c=>c.outputReports.some(r=>r.reportId===id));
 const outIds=d=>{const o=new Set();d.collections.forEach(c=>c.outputReports.forEach(r=>o.add(r.reportId)));return[...o]};
 // salvar arquivo de texto: no app Android pela ponte (o WebView não baixa blobs); no navegador, download normal
@@ -3952,6 +3942,7 @@ function paintGear(){
  $('gmCsv').disabled=!FR;$('gmHtml').disabled=!FR||!!job;
  $('gmFr').hidden=!(factOk()&&!D.multi);$('gmFr').disabled=ro||saving;
  const apk=!!window.MCAndroid;$('gmApk').hidden=!apk;$('gmApkB').hidden=!(apk&&MCAndroid.isCustomHtml());   // só no app Android
+ $('gmExt').hidden=!extCan();
  paintUpd();paintRs();
 }
 // restaurar fábrica das DACs de slot único (tabela FACT do driver): grava os registros originais e confere relendo
@@ -4004,7 +3995,7 @@ function paintUpd(){
  if(c.last){const d=Math.floor((Date.now()-c.last)/864e5);w=d<1?'hoje':d===1?'ontem':'há '+d+' dias'}
  $('gmUpI').textContent='Versão '+MCAndroid.appVersion()+' · última verificação: '+w;
 }
-let updManual=false,updUrl='';
+let updManual=false,updUrl='',updExt=false;
 function updDlg(t,p,yes){$('updT').textContent=t;$('updP').innerHTML=p;$('updY').textContent=yes||'OK';$('updN').hidden=!yes;$('upd').hidden=false}
 // resposta da ponte: {ok, newer, latest, current, url}
 window.MCUpdResult=r=>{
@@ -4018,8 +4009,8 @@ function checkUpd(man){if(!updHas())return;updManual=man;MCAndroid.checkUpdate()
 function setupUpd(close){
  $('gmUpS').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=updCfg();c.mode=b.dataset.v;lsSet(UPD_K,c);paintUpd()};
  $('gmUpN').onclick=()=>{close();checkUpd(true)};
- $('updN').onclick=()=>{$('upd').hidden=true};
- $('updY').onclick=()=>{$('upd').hidden=true;if(!$('updN').hidden&&updUrl)MCAndroid.installUpdate(updUrl)};
+ $('updN').onclick=()=>{$('upd').hidden=true;updExt=false};
+ $('updY').onclick=()=>{$('upd').hidden=true;if(updExt){updExt=false;window.open(EXT_URL,'_blank','noopener');return}if(!$('updN').hidden&&updUrl)MCAndroid.installUpdate(updUrl)};
  const c=updCfg();
  if(updHas()&&c.mode==='auto'&&Date.now()-c.last>=UPD_DAYS*864e5)setTimeout(()=>checkUpd(false),1500);
 }
@@ -4034,6 +4025,7 @@ function setupGear(){
  if($('gmMad'))$('gmMad').onclick=()=>{close();goMadOpen()};
  $('gmApk').onclick=()=>{close();MCAndroid.openHtml()};
  $('gmApkB').onclick=()=>{close();if(confirm('Voltar à versão do MadCatEQ que veio com o app?\n\nCustoms, FR e presets calculados continuam guardados.'))MCAndroid.useBundledHtml()};
+ $('gmExt').onclick=()=>{close();window.open(EXT_URL,'_blank','noopener')};
  setupUpd(close);setupRs();
  $('gmLang').onclick=()=>{close();I18N.set(I18N.lang==='en'?'pt':'en')};
  $('gmRst').onclick=()=>{close();askReset()};
@@ -4307,6 +4299,11 @@ const X={ /* texto inteiro (exato) */
 'Ligado':'On',
 'Abrir HTML no app…':'Open HTML in app…',
 'Agora não':'Not now',
+'Baixar':'Download',
+'Trocar de slot por atalho?':'Switch slots with a shortcut?',
+'Com a extensão MadCatEQ Slots, o atalho troca o slot da DAC mesmo com outro programa na frente. É gratuita.':'With the MadCatEQ Slots extension, a shortcut switches the DAC slot even with another program in front. It is free.',
+'Atalhos de slot (extensão)…':'Slot shortcuts (extension)…',
+'Extensão gratuita para Chrome e Edge: troca o slot da DAC por atalho, mesmo com outro programa na frente.':'Free extension for Chrome and Edge: switches the DAC slot with a shortcut, even with another program in front.',
 'Ajustar enquadramento':'Adjust framing',
 'Ajustar imagem':'Adjust image',
 'Atualizar':'Update',
@@ -5082,7 +5079,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <script>
-// site instalável no PC (Chrome/Edge): só em madcataudiolab.github.io. No HTML do fone, no Android e no Seletor de Slots nada muda.
+// site instalável no PC (Chrome/Edge): só em madcataudiolab.github.io. No HTML do fone e no Android nada muda.
 if(location.hostname==='madcataudiolab.github.io'&&!window.MCAndroid){
  const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -1,0 +1,26 @@
+{
+ "desc": {
+  "message": "Switches the DAC slot with a shortcut, with any program in front, and opens MadCatEQ in its own window."
+ },
+ "open": {
+  "message": "Open MadCatEQ"
+ },
+ "s1": {
+  "message": "Lilac slot"
+ },
+ "s2": {
+  "message": "Blue slot"
+ },
+ "s3": {
+  "message": "Green slot"
+ },
+ "s4": {
+  "message": "Red slot"
+ },
+ "noapp": {
+  "message": "Open MadCatEQ to switch slots with the shortcut"
+ },
+ "nodac": {
+  "message": "No 4-slot DAC connected in MadCatEQ"
+ }
+}

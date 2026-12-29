@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "MadCatEQ Slots",
+  "version": "1.0.0",
+  "description": "__MSG_desc__",
+  "default_locale": "en",
+  "minimum_chrome_version": "111",
+  "homepage_url": "https://github.com/MadCatAudioLab/MadCatEQ",
+  "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "action": { "default_icon": { "16": "icon-16.png", "32": "icon-32.png" }, "default_title": "__MSG_open__" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["scripting"],
+  "host_permissions": ["https://madcataudiolab.github.io/MadCatEQ/*"],
+  "content_scripts": [
+    { "matches": ["https://madcataudiolab.github.io/MadCatEQ/*"], "js": ["content.js"], "run_at": "document_start" }
+  ],
+  "commands": {
+    "slot-1": { "suggested_key": { "default": "Ctrl+Shift+1" }, "global": true, "description": "__MSG_s1__" },
+    "slot-2": { "suggested_key": { "default": "Ctrl+Shift+2" }, "global": true, "description": "__MSG_s2__" },
+    "slot-3": { "suggested_key": { "default": "Ctrl+Shift+3" }, "global": true, "description": "__MSG_s3__" },
+    "slot-4": { "suggested_key": { "default": "Ctrl+Shift+4" }, "global": true, "description": "__MSG_s4__" }
+  }
+}

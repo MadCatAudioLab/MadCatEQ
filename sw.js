@@ -1,5 +1,5 @@
 // MadCatEQ instalado no PC: com internet, sempre a versão do GitHub; sem internet, a última cópia guardada.
-// Só cuida da página do app; o resto (APK, Seletor de Slots, links) passa direto. Não precisa mudar a cada versão.
+// Só cuida da página do app; o resto (APK, extensão, links) passa direto. Não precisa mudar a cada versão.
 const CACHE = 'madcateq', HOME = new URL('./', self.location).href;
 const WAIT = 6000;   // rede lenta: depois disso abre a cópia guardada, e a nova fica para a próxima abertura
 

@@ -74,7 +74,7 @@
 
 ¹¹ **Ainda não testada com o app.** No USB ela se identifica exatamente como a QKZ TC Max de fábrica ("CDS.KT USB Audio", mesma versão de firmware), então o app usa o mesmo driver para as duas. Um slot só, 5 bandas (PK/LS/HS/LP/HP) e Salvar. Ganho de −18 a 0 dB, em passos de 1,5, em tempo real e gravado pelo Salvar. É o volume analógico da DAC, depois do EQ: não evita a distorção de bandas com muito reforço.
 
-¹² Feita sobre o firmware de fábrica da própria MT5. **Ainda não testada na DAC.** 4 slots (presets de fábrica da KZ M2) trocados pelo app, pelo widget do Android e pelo Seletor de Slots (a DAC não tem botão de EQ), preamp de −12 a 0 dB por slot antes do EQ, EQ de voz no microfone e saída a −12 dB.
+¹² Feita sobre o firmware de fábrica da própria MT5. **Ainda não testada na DAC.** 4 slots (presets de fábrica da KZ M2) trocados pelo app, pelo widget do Android e pela extensão MadCatEQ Slots (a DAC não tem botão de EQ), preamp de −12 a 0 dB por slot antes do EQ, EQ de voz no microfone e saída a −12 dB.
 
 ¹³ **Ainda não testada com o app.** Um slot só, 5 bandas (PK/LS/HS/LP/HP), edição em tempo real, Salvar e Restaurar fábrica. Ganho de −18 a −3 dB em passos de 1,5, a mesma faixa do app oficial, gravado pelo Salvar junto com as bandas. O microfone não é alterado.
 
@@ -87,22 +87,13 @@ A engrenagem mostra o item **Go Mad** (pata de gato) quando uma DAC suportada co
 - Depois, só uma barra de progresso. O navegador pede uma vez para escolher a porta serial da DAC. Não desconecte a DAC nem feche a página até aparecer que terminou.
 - Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026) e na KZ AM02 V01.0 (17/12/2026), esta já com a leitura do firmware pela própria DAC. Não disponível no app Android.
 
-## MadCatEQ Seletor de Slots (Windows)
+## Trocar de slot por atalho (extensão para Chrome e Edge)
 
-Programa para Windows que troca o slot ativo das DACs de 4 slots com firmware MadCat por atalhos de teclado, sem abrir o navegador. Baixe em [`seletor-de-slots`](seletor-de-slots/).
+A extensão gratuita **MadCatEQ Slots** troca o slot das DACs de 4 slots com firmware MadCat com qualquer programa na frente: **Ctrl+Shift+1** (lilás), **2** (azul), **3** (verde) e **4** (vermelho). O gatinho dela abre o MadCatEQ em janela própria. [Baixar e instalar](extensao/).
 
-- Um atalho global por slot (lilás, azul, verde e vermelho), que funciona com qualquer janela em primeiro plano. Os padrões são Ctrl+Alt+9, 0, − e =, e podem ser trocados na engrenagem.
-- A janela mostra os 4 slots, só com a cor e o atalho de cada um. Clicar num slot também o ativa.
-- Acompanha o botão físico da DAC: a janela e o ícone da bandeja mostram sempre o slot ativo, na cor dele.
-- Fica na bandeja do sistema. Ao fechar a janela, os atalhos continuam ativos. Com `--tray`, já abre minimizado na bandeja.
-- Ao sair, pode gravar o slot ativo como slot de início da DAC (pergunta, sempre ou nunca). Os outros slots voltam ao que está gravado antes dessa gravação.
-- Tema claro, escuro ou automático (segue o Windows).
+O MadCatEQ precisa estar aberto com a DAC conectada; pode ficar atrás das outras janelas. Ainda não testada com DAC de verdade no Windows.
 
-Para editar o EQ, use o MadCatEQ no navegador. O atalho "Editar no app" do programa abre um editor embutido que reconhece só a KZ AM02 e a QKZ TC Max MadCat.
-
-**Funciona com:** KZ AM02 MadCat, QKZ TC Max MadCat, KZ M2 MadCat, TRN MT5 MadCat e JCALLY JM12 MadCat v13 (31B2:0111; a v12 e anteriores, em 31B2:2003, deixaram de ser reconhecidas). O programa confere o firmware MadCat antes de enviar qualquer comando e ignora as DACs de fábrica.
-
-**Requisitos:** Windows 10 ou 11. Usa o .NET Framework 4, que já vem no Windows: não precisa instalar nada. As configurações ficam em `%AppData%\MadCatEQ Seletor de Slots`. Para remover, basta apagar o exe e essa pasta. O código-fonte está em [`seletor-de-slots/codigo`](seletor-de-slots/codigo/).
+Ela substitui o antigo programa Seletor de Slots para Windows, que saiu do repositório.
 
 ## App para Android
 

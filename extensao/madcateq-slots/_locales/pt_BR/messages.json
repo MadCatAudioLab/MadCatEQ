@@ -1,0 +1,26 @@
+{
+ "desc": {
+  "message": "Troca o slot da DAC por atalho, com qualquer programa na frente, e abre o MadCatEQ em janela própria."
+ },
+ "open": {
+  "message": "Abrir o MadCatEQ"
+ },
+ "s1": {
+  "message": "Slot lilás"
+ },
+ "s2": {
+  "message": "Slot azul"
+ },
+ "s3": {
+  "message": "Slot verde"
+ },
+ "s4": {
+  "message": "Slot vermelho"
+ },
+ "noapp": {
+  "message": "Abra o MadCatEQ para trocar de slot pelo atalho"
+ },
+ "nodac": {
+  "message": "Nenhuma DAC de 4 slots conectada no MadCatEQ"
+ }
+}

@@ -74,7 +74,7 @@
 
 ¹¹ **Not yet tested with the app.** Over USB it identifies itself exactly like the factory QKZ TC Max ("CDS.KT USB Audio", same firmware version), so the app uses the same driver for both. Single slot, 5 bands (PK/LS/HS/LP/HP) and Save. Gain from −18 to 0 dB, in steps of 1.5, in real time and saved by Save. It is the DAC's analog volume, after the EQ: it does not prevent distortion from strongly boosted bands.
 
-¹² Built on the MT5's own factory firmware. **Not yet tested on the DAC.** 4 slots (KZ M2 factory presets) switched from the app, the Android widget and the Windows slot selector (the DAC has no EQ button), per-slot preamp from −12 to 0 dB before the EQ, voice EQ on the microphone and output at −12 dB.
+¹² Built on the MT5's own factory firmware. **Not yet tested on the DAC.** 4 slots (KZ M2 factory presets) switched from the app, the Android widget and the MadCatEQ Slots extension (the DAC has no EQ button), per-slot preamp from −12 to 0 dB before the EQ, voice EQ on the microphone and output at −12 dB.
 
 ¹³ **Not yet tested with the app.** Single slot, 5 bands (PK/LS/HS/LP/HP), real-time editing, Save and factory restore. Gain from −18 to −3 dB in steps of 1.5, the same range as the official app, saved by Save together with the bands. The microphone is not changed.
 
@@ -87,22 +87,13 @@ The gear menu shows a cat paw **Go Mad** item when a supported DAC with its **fa
 - Then just a progress bar. The browser asks once to choose the DAC's serial port. Don't unplug the DAC or close the page until it says it's done.
 - Writing tested on the KZ M2 and JCALLY JM12 (Dec 16, 2026) and on the KZ AM02 V01.0 (Dec 17, 2026), the latter with the firmware read from the DAC itself. Not available in the Android app.
 
-## MadCatEQ Slot Selector (Windows)
+## Switch slots with a shortcut (Chrome and Edge extension)
 
-Windows program that switches the active slot of 4-slot DACs with MadCat firmware using keyboard shortcuts, without opening the browser. Download it from [`seletor-de-slots`](seletor-de-slots/).
+The free **MadCatEQ Slots** extension switches the slot of 4-slot DACs with MadCat firmware with any program in front: **Ctrl+Shift+1** (lilac), **2** (blue), **3** (green) and **4** (red). Its cat icon opens MadCatEQ in its own window. [Download and install](extensao/).
 
-- One global shortcut per slot (lilac, blue, green and red) that works with any window in the foreground. The defaults are Ctrl+Alt+9, 0, − and =, and can be changed with the gear.
-- The window shows the 4 slots, each with only its color and shortcut. Clicking a slot also activates it.
-- Follows the DAC's physical button: the window and the tray icon always show the active slot, in its color.
-- Lives in the system tray. Closing the window keeps the shortcuts active. With `--tray`, it starts minimized to the tray.
-- On exit, it can save the active slot as the DAC's boot slot (ask, always or never). The other slots are restored to what is saved before this write.
-- Light, dark or automatic theme (follows Windows).
+MadCatEQ must be open with the DAC connected; it can stay behind other windows. Not yet tested with a real DAC on Windows.
 
-To edit the EQ, use MadCatEQ in the browser. The program's "Editar no app" (Edit in app) shortcut opens a built-in editor that only recognizes the KZ AM02 and QKZ TC Max MadCat. The program's interface is in Portuguese.
-
-**Works with:** KZ AM02 MadCat, QKZ TC Max MadCat, KZ M2 MadCat, TRN MT5 MadCat and JCALLY JM12 MadCat v13 (31B2:0111; v12 and earlier, at 31B2:2003, are no longer listed). The program checks for the MadCat firmware before sending any command and ignores factory-firmware DACs.
-
-**Requirements:** Windows 10 or 11. It uses .NET Framework 4, which already comes with Windows: nothing to install. Settings are kept in `%AppData%\MadCatEQ Seletor de Slots`. To remove it, just delete the exe and that folder. The source code is in [`seletor-de-slots/codigo`](seletor-de-slots/codigo/).
+It replaces the old Slot Selector program for Windows, which has been removed from the repository.
 
 ## Android app
 
