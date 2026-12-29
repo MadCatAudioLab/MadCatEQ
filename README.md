@@ -75,13 +75,13 @@
 
 ¹¹ **Not yet tested with the app.** Over USB it identifies itself exactly like the factory QKZ TC Max ("CDS.KT USB Audio", same firmware version), so the app uses the same driver for both. Single slot, 5 bands (PK/LS/HS/LP/HP) and Save. Gain from −18 to 0 dB, in steps of 1.5, in real time and saved by Save. It is the DAC's analog volume, after the EQ: it does not prevent distortion from strongly boosted bands.
 
-¹² Built on the MT5's own factory firmware. **Not yet tested on the DAC.** 4 slots (KZ M2 factory presets) switched from the app, the Android widget and the MadCatEQ Slots extension (the DAC has no EQ button), per-slot preamp from −12 to 0 dB before the EQ, voice EQ on the microphone and output at −12 dB.
+¹² Built on the MT5's own factory firmware. **Tested on the DAC (Dec 29, 2026).** 4 slots (KZ M2 factory presets) switched from the app, the Android widget and the MadCatEQ Slots extension (the DAC has no EQ button), per-slot preamp from −12 to 0 dB before the EQ, voice EQ on the microphone and output at −12 dB.
 
 ¹³ **Not yet tested with the app.** Single slot, 5 bands (PK/LS/HS/LP/HP), real-time editing, Save and factory restore. Gain from −18 to −3 dB in steps of 1.5, the same range as the official app, saved by Save together with the bands. The microphone is not changed.
 
-¹⁴ Built on the TC Max's own factory firmware. **Not yet tested on the DAC.** 4 slots (KZ M2 factory presets) switched from the app, the Android widget and the MadCatEQ Slots extension (the DAC has no EQ button), per-slot preamp from −12 to 0 dB before the EQ, voice EQ on the microphone and output at −12 dB. Replaces the previous version, which used the KZ AM02 firmware (31B2:0313).
+¹⁴ Built on the TC Max's own factory firmware. **Tested on the DAC (Dec 29, 2026).** 4 slots (KZ M2 factory presets) switched from the app, the Android widget and the MadCatEQ Slots extension (the DAC has no EQ button), per-slot preamp from −12 to 0 dB before the EQ, voice EQ on the microphone and output at −12 dB. Replaces the previous version, which used the KZ AM02 firmware (31B2:0313).
 
-¹⁵ Built on the DAC's own official firmware (26.9.23). **Installed on the DAC with Go Mad (Dec 29, 2026).** The 3 slots stay saved, and the slot switches (LED included) from the app, the Android widget and the MadCatEQ Slots extension, as well as from the DAC's button. The rest works as in note ⁵.
+¹⁵ Built on the DAC's own official firmware (26.9.23). **Tested on the DAC (Dec 29, 2026).** The 3 slots stay saved, and the slot switches (LED included) from the app, the Android widget and the MadCatEQ Slots extension, as well as from the DAC's button. The rest works as in note ⁵.
 
 ## Go Mad: upgrade to MadCat firmware (Windows/macOS/Linux, Chrome or Edge)
 
@@ -92,7 +92,7 @@ The gear menu shows a cat paw **Go Mad** item when a supported DAC with its **fa
 - The QKZ TC Max and TRN MT5 share the same factory firmware and USB name: the app can't tell them apart, so it asks which one you have. Check the DAC itself before choosing.
 - Then just a progress bar. The browser asks once to choose the DAC's serial port. Don't unplug the DAC or close the page until it says it's done.
 - The JCALLY JM98 Max uses a different updater (over USB HID, the same one JCALLY's flasher uses): reading and writing take less than a minute, and the browser asks you to choose the DAC again, listed as "USB20". The slots and the DAC's settings are not touched. If writing is interrupted, the chip itself checks the firmware at power-on and goes back to update mode: write again, or use JCALLY's flasher with the stock file.
-- Writing tested on the KZ M2 and JCALLY JM12 (Dec 16, 2026) and on the KZ AM02 V01.0 (Dec 17, 2026) and JCALLY JM98 Max (Dec 29, 2026), these two with the firmware read from the DAC itself. **Not yet tested on the QKZ TC Max and TRN MT5.** Not available in the Android app.
+- Writing tested on the KZ M2 and JCALLY JM12 (Dec 16, 2026) and on the KZ AM02 V01.0 (Dec 17, 2026), QKZ TC Max, TRN MT5 and JCALLY JM98 Max (Dec 29, 2026). Not available in the Android app.
 
 ## Switch slots with a shortcut (Chrome and Edge extension)
 

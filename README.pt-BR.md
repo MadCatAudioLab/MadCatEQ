@@ -75,13 +75,13 @@
 
 ¹¹ **Ainda não testada com o app.** No USB ela se identifica exatamente como a QKZ TC Max de fábrica ("CDS.KT USB Audio", mesma versão de firmware), então o app usa o mesmo driver para as duas. Um slot só, 5 bandas (PK/LS/HS/LP/HP) e Salvar. Ganho de −18 a 0 dB, em passos de 1,5, em tempo real e gravado pelo Salvar. É o volume analógico da DAC, depois do EQ: não evita a distorção de bandas com muito reforço.
 
-¹² Feita sobre o firmware de fábrica da própria MT5. **Ainda não testada na DAC.** 4 slots (presets de fábrica da KZ M2) trocados pelo app, pelo widget do Android e pela extensão MadCatEQ Slots (a DAC não tem botão de EQ), preamp de −12 a 0 dB por slot antes do EQ, EQ de voz no microfone e saída a −12 dB.
+¹² Feita sobre o firmware de fábrica da própria MT5. **Testada na DAC (29/12/2026).** 4 slots (presets de fábrica da KZ M2) trocados pelo app, pelo widget do Android e pela extensão MadCatEQ Slots (a DAC não tem botão de EQ), preamp de −12 a 0 dB por slot antes do EQ, EQ de voz no microfone e saída a −12 dB.
 
 ¹³ **Ainda não testada com o app.** Um slot só, 5 bandas (PK/LS/HS/LP/HP), edição em tempo real, Salvar e Restaurar fábrica. Ganho de −18 a −3 dB em passos de 1,5, a mesma faixa do app oficial, gravado pelo Salvar junto com as bandas. O microfone não é alterado.
 
-¹⁴ Feita sobre o firmware de fábrica da própria TC Max. **Ainda não testada na DAC.** 4 slots (presets de fábrica da KZ M2) trocados pelo app, pelo widget do Android e pela extensão MadCatEQ Slots (a DAC não tem botão de EQ), preamp de −12 a 0 dB por slot antes do EQ, EQ de voz no microfone e saída a −12 dB. Substitui a versão anterior, que usava o firmware da KZ AM02 (31B2:0313).
+¹⁴ Feita sobre o firmware de fábrica da própria TC Max. **Testada na DAC (29/12/2026).** 4 slots (presets de fábrica da KZ M2) trocados pelo app, pelo widget do Android e pela extensão MadCatEQ Slots (a DAC não tem botão de EQ), preamp de −12 a 0 dB por slot antes do EQ, EQ de voz no microfone e saída a −12 dB. Substitui a versão anterior, que usava o firmware da KZ AM02 (31B2:0313).
 
-¹⁵ Feita sobre o firmware oficial da própria DAC (26.9.23). **Instalada na DAC pelo Go Mad (29/12/2026).** Os 3 slots ficam gravados, e o slot troca (com o LED) pelo app, pelo widget do Android e pela extensão MadCatEQ Slots, além do botão da DAC. O resto funciona como na nota ⁵.
+¹⁵ Feita sobre o firmware oficial da própria DAC (26.9.23). **Testada na DAC (29/12/2026).** Os 3 slots ficam gravados, e o slot troca (com o LED) pelo app, pelo widget do Android e pela extensão MadCatEQ Slots, além do botão da DAC. O resto funciona como na nota ⁵.
 
 ## Go Mad: upgrade para o firmware MadCat (Windows/macOS/Linux, Chrome ou Edge)
 
@@ -92,7 +92,7 @@ A engrenagem mostra o item **Go Mad** (pata de gato) quando uma DAC suportada co
 - A QKZ TC Max e a TRN MT5 têm o mesmo firmware de fábrica e o mesmo nome no USB: o app não consegue separá-las e pergunta qual é a sua. Confira na própria DAC antes de escolher.
 - Depois, só uma barra de progresso. O navegador pede uma vez para escolher a porta serial da DAC. Não desconecte a DAC nem feche a página até aparecer que terminou.
 - A JCALLY JM98 Max usa outro gravador (por USB HID, o mesmo do programa da JCALLY): ler e gravar leva menos de um minuto, e o navegador pede para escolher a DAC de novo, com o nome "USB20". Os slots e os ajustes da DAC não são tocados. Se a gravação for interrompida, o próprio chip confere o firmware ao ligar e volta ao modo de gravação: grave de novo, ou use o programa da JCALLY com o arquivo stock.
-- Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026), na KZ AM02 V01.0 (17/12/2026) e na JCALLY JM98 Max (29/12/2026), estas duas já com a leitura do firmware pela própria DAC. **Na QKZ TC Max e na TRN MT5 ainda não foi testada.** Não disponível no app Android.
+- Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026), na KZ AM02 V01.0 (17/12/2026) e na QKZ TC Max, na TRN MT5 e na JCALLY JM98 Max (29/12/2026). Não disponível no app Android.
 
 ## Trocar de slot por atalho (extensão para Chrome e Edge)
 
