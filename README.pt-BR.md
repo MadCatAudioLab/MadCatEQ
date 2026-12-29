@@ -81,7 +81,7 @@
 
 ¹⁴ Feita sobre o firmware de fábrica da própria TC Max. **Ainda não testada na DAC.** 4 slots (presets de fábrica da KZ M2) trocados pelo app, pelo widget do Android e pela extensão MadCatEQ Slots (a DAC não tem botão de EQ), preamp de −12 a 0 dB por slot antes do EQ, EQ de voz no microfone e saída a −12 dB. Substitui a versão anterior, que usava o firmware da KZ AM02 (31B2:0313).
 
-¹⁵ Feita sobre o firmware oficial da própria DAC (26.9.23). **Ainda não testada na DAC.** Os 3 slots ficam gravados, e o slot troca (com o LED) pelo app, pelo widget do Android e pela extensão MadCatEQ Slots, além do botão da DAC. O resto funciona como na nota ⁵.
+¹⁵ Feita sobre o firmware oficial da própria DAC (26.9.23). **Instalada na DAC pelo Go Mad (29/12/2026).** Os 3 slots ficam gravados, e o slot troca (com o LED) pelo app, pelo widget do Android e pela extensão MadCatEQ Slots, além do botão da DAC. O resto funciona como na nota ⁵.
 
 ## Go Mad: upgrade para o firmware MadCat (Windows/macOS/Linux, Chrome ou Edge)
 
@@ -92,7 +92,7 @@ A engrenagem mostra o item **Go Mad** (pata de gato) quando uma DAC suportada co
 - A QKZ TC Max e a TRN MT5 têm o mesmo firmware de fábrica e o mesmo nome no USB: o app não consegue separá-las e pergunta qual é a sua. Confira na própria DAC antes de escolher.
 - Depois, só uma barra de progresso. O navegador pede uma vez para escolher a porta serial da DAC. Não desconecte a DAC nem feche a página até aparecer que terminou.
 - A JCALLY JM98 Max usa outro gravador (por USB HID, o mesmo do programa da JCALLY): ler e gravar leva menos de um minuto, e o navegador pede para escolher a DAC de novo, com o nome "USB20". Os slots e os ajustes da DAC não são tocados. Se a gravação for interrompida, o próprio chip confere o firmware ao ligar e volta ao modo de gravação: grave de novo, ou use o programa da JCALLY com o arquivo stock.
-- Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026) e na KZ AM02 V01.0 (17/12/2026), esta já com a leitura do firmware pela própria DAC. **Na QKZ TC Max, na TRN MT5 e na JCALLY JM98 Max ainda não foi testada.** Não disponível no app Android.
+- Gravação testada na KZ M2 e na JCALLY JM12 (16/12/2026), na KZ AM02 V01.0 (17/12/2026) e na JCALLY JM98 Max (29/12/2026), estas duas já com a leitura do firmware pela própria DAC. **Na QKZ TC Max e na TRN MT5 ainda não foi testada.** Não disponível no app Android.
 
 ## Trocar de slot por atalho (extensão para Chrome e Edge)
 
@@ -193,7 +193,7 @@ Use por sua conta e risco. Gravar parâmetros na DAC altera a configuração do 
 ## Agradecimentos
 
 - **DanDan Tech**, pela ajuda nos testes com as DACs. Canal no [YouTube](https://www.youtube.com/@dandantech) e grupo no [Telegram](https://t.me/dandantechdesconto).
-- **Moroccan Man Mectonsa**, pela ajuda nos testes com a JCALLY JM98 Max e pela sugestão de tornar o MadCatEQ instalável no computador.
+- **Moroccan Man Mectonsa**, pela ajuda nos testes com a JCALLY JM98 Max, por ser o primeiro a instalar a JCALLY JM98 Max MadCat numa DAC de verdade e pela sugestão de tornar o MadCatEQ instalável no computador.
 - **Lorenzo Javier**, uma inspiração e um amigo, pela ajuda nos testes com as DACs e pelas sugestões de melhoria no app.
 - **[Audiocular Aura (AuraPEQ)](https://github.com/mandy321/Audiocular-Aura)**, de mandy321, pela ajuda e pela referência no desenvolvimento.
 - **[devicePEQ](https://github.com/jeromeof/devicePEQ)**, de Jerome O'Flaherty (jeromeof), pela referência do protocolo Walkplay.

@@ -4882,7 +4882,7 @@ setTimeout(()=>{I18N.start();I18N.apply()},0);
 // Size do cabeçalho, e baixado antes de gravar (17/12/2026; antes vinha embutido). O setor salvo 0x82000 sai zerado, como no SDK.
 // Protocolo do gravador oficial 1.2.11: report HID 0x54 "12345678" → porta serial 8888:CDC0 ou 31B2:FFF8, 115200; KTM, CHP,
 // configuração, PWO, KSTA, pacotes de 1 KB com CRC (cabeçalho por último), STP, ZRST. Grava 256 KB (como o All Erase).
-// Testados na DAC: KZ M2 e JCALLY JM12 v13 (16/12/2026), KZ AM02 V01.0 (17/12/2026). QKZ TC Max e TRN MT5 (29/12/2026): ainda não (novo:true = aviso na janela).
+// Testados na DAC: KZ M2 e JCALLY JM12 v13 (16/12/2026), KZ AM02 V01.0 (17/12/2026), JCALLY JM98 Max (29/12/2026). QKZ TC Max e TRN MT5 (29/12/2026): ainda não (novo:true = aviso na janela).
 // =====================================================================
 // QKZ TC Max e TRN MT5: o stock é o mesmo arquivo, byte a byte, e o nome USB também ("CDS.KT USB Audio"): o app não tem como separar as duas.
 // Quem diz qual é a DAC é o usuário, na 1ª tela do Go Mad (GOMAD.pick).
@@ -4925,7 +4925,7 @@ const GM_T=[
   file:'CDS.KT_USB_Audio_stock.bin',fileAd:'CDS.KT_USB_Audio_stock_adaptive.bin',
   newPid:0x0111,newDrv:'mt5m',sigAddr:0x8ED60,sig:0x4D35544D},
  // JCALLY JM98 Max (Walkplay CB, RISC-V): outro bootloader, por HID (nr:true; funções nr* no fim). O mesmo caminho do gravador oficial da JCALLY.
- {id:'jm98',drv:'jm98',name:'JCALLY JM98 Max',mad:'JCALLY JM98 Max MadCat',nr:true,chipId:0x49014480,stockLen:0x1FD3C,novo:true,
+ {id:'jm98',drv:'jm98',name:'JCALLY JM98 Max',mad:'JCALLY JM98 Max MadCat',nr:true,chipId:0x49014480,stockLen:0x1FD3C,
   isStock:()=>!D.mad&&D.fw===D.FW_OK,
   known:{'c87932684461decb54bbf775ce08db505c916607027f78d1146ec85d5325bd3a':'stock',    // de fábrica = oficial 26.9.23 gravado com a conferência de integridade
          'a55603dbd86781ae2316a6aa9aad670c0424bb1a77f6092683ac741ddb1ee575':'stock'},   // o mesmo, gravado sem ela
