@@ -1033,7 +1033,7 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 // ===== MadCatEQ universal =====
 // Ao conectar, a DAC é reconhecida pelo VID/PID e o app usa o "driver" dela, com os comandos e as travas do arquivo próprio de cada uma:
 //   QKZ TC Max (KT02F20B)      31B2:0111  firmware de fábrica CDSV001.003 (git 17c0c7e, USB "CDS.KT USB Audio"): registradores KT, ganho r 0x66, salvar 0x53;
-//                                         commit r 0xF1 só no antigo firmware MadCat v3 (obsoleto: a TC Max MadCat atual usa o firmware da AM02 MadCat)
+//                                         commit r 0xF1 só no antigo firmware MadCat v3 (obsoleto; a TC Max MadCat atual tem driver próprio, TCMM)
 //   TRN MT5 Tipo C (KT02F20B)  31B2:0111  de fábrica: mesmo VID:PID, nome USB, versão e git da QKZ TC Max; o app não tem como separar e usa o mesmo driver
 //   Tanchjim Bunny DSP (KT)    31B2:1112  5 bandas KT, PK/LS/HS/LP/HP, ganho r 0x3B (−18 a −3 dB, passo 1,5), salvar 0x53, restaurar fábrica
 //   FiiO JA11 (KT02H20B)       2972:0102  bandas por registradores KT; leitura, ganho e salvar pelo protocolo FiiO (report 0x02)
@@ -1046,8 +1046,8 @@ const CFG=/*CFG*/{"name":"","img":"","rows":1,"cats":[[],[],[],[]]}/*/CFG*/;
 //                                         restaurar fábrica = EQ MadCat do firmware
 //   EPZ G20 Pro                3302:C217  mesmo chip e firmware 0.1 da Bunny: mesmos parâmetros (8 bandas, ganho −16 a +6 dB, tipos, 250 ms), sem restaurar fábrica
 //   NiceHCK Tears              3302:129E  mesmo chip da Bunny, firmware 0.2 (desmontado: mesmos comandos); mesmos parâmetros; restaurar fábrica (EQ do firmware)
-//   KZ AM02 MadCat (F20B)      31B2:0313  4 slots, firmware MadCat (V01.03, git 78fed0b): lê e salva só o slot ativo; a QKZ TC Max MadCat usa o
-//                                         mesmo firmware (só muda o nome USB). KZ AM02 de fábrica ("Acoustics C04"): um slot só, o vermelho
+//   KZ AM02 MadCat (F20B)      31B2:0313  4 slots, firmware MadCat (V01.03, git 78fed0b): lê e salva só o slot ativo. KZ AM02 de fábrica ("Acoustics C04"): um slot só, o vermelho
+//   QKZ TC Max MadCat (F20B)   31B2:0111  desde 29/12: patch sobre o stock da própria TC Max, 4 slots, separada pelo nome USB; assinatura "TCMM" (substitui a que usava o firmware da AM02)
 //   KZ AM02 nova (F20B)        31B2:0313  "KZ Acoustics C04", de fábrica V01.0 (33e284f): edição em tempo real; o firmware não guarda o EQ
 //   JCALLY JM12 MadCat (H20B)  31B2:0111 (v13, separada pelo nome USB) ou 31B2:2003 (até a v12)  4 slots, patch JM12 MadCat v2: lê e salva só o slot ativo
 //   JCALLY JM98 Max (Walkplay) 0666:0881  3 slots do botão de EQ (amarelo, ciano, rosa), 10 bandas PK; protocolo Walkplay (report 0x4B) com o slot no byte [3]
@@ -1534,7 +1534,7 @@ const JA11=Object.assign({},ktBase,{
  }
 });
 
-// ---------- DACs de 4 slots (KZ AM02 / QKZ TC Max MadCat e JCALLY JM12 MadCat): só o slot ativo ----------
+// ---------- DACs de 4 slots (KZ AM02, KZ M2, JCALLY JM12, TRN MT5 e QKZ TC Max MadCat): só o slot ativo ----------
 // O app lê e grava sempre o modo em que a DAC está (botão físico). O comando 0x53 grava os 4 slots e o modo:
 // antes de gravar, os outros slots voltam ao que está na flash (desfaz edições soltas neles), como no app original.
 const SLOT_INFO=[{k:'A',n:'lilás',c:'#9466d4'},{k:'B',n:'azul',c:'#2f6fdb'},{k:'C',n:'verde',c:'#2e9d5b'},{k:'D',n:'vermelho',c:'#d6403a'}];
@@ -1699,7 +1699,7 @@ const KZC04=Object.assign({},multiBase,{
  id:'kzc04',name:'KZ AM02 MadCat',vid:0x31B2,pid:0x0313,redQuirk:true,STOCK_OK:true,
  stockMsg:'KZ AM02 com firmware de fábrica: o app edita e grava só o slot vermelho.',
  FW_HASH:0x65663837,CAVE:0x8F850,RAM_GT:0x41450,RAM_PRE:0x41454,RAM_MODE:0x41504,FL_GT:0x8E810,FL_PRE:0x8E814,
- fwMsg:'Este driver é para a KZ AM02 MadCat e a QKZ TC Max MadCat (firmware V01.03, 78fed0b).',
+ fwMsg:'Este driver é para a KZ AM02 MadCat (firmware V01.03, 78fed0b).',
  noPatch:'Firmware de fábrica detectado: grave a MadCatEQ v2.1.'
 });
 const JM12=Object.assign({},multiBase,{
@@ -1776,6 +1776,15 @@ const MT5M=Object.assign({},multiBase,{
  FW_HASH:0x30633731,CAVE:0x8ED60,SIG:0x4D35544D,RAM_GT:0x42610,RAM_PRE:0x42614,RAM_MODE:0x426B4,FL_GT:0x81240,FL_PRE:0x81244,FL_MCQ:0x8223C,
  fwMsg:'Este driver é para a TRN MT5 MadCat.',
  noPatch:'Firmware sem o patch detectado: grave o TRN_MT5_MadCat.bin.'
+});
+
+// ---------- QKZ TC Max MadCat (KT02F20B, base: stock adaptive da própria TC Max, CDSV001.003, git 17c0c7e; 29/12/2026) ----------
+// O stock da TC Max e o da MT5 são iguais byte a byte: mesmo patch, mesmos endereços, slots e presets. Mudam o nome USB
+// ("QKZ TC Max MadCat") e a assinatura ("TCMM" em 0x8ED60). Substitui a TC Max MadCat antiga, que usava o firmware da KZ AM02 (31B2:0313).
+const TCMM=Object.assign({},MT5M,{
+ id:'tcmm',name:'QKZ TC Max MadCat',PN:/TC Max MadCat/i,SIG:0x4D4D4354,
+ fwMsg:'Este driver é para a QKZ TC Max MadCat.',
+ noPatch:'Firmware sem o patch detectado: grave o QKZ_TC_Max_MadCat.bin.'
 });
 
 // ---------- KZ AM02 nova (KT02F20B, "KZ Acoustics C04", firmware C04V01.0, git 33e284f, 12/2025, de fábrica) ----------
@@ -2401,7 +2410,7 @@ const JM98=mkWP({
   }
 },'mcJM98');
 
-const DRV=[TCMAX,JM12S,SNDBR,BUNDSP,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZM2,KZC04,KZC04N,JM12,JM12B,MT5M];
+const DRV=[TCMAX,JM12S,SNDBR,BUNDSP,JA11,PJ3,CB1200,JM98,TRNBP,BUNNY,MC12AM,G20PRO,TEARS,POSITION,KZM2,KZC04,KZC04N,JM12,JM12B,MT5M,TCMM];
 // mesmo VID:PID em mais de um driver (Bunny e 12 a.m. MadCat): vale o driver cujo PN casa com o nome do produto USB; senão, o que não tem PN
 // restaurar fábrica só se o nome USB da DAC aberta casa com o da tabela FACT do driver (FPN)
 const factOk=()=>!!(dev&&D&&D.factory&&(!D.FPN||D.FPN.test(dev.productName||'')));
@@ -4586,7 +4595,9 @@ const P=[
 ['Aplicado na DAC (esta DAC não grava o EQ: ao religar, ou pelo botão dela, volta o de fábrica; para guardar no app, use o disquete)','Applied to the DAC (this DAC does not save the EQ: on reconnect, or with its button, the factory one comes back; to keep it in the app, use the disk icon)'],
 ['Este driver é para a TRN MT5 MadCat.','This driver is for the TRN MT5 MadCat.'],
 ['Firmware sem o patch detectado: grave o TRN_MT5_MadCat.bin.','Unpatched firmware detected: flash TRN_MT5_MadCat.bin.'],
-['Este driver é para a KZ AM02 MadCat e a QKZ TC Max MadCat (firmware V01.03, 78fed0b).','This driver is for the KZ AM02 MadCat and the QKZ TC Max MadCat (firmware V01.03, 78fed0b).'],
+['Este driver é para a QKZ TC Max MadCat.','This driver is for the QKZ TC Max MadCat.'],
+['Firmware sem o patch detectado: grave o QKZ_TC_Max_MadCat.bin.','Unpatched firmware detected: flash QKZ_TC_Max_MadCat.bin.'],
+['Este driver é para a KZ AM02 MadCat (firmware V01.03, 78fed0b).','This driver is for the KZ AM02 MadCat (firmware V01.03, 78fed0b).'],
 ['Faixa de ','Range of '],
 ['Firmware de fábrica detectado: grave a MadCatEQ v2.1.','Factory firmware detected: flash the MadCatEQ v2.1.'],
 ['Firmware diferente do FiiO JA11 V2.2 (hash ','Firmware different from the FiiO JA11 V2.2 (hash '],

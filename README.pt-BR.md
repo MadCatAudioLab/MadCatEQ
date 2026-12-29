@@ -24,7 +24,7 @@
 | DAC | Chip / protocolo | VID:PID |
 |---|---|---|
 | KZ AM02 MadCat ¹ | KT02F20B | 31B2:0313 |
-| QKZ TC Max MadCat ¹ | KT02F20B | 31B2:0313 |
+| QKZ TC Max MadCat ¹ ¹⁴ | KT02F20B | 31B2:0111 |
 | JCALLY JM12 MadCat ¹ | KT02H20B | 31B2:0111 |
 | KZ M2 MadCat ¹ ⁹ | KT02F20B | 31B2:0331 |
 | TRN MT5 MadCat ¹ ¹² | KT02F20B | 31B2:0111 |
@@ -77,6 +77,8 @@
 ¹² Feita sobre o firmware de fábrica da própria MT5. **Ainda não testada na DAC.** 4 slots (presets de fábrica da KZ M2) trocados pelo app, pelo widget do Android e pela extensão MadCatEQ Slots (a DAC não tem botão de EQ), preamp de −12 a 0 dB por slot antes do EQ, EQ de voz no microfone e saída a −12 dB.
 
 ¹³ **Ainda não testada com o app.** Um slot só, 5 bandas (PK/LS/HS/LP/HP), edição em tempo real, Salvar e Restaurar fábrica. Ganho de −18 a −3 dB em passos de 1,5, a mesma faixa do app oficial, gravado pelo Salvar junto com as bandas. O microfone não é alterado.
+
+¹⁴ Feita sobre o firmware de fábrica da própria TC Max. **Ainda não testada na DAC.** 4 slots (presets de fábrica da KZ M2) trocados pelo app, pelo widget do Android e pela extensão MadCatEQ Slots (a DAC não tem botão de EQ), preamp de −12 a 0 dB por slot antes do EQ, EQ de voz no microfone e saída a −12 dB. Substitui a versão anterior, que usava o firmware da KZ AM02 (31B2:0313).
 
 ## Go Mad: upgrade para o firmware MadCat (Windows/macOS/Linux, Chrome ou Edge)
 

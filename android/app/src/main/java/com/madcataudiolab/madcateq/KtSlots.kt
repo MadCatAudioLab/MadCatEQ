@@ -24,15 +24,17 @@ object KtSlots {
     class Prof(val vid: Int, val pid: Int, val hash: Long, val cave: Int, val ramMode: Int,
                val sig: Long = 0L, val pal: IntArray = intArrayOf(0, 1, 2, 3), val mask: Long = 0xFFFFL)
 
-    /** Mesmos valores de KZC04, JM12 (0x2003 e 0x0111), MT5M e KZM2 no index.html. */
+    /** Mesmos valores de KZC04, JM12 (0x2003 e 0x0111), MT5M, TCMM e KZM2 no index.html. */
     val PROFS = listOf(
         // a KZ AM02 nova de fábrica (V01.0, hash "33e2") tem o mesmo VID:PID: o hash a separa (NotMadCat)
-        Prof(0x31B2, 0x0313, 0x65663837L, 0x8F850, 0x41504),   // KZ AM02 MadCat / QKZ TC Max MadCat
+        Prof(0x31B2, 0x0313, 0x65663837L, 0x8F850, 0x41504),   // KZ AM02 MadCat
         Prof(0x31B2, 0x2003, 0x32373734L, 0x8F540, 0x4FBA4),   // JCALLY JM12 MadCat até a v12
         // JCALLY JM12 MadCat v13: mesmo VID:PID da JM12 de fábrica (e da QKZ TC Max/Soundbrenner de fábrica); o hash "4772" e a cave separam
         Prof(0x31B2, 0x0111, 0x32373734L, 0x8F540, 0x4FBA4),
         // TRN MT5 MadCat: mesmo VID:PID e hash da MT5/TC Max de fábrica; assinatura "MT5M" em 0x8ED60
         Prof(0x31B2, 0x0111, 0x30633731L, 0x8ED60, 0x426B4, sig = 0x4D35544DL, pal = intArrayOf(0, 2, 3, 1)),
+        // QKZ TC Max MadCat: mesmo firmware, hash e endereços da MT5 MadCat; só a assinatura muda, "TCMM"
+        Prof(0x31B2, 0x0111, 0x30633731L, 0x8ED60, 0x426B4, sig = 0x4D4D4354L, pal = intArrayOf(0, 2, 3, 1)),
         // KZ M2 MadCat: mesmo VID:PID da M2 de fábrica; assinatura "KZM2" em 0x8F9C4; modo em u8; modos 0..3 = lilás, verde, vermelho, azul
         Prof(0x31B2, 0x0331, 0x36363538L, 0x8F9C4, 0x41508, sig = 0x324D5A4BL, pal = intArrayOf(0, 2, 3, 1), mask = 0xFFL),
     )
@@ -63,11 +65,14 @@ object KtSlots {
         var s: Sess? = null
         try {
             s = claim(d, c) ?: throw Exception("interface 0x4B não encontrada")
-            // mais de uma MadCat no mesmo VID:PID (JM12 e MT5 em 0x0111): vale o perfil do hash lido
+            // mais de uma MadCat no mesmo VID:PID (JM12, MT5 e TC Max em 0x0111): vale o perfil do hash lido e, com o mesmo
+            // hash (MT5 e TC Max, mesmos endereços), o da assinatura
             val h = xfer(s, R_HASH, 0x52, 0) and 0xFFFFFFFFL
-            val p = PROFS.firstOrNull { it.vid == p0.vid && it.pid == p0.pid && it.hash == h } ?: throw NotMadCat()
-            val cv = mem32(s, p.cave)
-            if (cv == 0xFFFFFFFFL || (p.sig != 0L && cv != p.sig)) throw NotMadCat()   // sem o patch: troca de slot não é segura
+            val ps = PROFS.filter { it.vid == p0.vid && it.pid == p0.pid && it.hash == h }
+            if (ps.isEmpty()) throw NotMadCat()
+            val cv = mem32(s, ps[0].cave)
+            if (cv == 0xFFFFFFFFL) throw NotMadCat()   // sem o patch: troca de slot não é segura
+            val p = ps.firstOrNull { it.sig == 0L || it.sig == cv } ?: throw NotMadCat()
             if (setTo != null && setTo in 0..3) {
                 val mode = p.pal.indexOf(setTo)
                 if (mode in 0..3) {
